@@ -40,6 +40,7 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <header>
 <h1>AutoCare Bangladesh</h1>
 <p>বাংলাদেশের অটোমোটিভ মার্কেটপ্লেস</p>
+<button id="installAppBtn" type="button" style="display:none;margin-top:14px;background:#16834a" onclick="installAutoCareApp()">অ্যাপ ইনস্টল করুন</button>
 </header>
 
 <div class="container">
@@ -781,6 +782,26 @@ async function resetPassword() {
 
 
 <script>
+let autoCareInstallPrompt = null;
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  autoCareInstallPrompt = event;
+  const button = document.getElementById("installAppBtn");
+  if (button) button.style.display = "inline-block";
+});
+async function installAutoCareApp() {
+  if (!autoCareInstallPrompt) return;
+  autoCareInstallPrompt.prompt();
+  await autoCareInstallPrompt.userChoice;
+  autoCareInstallPrompt = null;
+  const button = document.getElementById("installAppBtn");
+  if (button) button.style.display = "none";
+}
+window.addEventListener("appinstalled", () => {
+  const button = document.getElementById("installAppBtn");
+  if (button) button.style.display = "none";
+  autoCareInstallPrompt = null;
+});
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("/sw.js").catch(error => console.warn("AutoCare offline support unavailable:", error));
