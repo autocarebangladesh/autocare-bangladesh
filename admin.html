@@ -225,16 +225,22 @@ async function loadSellers(){
   const status=document.createElement("td"); status.textContent=item.status||"pending";
   const action=document.createElement("td");
   const archived=!!item.archived_at;const archiveBtn=document.createElement("button");archiveBtn.textContent=archived?"Restore":"Archive";archiveBtn.style.background=archived?"#087a55":"#b45309";archiveBtn.onclick=()=>setArchiveRecord("sellers",item.id,!archived,loadSellers);action.appendChild(archiveBtn);
-  if(item.status!=="approved"){
+  if(!archived && item.status!=="approved"){
    const approve=document.createElement("button"); approve.textContent="Approve";
    approve.onclick=()=>updateSellerStatus(item.id,"approved");
    action.appendChild(approve);
   }
-  if(item.status!=="rejected"){
+  if(!archived && item.status!=="rejected"){
    const reject=document.createElement("button"); reject.textContent="Reject";
    reject.style.marginTop="6px"; reject.style.background="#b42318";
    reject.onclick=()=>updateSellerStatus(item.id,"rejected");
    action.appendChild(reject);
+  }
+  if(archived){
+   const archivedNote=document.createElement("div");
+   archivedNote.textContent="Archived account — আগে Restore করুন";
+   archivedNote.style.cssText="font-size:12px;color:#9a3412;margin-top:6px";
+   action.appendChild(archivedNote);
   }
   tr.append(shop,phone,address,status,action); tbody.appendChild(tr);
  });
