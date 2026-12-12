@@ -460,6 +460,18 @@ async function loadAdminReports(){
   card.append(label,value,sub);grid.appendChild(card);
  });
  host.appendChild(grid);
+ const financeResult=results.find(x=>x.label==="গ্যারেজ আয়-ব্যয়ের রিপোর্ট");
+ if(financeResult&&!financeResult.error&&financeResult.data&&financeResult.data.length){
+  const heading=document.createElement("h4");heading.textContent="গ্যারেজভিত্তিক আয়-ব্যয়";heading.style.marginTop="18px";host.appendChild(heading);
+  const wrap=document.createElement("div");wrap.style.overflowX="auto";
+  const table=document.createElement("table");table.style.cssText="width:100%;border-collapse:collapse;min-width:620px";
+  const head=document.createElement("tr");
+  ["Garage","জেলা","মোট আয়","মোট ব্যয়","নিট","এন্ট্রি"].forEach(v=>{const th=document.createElement("th");th.textContent=v;th.style.cssText="text-align:left;padding:9px;border-bottom:1px solid #dce5ef";head.appendChild(th);});
+  const thead=document.createElement("thead");thead.appendChild(head);table.appendChild(thead);
+  const tbody=document.createElement("tbody");
+  financeResult.data.forEach(row=>{const tr=document.createElement("tr");[row.garage_name,row.district,"৳"+Number(row.total_income).toLocaleString("en-BD"),"৳"+Number(row.total_expense).toLocaleString("en-BD"),"৳"+Number(row.net_amount).toLocaleString("en-BD"),String(row.entry_count)].forEach(v=>{const td=document.createElement("td");td.textContent=v??"";td.style.cssText="padding:9px;border-bottom:1px solid #e7edf3";tr.appendChild(td);});tbody.appendChild(tr);});
+  table.appendChild(tbody);wrap.appendChild(table);host.appendChild(wrap);
+ }
  const note=document.createElement("p");note.style.cssText="font-size:12px;color:#667085;margin-top:12px";
  note.textContent=failed?failed+"টি বিভাগের রিপোর্ট পাওয়া যায়নি। সংশ্লিষ্ট অনুমতি বা ডাটাবেজ ফাংশন যাচাই করতে হবে।":"সব রিপোর্টের তথ্য সফলভাবে লোড হয়েছে।";
  host.appendChild(note);
