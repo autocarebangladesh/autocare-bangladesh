@@ -24,7 +24,7 @@ RETURNS uuid
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
-AS $
+AS $$
 DECLARE
   v_uid uuid := auth.uid();
   v_id uuid;
@@ -63,7 +63,7 @@ RETURNS TABLE (
 )
 LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = ''
-AS $
+AS $$
   SELECT p.id,p.name,p.category,p.price,p.image_url,p.description,
          p.condition_label,p.district,p.contact_phone,p.listing_type,p.created_at
   FROM public.acb_products p
@@ -91,7 +91,7 @@ RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
-AS $
+AS $$
 BEGIN
   PERFORM public.acb_require_super_admin();
   UPDATE public.acb_products SET active=p_active WHERE id=p_id;
