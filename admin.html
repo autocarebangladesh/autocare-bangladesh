@@ -361,15 +361,38 @@ async function loadProfile(){
 async function loadCustomers(){
  const panel=document.getElementById("customerPanel"),result=document.getElementById("customerResult");
  panel.style.display="block";result.textContent="Customer তথ্য আনা হচ্ছে...";
- const {data,error}=await db.rpc("admin_list_archive_records",{p_entity:"customers",p_include_archived:true});
+ panel.scrollIntoView({behavior:"smooth",block:"start"});
+ const {data,error}=await db.rpc("admin_list_customer_profiles");
  if(error){result.textContent="Customer তালিকা আনা যায়নি: "+error.message;return;}
  if(!data||!data.length){result.textContent="এখনো কোনো Customer account পাওয়া যায়নি।";return;}
- const table=document.createElement("table");table.innerHTML="<thead><tr><th>Customer ID</th><th>Role</th><th>Action</th></tr></thead>";
+ const table=document.createElement("table");
+ table.innerHTML="<thead><tr><th>Customer তথ্য</th><th>যোগাযোগ / ঠিকানা</th><th>Action</th></tr></thead>";
  const tbody=document.createElement("tbody");
- data.forEach(item=>{const tr=document.createElement("tr"),id=document.createElement("td"),role=document.createElement("td"),action=document.createElement("td");
- id.textContent=item.details;role.textContent=item.record_status+(item.archived_at?" (Archived)":"");
- const btn=document.createElement("button");btn.textContent=item.archived_at?"Restore":"Archive";btn.style.background=item.archived_at?"#087a55":"#b45309";
- btn.onclick=()=>setArchiveRecord("customers",item.record_id,!item.archived_at,loadCustomers);action.appendChild(btn);tr.append(id,role,action);tbody.appendChild(tr);});
+ data.forEach(item=>{
+  const tr=document.createElement("tr"),info=document.createElement("td"),contact=document.createElement("td"),action=document.createElement("td");
+  info.textContent=(item.full_name||"নাম যোগ করা হয়নি")+" | "+item.customer_id;
+  contact.textContent=[item.phone,item.district,item.address].filter(Boolean).join(" | ")||"তথ্য যোগ করা হয়নি";
+  const archived=!!item.archived_at;
+  if(!archived){
+   const edit=document.createElement("button");edit.textContent="Edit";edit.style.margin="2px";edit.style.background="#075985";
+   edit.onclick=async()=>{
+    const name=prompt("Customer-এর নাম",item.full_name||"");if(name===null)return;
+    const phone=prompt("মোবাইল নম্বর",item.phone||"");if(phone===null)return;
+    const district=prompt("জেলা",item.district||"");if(district===null)return;
+    const address=prompt("ঠিকানা",item.address||"");if(address===null)return;
+    edit.disabled=true;
+    const saved=await db.rpc("admin_update_customer_profile",{p_customer_id:item.customer_id,p_full_name:name,p_phone:phone,p_district:district,p_address:address});
+    edit.disabled=false;
+    if(saved.error){alert("Customer তথ্য আপডেট হয়নি: "+saved.error.message);return;}
+    alert("Customer তথ্য আপডেট হয়েছে।");loadCustomers();
+   };
+   action.appendChild(edit);
+  }
+  const btn=document.createElement("button");btn.textContent=archived?"Restore":"Archive";btn.style.margin="2px";btn.style.background=archived?"#087a55":"#b45309";
+  btn.onclick=()=>setArchiveRecord("customers",item.customer_id,!archived,loadCustomers);action.appendChild(btn);
+  if(archived){const note=document.createElement("small");note.textContent="Archived";action.appendChild(note);}
+  tr.append(info,contact,action);tbody.appendChild(tr);
+ });
  table.appendChild(tbody);result.replaceChildren(table);
 }
 
