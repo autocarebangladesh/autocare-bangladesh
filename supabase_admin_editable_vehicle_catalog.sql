@@ -71,8 +71,11 @@ BEGIN
     FROM jsonb_each(p_catalog) AS vehicle_type(type_name, brands),
          jsonb_each(vehicle_type.brands) AS brand(brand_name, models)
     WHERE trim(brand.brand_name) = ''
-       OR jsonb_typeof(brand.models) <> 'array'
-       OR jsonb_array_length(brand.models) = 0
+       OR CASE
+            WHEN jsonb_typeof(brand.models) = 'array'
+            THEN jsonb_array_length(brand.models) = 0
+            ELSE true
+          END
   ) THEN
     RAISE EXCEPTION 'Each brand must contain at least one model';
   END IF;
