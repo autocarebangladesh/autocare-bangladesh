@@ -1,0 +1,19 @@
+{
+  "name": "AutoCare Bangladesh",
+  "short_name": "AutoCare",
+  "description": "গাড়ি ও বাইকের পণ্য, পার্টস এবং গ্যারেজ সার্ভিস",
+  "lang": "bn",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f3f6fa",
+  "theme_color": "#102b46",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
