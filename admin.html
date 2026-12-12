@@ -28,6 +28,7 @@ button{border:0;border-radius:7px;padding:11px 15px;background:#0875c9;color:whi
 <div class="tile"><strong>👥 Customer</strong><span>ক্রেতাদের অ্যাকাউন্ট ব্যবস্থাপনা</span><button type="button" onclick="loadCustomers()">Customer তালিকা দেখুন</button></div>
 <div class="tile"><strong>🏪 Seller</strong><span>বিক্রেতা ও অনুমোদন ব্যবস্থাপনা</span><button type="button" onclick="loadSellers()">Seller তালিকা দেখুন</button></div>
 <div class="tile"><strong>🔧 Garage</strong><span>গ্যারেজ আবেদন ও অনুমোদন</span><button type="button" onclick="loadModule('garage')">খুলুন</button></div>
+<div class="tile"><strong>📢 Classified Ads</strong><span>নতুন বিজ্ঞাপন যাচাই ও অনুমোদন</span><button type="button" onclick="loadModule('classified')">খুলুন</button></div>
 <div class="tile"><strong>📦 Products</strong><span>পণ্য যোগ ও তালিকা</span><button type="button" onclick="loadModule('products')">খুলুন</button></div>
 <div class="tile"><strong>🧾 Orders</strong><span>অর্ডার ও Status</span><button type="button" onclick="loadModule('orders')">খুলুন</button></div>
 <div class="tile"><strong>💳 Payments</strong><span>পেমেন্ট যাচাই</span><button type="button" onclick="loadModule('payments')">খুলুন</button></div>
@@ -57,6 +58,7 @@ async function verifyAdmin(){
  document.getElementById("message").textContent="Super Admin পরিচয় যাচাই সফল হয়েছে।";
 }
 const MODULES={
+ classified:{title:"বিজ্ঞাপন অনুমোদন",rpc:"admin_list_classified_ads",cols:["name","category","price","condition_label","district","contact_phone","created_at"]},
  garage:{title:"Garage আবেদন",rpc:"admin_list_garage_applications",cols:["garage_name","owner_name","phone","district","status"]},
  products:{title:"Products",rpc:"admin_list_marketplace_products",cols:["name","category","price","stock","active","image_url"]},
  orders:{title:"Orders",rpc:"admin_list_marketplace_orders",cols:["id","customer_name","customer_phone","delivery_address","total_amount","status","created_at"]},
@@ -133,6 +135,10 @@ async function loadModule(key){
   const action=document.createElement("td");
   const archiveEntityMap={garage:"garages",products:"products",orders:"orders",payments:"payments",delivery:"delivery",commission:"commission",staff:"staff"};
   if(archiveEntityMap[key]){const id=key==="staff"?row.user_id:row.id;const archived=!!row.archived_at;const ab=document.createElement("button");ab.textContent=archived?"Restore":"Archive";ab.style.background=archived?"#087a55":"#b45309";ab.style.margin="2px";ab.onclick=()=>setArchiveRecord(archiveEntityMap[key],id,!archived,()=>loadModule(key));action.appendChild(ab);}
+  if(key==="classified"){
+   const approve=document.createElement("button");approve.textContent="অনুমোদন ও প্রকাশ";approve.style.background="#16834a";approve.onclick=async()=>{if(!confirm("এই বিজ্ঞাপনটি প্রকাশ করবেন?"))return;const x=await db.rpc("admin_set_classified_status",{p_id:row.id,p_active:true});if(x.error)alert("অনুমোদন হয়নি: "+x.error.message);else loadModule(key);};action.appendChild(approve);
+   const archive=document.createElement("button");archive.textContent="Archive";archive.style.background="#b45309";archive.onclick=()=>setArchiveRecord("products",row.id,true,()=>loadModule(key));action.appendChild(archive);
+  }
   if(key==="garage"&&row.status==="pending"){
    ["approved","rejected"].forEach(st=>{const b=document.createElement("button");b.textContent=st;b.style.margin="2px";b.onclick=async()=>{const x=await db.rpc("admin_set_garage_status",{p_id:row.id,p_status:st});if(x.error)alert(x.error.message);else loadModule(key);};action.appendChild(b);});
   }
