@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b46">
+<link rel="manifest" href="/manifest.json">
 <title>AutoCare Bangladesh | Super Admin</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f2f5f9;color:#172b40}
@@ -306,6 +308,14 @@ async function loadArchiveRecords(){
 
 async function logout(){await db.auth.signOut();location.replace("/");}
 verifyAdmin();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(error => console.warn("AutoCare offline support unavailable:", error));
+  });
+}
 </script>
 </body>
 </html>
