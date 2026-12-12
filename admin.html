@@ -24,6 +24,7 @@ button{border:0;border-radius:7px;padding:11px 15px;background:#0875c9;color:whi
 <main class="wrap">
 <section class="welcome"><h2 style="margin:0 0 7px">স্বাগতম, Super Admin</h2><div id="identity">আপনার অ্যাকাউন্ট যাচাই করা হচ্ছে...</div><div id="message"></div></section>
 <section class="grid">
+<div class="tile"><strong>👤 Profile</strong><span>Super Admin অ্যাকাউন্টের তথ্য</span><button type="button" onclick="loadProfile()">Profile দেখুন</button></div>
 <div class="tile"><strong>👥 Customer</strong><span>ক্রেতাদের অ্যাকাউন্ট ব্যবস্থাপনা</span><button type="button" onclick="loadCustomers()">Customer তালিকা দেখুন</button></div>
 <div class="tile"><strong>🏪 Seller</strong><span>বিক্রেতা ও অনুমোদন ব্যবস্থাপনা</span><button type="button" onclick="loadSellers()">Seller তালিকা দেখুন</button></div>
 <div class="tile"><strong>🔧 Garage</strong><span>গ্যারেজ আবেদন ও অনুমোদন</span><button type="button" onclick="loadModule('garage')">খুলুন</button></div>
@@ -35,6 +36,7 @@ button{border:0;border-radius:7px;padding:11px 15px;background:#0875c9;color:whi
 <div class="tile"><strong>🛡️ Staff Admin</strong><span>স্টাফের অনুমতি</span><button type="button" onclick="loadModule('staff')">খুলুন</button></div>
 </section>
 <section id="modulePanel" class="panel"><h3 id="moduleTitle">মডিউল</h3><div id="moduleResult"></div></section>
+<section id="profilePanel" class="panel"><h3>Super Admin Profile</h3><div id="profileResult">তথ্য আনার জন্য বাটনে চাপ দিন।</div></section>
 <section id="customerPanel" class="panel"><h3>Customer List</h3><div id="customerResult">তথ্য আনার জন্য বাটনে চাপ দিন।</div></section>
 <section id="sellerPanel" class="panel"><h3>Seller List ও Approval</h3><div id="sellerResult">তথ্য আনার জন্য বাটনে চাপ দিন।</div></section>
 <div class="status"><b>নিরাপত্তা:</b> এই ড্যাশবোর্ডে প্রবেশের আগে Super Admin role যাচাই করা হয়। ডাটাবেসের নিরাপদ RLS Policy ও ব্যবস্থাপনা অ্যাকশন পরের ধাপে যুক্ত করতে হবে।</div>
@@ -66,12 +68,25 @@ async function loadModule(key){
  document.getElementById("moduleTitle").textContent=cfg.title;
  panel.style.display="block";result.textContent="তথ্য আনা হচ্ছে...";
  panel.scrollIntoView({behavior:"smooth",block:"start"});
- if(key==="products") result.innerHTML='<form id="productForm" style="display:grid;gap:8px;margin-bottom:16px"><b>নতুন পণ্য যোগ করুন</b><input name="name" placeholder="পণ্যের নাম" required><input name="category" placeholder="ক্যাটাগরি"><input name="price" type="number" min="0" step="0.01" placeholder="দাম" required><input name="stock" type="number" min="0" step="1" placeholder="স্টক" required><label>পণ্যের ছবি (JPG, PNG বা WebP)<input id="productImage" name="image" type="file" accept="image/jpeg,image/png,image/webp"></label><img id="productImagePreview" alt="ছবির প্রিভিউ" style="display:none;max-width:150px;max-height:150px;object-fit:contain;border:1px solid #ddd;border-radius:8px"><button id="addProductButton">পণ্য যোগ করুন</button></form><div id="moduleRows">তথ্য আনা হচ্ছে...</div>';
+ if(key==="products") result.innerHTML='<form id="productForm" style="display:grid;gap:8px;margin-bottom:16px"><b>নতুন পণ্য যোগ করুন</b><label>ক্যাটাগরি<select name="category" id="productCategory" required><option value="">ক্যাটাগরি নির্বাচন করুন</option><option>বাইক পার্টস</option><option>গাড়ির পার্টস</option><option>ইঞ্জিন অয়েল</option><option>টায়ার ও ব্যাটারি</option><option>গ্যারেজ সার্ভিস</option><option>গাড়ি ও বাইক</option><option>টুলস ও এক্সেসরিজ</option><option>কার ওয়াশ</option></select></label><label>পণ্যের নাম<select name="name" id="productName" required disabled><option value="">আগে ক্যাটাগরি নির্বাচন করুন</option></select></label><input name="price" type="number" min="0" step="0.01" placeholder="দাম" required><input name="stock" type="number" min="0" step="1" placeholder="স্টক" required><label>পণ্যের ছবি (JPG, PNG বা WebP)<input id="productImage" name="image" type="file" accept="image/jpeg,image/png,image/webp"></label><img id="productImagePreview" alt="ছবির প্রিভিউ" style="display:none;max-width:150px;max-height:150px;object-fit:contain;border:1px solid #ddd;border-radius:8px"><button id="addProductButton">পণ্য যোগ করুন</button></form><div id="moduleRows">তথ্য আনা হচ্ছে...</div>';
  else if(key==="commission") result.innerHTML='<form id="commissionForm" style="display:grid;gap:8px;margin-bottom:16px"><b>কমিশন সেট করুন</b><input name="role" placeholder="যেমন seller / garage" required><input name="rate" type="number" min="0" max="100" step="0.01" placeholder="কমিশন শতাংশ" required><label><input name="active" type="checkbox" checked> চালু</label><button>সংরক্ষণ</button></form><div id="moduleRows">তথ্য আনা হচ্ছে...</div>';
  else if(key==="staff") result.innerHTML='<p>Staff Admin-এর User ID দিন। এই ফর্ম কেবল আগে থেকে staff_admin role পাওয়া ব্যবহারকারীর সীমিত অনুমতি সেট করবে। Super Admin পরিবর্তন করা যাবে না।</p><form id="staffForm" style="display:grid;gap:8px;margin-bottom:16px"><input name="uid" placeholder="Staff User UUID" required><label><input name="products" type="checkbox"> পণ্য পরিচালনা</label><label><input name="orders" type="checkbox"> অর্ডার পরিচালনা</label><label><input name="delivery" type="checkbox"> ডেলিভারি পরিচালনা</label><label><input name="active" type="checkbox" checked> Staff সক্রিয়</label><button>অনুমতি সংরক্ষণ</button></form><div id="moduleRows">তথ্য আনা হচ্ছে...</div>';
  else result.innerHTML='<div id="moduleRows">তথ্য আনা হচ্ছে...</div>';
  if(key==="products"){
  const productForm=document.getElementById("productForm");
+ const categorySelect=document.getElementById("productCategory");
+ const nameSelect=document.getElementById("productName");
+ const productChoices={
+  "বাইক পার্টস":["ইঞ্জিন অয়েল ফিল্টার","এয়ার ফিল্টার","ব্রেক প্যাড","ব্রেক শু","চেইন স্প্রকেট","ক্লাচ প্লেট","স্পার্ক প্লাগ","ব্যাটারি","হেডলাইট","মিরর","টায়ার","টিউব"],
+  "গাড়ির পার্টস":["অয়েল ফিল্টার","এয়ার ফিল্টার","ফুয়েল ফিল্টার","ব্রেক প্যাড","ব্রেক ডিস্ক","স্পার্ক প্লাগ","ব্যাটারি","হেডলাইট","ওয়াইপার","শক অ্যাবজরবার"],
+  "ইঞ্জিন অয়েল":["Lubtech Magnetic 20W-50","Lubtech Engine Oil","Nitssoil Magnetic 20W-50","Nitssoil Universal 10W-40","Nitssoil Protec 10W-30","Nitssoil Golden Ultra 5W-30","Nitssoil Golden Ultra 0W-20","অন্যান্য ইঞ্জিন অয়েল"],
+  "টায়ার ও ব্যাটারি":["মোটরসাইকেল টায়ার","কার টায়ার","টিউবলেস টায়ার","মোটরসাইকেল ব্যাটারি","কার ব্যাটারি"],
+  "গ্যারেজ সার্ভিস":["ইঞ্জিন অয়েল পরিবর্তন","ইঞ্জিন সার্ভিসিং","ব্রেক সার্ভিসিং","ওয়াশিং সার্ভিস","এসি সার্ভিসিং"],
+  "গাড়ি ও বাইক":["নতুন মোটরসাইকেল","ব্যবহৃত মোটরসাইকেল","নতুন গাড়ি","ব্যবহৃত গাড়ি"],
+  "টুলস ও এক্সেসরিজ":["টুলস সেট","হেলমেট","লক","মোবাইল হোল্ডার","চার্জার","গ্লাভস"],
+  "কার ওয়াশ":["কার ওয়াশ শ্যাম্পু","পলিশ","মাইক্রোফাইবার কাপড়","ইন্টেরিয়র ক্লিনার"]
+ };
+ categorySelect.onchange=()=>{const choices=productChoices[categorySelect.value]||[];nameSelect.replaceChildren(new Option("পণ্যের নাম নির্বাচন করুন",""));choices.forEach(name=>nameSelect.add(new Option(name,name)));nameSelect.disabled=!choices.length;};
  const imageInput=document.getElementById("productImage");
  const preview=document.getElementById("productImagePreview");
  imageInput.onchange=()=>{const file=imageInput.files[0];if(!file){preview.style.display="none";return;}preview.src=URL.createObjectURL(file);preview.style.display="block";};
@@ -184,6 +199,19 @@ async function updateSellerStatus(id,status){
  const {data,error}=await db.rpc("admin_update_seller_status",{p_seller_id:id,p_status:status});
  if(error){result.textContent="Status পরিবর্তন হয়নি: "+error.message;return;}
  await loadSellers();
+}
+
+async function loadProfile(){
+ const panel=document.getElementById("profilePanel"),result=document.getElementById("profileResult");
+ panel.style.display="block";result.textContent="Profile তথ্য আনা হচ্ছে...";
+ panel.scrollIntoView({behavior:"smooth",block:"start"});
+ const {data:{user},error}=await db.auth.getUser();
+ if(error||!user){result.textContent="Profile পাওয়া যায়নি: "+(error?.message||"Login required");return;}
+ const {data:profile,error:profileError}=await db.from("profiles").select("id,role").eq("id",user.id).maybeSingle();
+ if(profileError){result.textContent="Profile তথ্য আনা যায়নি: "+profileError.message;return;}
+ const table=document.createElement("table");
+ [["নাম",user.user_metadata?.full_name||user.user_metadata?.name||"নাম যোগ করা হয়নি"],["ইমেইল",user.email||""],["User ID",user.id],["Role",profile?.role||"অজানা"],["অ্যাকাউন্ট তৈরি",user.created_at?new Date(user.created_at).toLocaleString("bn-BD"):""]].forEach(([k,v])=>{const tr=document.createElement("tr"),a=document.createElement("th"),b=document.createElement("td");a.textContent=k;b.textContent=v;tr.append(a,b);table.appendChild(tr);});
+ result.replaceChildren(table);
 }
 
 async function loadCustomers(){
