@@ -115,6 +115,43 @@ BEGIN
 END;
 $function$;
 
+
+CREATE OR REPLACE FUNCTION public.admin_list_garage_finance_summary()
+RETURNS TABLE (
+  garage_id uuid,
+  garage_name text,
+  district text,
+  total_income numeric,
+  total_expense numeric,
+  net_amount numeric,
+  entry_count bigint
+)
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $function$
+BEGIN
+  PERFORM public.acb_require_super_admin();
+  RETURN QUERY
+  SELECT g.id,g.garage_name,g.district,
+         coalesce(sum(e.amount) FILTER (WHERE e.entry_type='income'),0)::numeric,
+         coalesce(sum(e.amount) FILTER (WHERE e.entry_type='expense'),0)::numeric,
+         (coalesce(sum(e.amount) FILTER (WHERE e.entry_type='income'),0)
+          - coalesce(sum(e.amount) FILTER (WHERE e.entry_type='expense'),0))::numeric,
+         count(e.id)
+  FROM public.acb_garage_applications g
+  LEFT JOIN public.acb_garage_finance_entries e ON e.garage_application_id=g.id
+  WHERE g.status='approved' AND g.archived_at IS NULL
+  GROUP BY g.id,g.garage_name,g.district
+  ORDER BY g.garage_name
+  LIMIT 500;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION public.admin_list_garage_finance_summary() FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.admin_list_garage_finance_summary() TO authenticated;
+
 REVOKE ALL ON FUNCTION public.garage_add_my_finance_entry(text,numeric,text,date) FROM PUBLIC,anon;
 REVOKE ALL ON FUNCTION public.garage_list_my_finance_entries() FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.garage_add_my_finance_entry(text,numeric,text,date) TO authenticated;
