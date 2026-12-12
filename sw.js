@@ -1,4 +1,4 @@
-const CACHE_NAME = "autocare-shell-v2";
+const CACHE_NAME = "autocare-shell-v3";
 const APP_SHELL = ["/", "/index.html", "/admin.html", "/staff.html", "/manifest.json", "/icon.svg"];
 
 self.addEventListener("install", event => {
@@ -39,13 +39,20 @@ self.addEventListener("fetch", event => {
 
   if (APP_SHELL.includes(url.pathname)) {
     event.respondWith(
-      caches.match(request).then(cached => cached || fetch(request).then(response => {
+      fetch(request).then(response => {
         if (response.ok) {
           const copy = response.clone();
           caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
         }
         return response;
-      }))
+      }).catch(async () => {
+        const cached = await caches.match(request);
+        if (cached) return cached;
+        return new Response("এই পেজটি অফলাইনে পাওয়া যাচ্ছে না। ইন্টারনেট সংযোগ চালু করে আবার চেষ্টা করুন।", {
+          status: 503,
+          headers: { "Content-Type": "text/plain; charset=utf-8" }
+        });
+      })
     );
   }
 });
