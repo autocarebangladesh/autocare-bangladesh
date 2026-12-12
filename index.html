@@ -88,6 +88,25 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <p style="text-align:center;font-size:14px">পণ্য বা সার্ভিসের বিজ্ঞাপন দিন। Admin অনুমোদনের পর সবাই দেখতে পাবেন।</p>
 <button class="full" onclick="openAdForm()">＋ বিনামূল্যে বিজ্ঞাপন দিন</button>
 </section>
+<section style="background:#eef7f1;padding:16px;border-radius:12px;margin:20px 0">
+<h2 style="margin:0 0 8px">🔧 গ্যারেজ সার্ভিস বুকিং</h2>
+<p style="font-size:14px;text-align:center">অনুমোদিত গ্যারেজ নির্বাচন করে সার্ভিসের অনুরোধ পাঠান।</p>
+<button class="full" onclick="openGarageBooking()">গ্যারেজ সার্ভিস বুক করুন</button>
+<button class="full" style="background:#16834a" onclick="loadMyGarageBookings()">আমার গ্যারেজ বুকিং দেখুন</button>
+<div id="myGarageBookings" style="margin-top:10px"></div>
+</section>
+<div class="modal" id="garageBookingModal"><div class="modal-box" style="max-height:90vh;overflow:auto">
+<h2>গ্যারেজ সার্ভিস বুকিং</h2>
+<label>অনুমোদিত গ্যারেজ<select id="bookingGarage" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><option value="">গ্যারেজ লোড হচ্ছে...</option></select></label>
+<input id="bookingService" placeholder="কোন সার্ভিস লাগবে? (যেমন ইঞ্জিন সার্ভিসিং)">
+<input id="bookingVehicle" placeholder="গাড়ি / বাইকের মডেল">
+<input id="bookingPhone" inputmode="tel" placeholder="আপনার মোবাইল নম্বর">
+<label>পছন্দের তারিখ<input id="bookingDate" type="date"></label>
+<textarea id="bookingNote" placeholder="অতিরিক্ত তথ্য (ঐচ্ছিক)" style="width:100%;min-height:75px;padding:12px;border:1px solid #bbb;border-radius:7px"></textarea>
+<button class="full" onclick="submitGarageBooking()">বুকিং অনুরোধ পাঠান</button>
+<button class="full close" onclick="document.getElementById('garageBookingModal').style.display='none'">বন্ধ করুন</button>
+<p id="garageBookingMessage"></p>
+</div></div>
 <h2>সাম্প্রতিক বিজ্ঞাপন</h2>
 <div id="classifiedAds" class="product-grid"><div class="product-empty">বিজ্ঞাপন লোড হচ্ছে...</div></div>
 <div class="modal" id="adModal"><div class="modal-box" style="max-height:90vh;overflow:auto">
@@ -232,6 +251,47 @@ function renderCart(){
  if(!customerCart.length){host.textContent="আপনার কার্ট খালি।";document.getElementById("cartTotal").textContent="৳ 0";return;}
  customerCart.forEach(item=>{const p=publicProductCache.find(x=>x.id===item.product_id);if(!p)return;const line=Number(p.price)*item.quantity;total+=line;const row=document.createElement("div");row.style.cssText="display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #e5eaf0;padding:9px 0";const label=document.createElement("span");label.textContent=p.name+" × "+item.quantity+" — ৳ "+line.toLocaleString("en-BD");const remove=document.createElement("button");remove.textContent="−";remove.style.cssText="padding:6px 12px;background:#777";remove.onclick=()=>{item.quantity--;if(item.quantity<=0)customerCart=customerCart.filter(x=>x!==item);renderCart();};row.append(label,remove);host.appendChild(row);});
  document.getElementById("cartTotal").textContent="৳ "+total.toLocaleString("en-BD");
+}
+async function openGarageBooking(){
+ const modal=document.getElementById("garageBookingModal"),sel=document.getElementById("bookingGarage"),msg=document.getElementById("garageBookingMessage");
+ modal.style.display="flex";msg.textContent="";sel.replaceChildren(new Option("গ্যারেজ লোড হচ্ছে...",""));
+ const {data,error}=await db.rpc("public_list_approved_garages");
+ sel.replaceChildren(new Option("গ্যারেজ নির্বাচন করুন",""));
+ if(error){msg.textContent="গ্যারেজ লোড হয়নি: "+error.message;return;}
+ (data||[]).forEach(g=>sel.add(new Option(g.garage_name+" — "+[g.district,g.address].filter(Boolean).join(", "),g.id)));
+ if(!data||!data.length)msg.textContent="এখনো কোনো অনুমোদিত গ্যারেজ নেই।";
+}
+async function submitGarageBooking(){
+ const msg=document.getElementById("garageBookingMessage");
+ const garage=document.getElementById("bookingGarage").value;
+ const service=document.getElementById("bookingService").value.trim();
+ const vehicle=document.getElementById("bookingVehicle").value.trim();
+ const phone=document.getElementById("bookingPhone").value.trim();
+ const date=document.getElementById("bookingDate").value||null;
+ const note=document.getElementById("bookingNote").value.trim();
+ if(!garage||!service||!phone){msg.textContent="গ্যারেজ, সার্ভিস ও মোবাইল নম্বর দিন।";return;}
+ const {data:{user},error:userError}=await db.auth.getUser();
+ if(userError||!user){msg.textContent="আগে Customer Login করুন।";return;}
+ msg.textContent="বুকিং পাঠানো হচ্ছে...";
+ const {data,error}=await db.rpc("submit_garage_booking",{p_garage_id:garage,p_service_type:service,p_vehicle_info:vehicle,p_phone:phone,p_requested_date:date,p_note:note});
+ if(error){msg.textContent="বুকিং হয়নি: "+error.message;return;}
+ msg.textContent="বুকিং অনুরোধ পাঠানো হয়েছে। Admin/গ্যারেজের আপডেটের অপেক্ষা করুন।";
+}
+async function loadMyGarageBookings(){
+ const host=document.getElementById("myGarageBookings");host.textContent="বুকিং লোড হচ্ছে...";
+ const {data:{user},error:userError}=await db.auth.getUser();
+ if(userError||!user){host.textContent="আগে Customer Login করুন।";return;}
+ const {data,error}=await db.rpc("customer_list_my_garage_bookings");
+ if(error){host.textContent="বুকিং দেখা যায়নি: "+error.message;return;}
+ host.replaceChildren();
+ if(!data||!data.length){host.textContent="আপনার কোনো গ্যারেজ বুকিং নেই।";return;}
+ data.forEach(b=>{
+  const card=document.createElement("div");card.style.cssText="border:1px solid #ddd;border-radius:8px;padding:10px;margin:8px 0";
+  const title=document.createElement("b");title.textContent=b.garage_name+" — "+b.service_type;
+  const detail=document.createElement("p");detail.textContent=[b.garage_district,b.vehicle_info,b.requested_date||"তারিখ নির্ধারিত নয়"].filter(Boolean).join(" • ");
+  const status=document.createElement("p");status.textContent="Status: "+b.status+(b.admin_note?" | "+b.admin_note:"");
+  card.append(title,detail,status);host.appendChild(card);
+ });
 }
 async function loadCustomerOrderHistory(){
  const host=document.getElementById("customerOrderHistory");
