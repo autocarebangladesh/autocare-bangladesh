@@ -88,6 +88,12 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <p style="text-align:center;font-size:14px">পণ্য বা সার্ভিসের বিজ্ঞাপন দিন। Admin অনুমোদনের পর সবাই দেখতে পাবেন।</p>
 <button class="full" onclick="openAdForm()">＋ বিনামূল্যে বিজ্ঞাপন দিন</button>
 </section>
+<section style="background:#fff8e8;padding:16px;border-radius:12px;margin:20px 0">
+<h2 style="margin:0 0 8px">🏪 গ্যারেজ মালিক ড্যাশবোর্ড</h2>
+<p style="font-size:14px;text-align:center">Garage Login করে নিজের গ্যারেজে আসা বুকিং দেখুন এবং সার্ভিসের Status আপডেট করুন।</p>
+<button class="full" style="background:#a66a00" onclick="loadGarageOwnerBookings()">আমার গ্যারেজ বুকিং পরিচালনা করুন</button>
+<div id="garageOwnerBookings" style="margin-top:12px"></div>
+</section>
 <section style="background:#eef7f1;padding:16px;border-radius:12px;margin:20px 0">
 <h2 style="margin:0 0 8px">🔧 গ্যারেজ সার্ভিস বুকিং</h2>
 <p style="font-size:14px;text-align:center">অনুমোদিত গ্যারেজ নির্বাচন করে সার্ভিসের অনুরোধ পাঠান।</p>
@@ -260,6 +266,33 @@ async function openGarageBooking(){
  if(error){msg.textContent="গ্যারেজ লোড হয়নি: "+error.message;return;}
  (data||[]).forEach(g=>sel.add(new Option(g.garage_name+" — "+[g.district,g.address].filter(Boolean).join(", "),g.id)));
  if(!data||!data.length)msg.textContent="এখনো কোনো অনুমোদিত গ্যারেজ নেই।";
+}
+async function loadGarageOwnerBookings(){
+ const host=document.getElementById("garageOwnerBookings");
+ host.textContent="আপনার গ্যারেজের বুকিং আনা হচ্ছে...";
+ const {data:{user},error:userError}=await db.auth.getUser();
+ if(userError||!user){host.textContent="আগে Garage Login করুন।";return;}
+ const {data:profile,error:profileError}=await db.from("profiles").select("role").eq("id",user.id).maybeSingle();
+ if(profileError||!profile||profile.role!=="garage"){host.textContent="এই অংশটি শুধু অনুমোদিত Garage account-এর জন্য।";return;}
+ const {data,error}=await db.rpc("garage_list_my_bookings");
+ if(error){host.textContent="বুকিং আনা যায়নি: "+error.message;return;}
+ host.replaceChildren();
+ if(!data||!data.length){host.textContent="এখনো কোনো বুকিং আসেনি।";return;}
+ data.forEach(item=>{
+  const card=document.createElement("article");card.style.cssText="background:white;border:1px solid #e0e6ed;border-radius:8px;padding:12px;margin:8px 0";
+  const title=document.createElement("b");title.textContent=item.service_type+" — "+(item.vehicle_info||"গাড়ির তথ্য নেই");
+  const detail=document.createElement("p");detail.textContent="Customer ফোন: "+item.customer_phone+" | তারিখ: "+(item.requested_date||"নির্ধারিত নয়");
+  const note=document.createElement("p");note.textContent="Customer Note: "+(item.customer_note||"নেই")+" | Status: "+item.status;
+  card.append(title,detail,note);
+  if(["pending","accepted","in_progress"].includes(item.status)){
+   const sel=document.createElement("select");sel.style.cssText="width:100%;padding:10px;margin:6px 0;border:1px solid #bbb;border-radius:6px";
+   const allowed=item.status==="pending"?["accepted","rejected"]:item.status==="accepted"?["in_progress","completed"]:["completed"];
+   allowed.forEach(v=>sel.add(new Option(v,v)));
+   const btn=document.createElement("button");btn.textContent="Status আপডেট করুন";btn.onclick=async()=>{btn.disabled=true;const x=await db.rpc("garage_set_my_booking_status",{p_booking_id:item.booking_id,p_status:sel.value});if(x.error){alert("Status আপডেট হয়নি: "+x.error.message);btn.disabled=false;}else loadGarageOwnerBookings();};
+   card.append(sel,btn);
+  }
+  host.appendChild(card);
+ });
 }
 async function submitGarageBooking(){
  const msg=document.getElementById("garageBookingMessage");
