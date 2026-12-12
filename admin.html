@@ -28,6 +28,7 @@ button{border:0;border-radius:7px;padding:11px 15px;background:#0875c9;color:whi
 <div class="tile"><strong>👥 Customer</strong><span>ক্রেতাদের অ্যাকাউন্ট ব্যবস্থাপনা</span><button type="button" onclick="loadCustomers()">Customer তালিকা দেখুন</button></div>
 <div class="tile"><strong>🏪 Seller</strong><span>বিক্রেতা ও অনুমোদন ব্যবস্থাপনা</span><button type="button" onclick="loadSellers()">Seller তালিকা দেখুন</button></div>
 <div class="tile"><strong>🔧 Garage</strong><span>গ্যারেজ আবেদন ও অনুমোদন</span><button type="button" onclick="loadModule('garage')">খুলুন</button></div>
+<div class="tile"><strong>📅 Garage Bookings</strong><span>গ্যারেজ সার্ভিস বুকিং পরিচালনা</span><button type="button" onclick="loadModule('garage_bookings')">খুলুন</button></div>
 <div class="tile"><strong>📢 Classified Ads</strong><span>নতুন বিজ্ঞাপন যাচাই ও অনুমোদন</span><button type="button" onclick="loadModule('classified')">খুলুন</button></div>
 <div class="tile"><strong>📦 Products</strong><span>পণ্য যোগ ও তালিকা</span><button type="button" onclick="loadModule('products')">খুলুন</button></div>
 <div class="tile"><strong>🧾 Orders</strong><span>অর্ডার ও Status</span><button type="button" onclick="loadModule('orders')">খুলুন</button></div>
@@ -61,6 +62,7 @@ async function verifyAdmin(){
 const MODULES={
  classified:{title:"বিজ্ঞাপন অনুমোদন",rpc:"admin_list_classified_ads",cols:["name","category","price","condition_label","district","contact_phone","created_at"]},
  garage:{title:"Garage আবেদন",rpc:"admin_list_garage_applications",cols:["garage_name","owner_name","phone","district","status"]},
+ garage_bookings:{title:"Garage Service Bookings",rpc:"admin_list_garage_bookings",cols:["id","garage_name","garage_district","service_type","vehicle_info","customer_phone","requested_date","status","customer_note","admin_note","created_at"]},
  products:{title:"Products",rpc:"admin_list_marketplace_products",cols:["name","category","price","stock","active","image_url"]},
  orders:{title:"Orders",rpc:"admin_list_marketplace_orders",cols:["id","customer_name","customer_phone","delivery_address","total_amount","status","created_at"]},
  payments:{title:"Payments",rpc:"admin_list_payment_records",cols:["id","order_id","amount","method","reference","status","created_at"]},
@@ -140,6 +142,13 @@ async function loadModule(key){
   if(key==="classified"){
    const approve=document.createElement("button");approve.textContent="অনুমোদন ও প্রকাশ";approve.style.background="#16834a";approve.onclick=async()=>{if(!confirm("এই বিজ্ঞাপনটি প্রকাশ করবেন?"))return;const x=await db.rpc("admin_set_classified_status",{p_id:row.id,p_active:true});if(x.error)alert("অনুমোদন হয়নি: "+x.error.message);else loadModule(key);};action.appendChild(approve);
    const archive=document.createElement("button");archive.textContent="Archive";archive.style.background="#b45309";archive.onclick=()=>setArchiveRecord("products",row.id,true,()=>loadModule(key));action.appendChild(archive);
+  }
+  if(key==="garage_bookings"){
+   const sel=document.createElement("select");
+   ["pending","accepted","in_progress","completed","cancelled","rejected"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;o.selected=v===row.status;sel.appendChild(o);});
+   const b=document.createElement("button");b.textContent="Status Update";b.style.margin="2px";
+   b.onclick=async()=>{const note=prompt("Admin note লিখুন",row.admin_note||"");if(note===null)return;const x=await db.rpc("admin_set_garage_booking_status",{p_id:row.id,p_status:sel.value,p_admin_note:note});if(x.error)alert("আপডেট হয়নি: "+x.error.message);else loadModule(key);};
+   action.append(sel,b);
   }
   if(key==="garage"&&row.status==="pending"){
    ["approved","rejected"].forEach(st=>{const b=document.createElement("button");b.textContent=st;b.style.margin="2px";b.onclick=async()=>{const x=await db.rpc("admin_set_garage_status",{p_id:row.id,p_status:st});if(x.error)alert(x.error.message);else loadModule(key);};action.appendChild(b);});
