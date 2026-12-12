@@ -286,9 +286,10 @@ async function loadSellerWorkspace(){
  if(userError||!user){host.textContent="আগে Seller Login করুন।";return;}
  const {data:profile,error:profileError}=await db.from("profiles").select("role").eq("id",user.id).maybeSingle();
  if(profileError||!profile||profile.role!=="seller"){host.textContent="এই অংশটি শুধু অনুমোদিত Seller account-এর জন্য।";return;}
- const [productsResult,ordersResult]=await Promise.all([
+ const [productsResult,ordersResult,deliveryResult]=await Promise.all([
   db.rpc("seller_list_my_products"),
-  db.rpc("seller_list_my_order_items")
+  db.rpc("seller_list_my_order_items"),
+  db.rpc("seller_list_my_delivery_jobs")
  ]);
  if(productsResult.error){host.textContent="পণ্য আনা যায়নি: "+productsResult.error.message;return;}
  host.replaceChildren();
@@ -316,6 +317,20 @@ async function loadSellerWorkspace(){
   const address=document.createElement("p");address.textContent="ঠিকানা: "+(o.delivery_address||"");
   const date=document.createElement("small");date.textContent="তারিখ: "+new Date(o.order_created_at).toLocaleString("bn-BD");
   card.append(title,amount,customer,address,date);host.appendChild(card);
+ });
+ const deliveryTitle=document.createElement("h3");deliveryTitle.textContent="আমার Seller Delivery";host.appendChild(deliveryTitle);
+ if(deliveryResult.error){const err=document.createElement("p");err.textContent="ডেলিভারি আনা যায়নি: "+deliveryResult.error.message;host.appendChild(err);return;}
+ if(!deliveryResult.data||!deliveryResult.data.length){const empty=document.createElement("p");empty.textContent="আপনার জন্য Seller Delivery নির্ধারিত হয়নি।";host.appendChild(empty);return;}
+ deliveryResult.data.forEach(d=>{
+  const card=document.createElement("article");card.style.cssText="background:white;border:1px solid #dce4ed;border-radius:8px;padding:10px;margin:8px 0";
+  const title=document.createElement("b");title.textContent="Order: "+d.order_id;
+  const customer=document.createElement("p");customer.textContent="Customer: "+(d.customer_name||"")+" | ফোন: "+(d.customer_phone||"");
+  const address=document.createElement("p");address.textContent="ঠিকানা: "+(d.delivery_address||"");
+  const status=document.createElement("p");status.textContent="Delivery Status: "+d.delivery_status+" | Note: "+(d.tracking_note||"নেই");
+  card.append(title,customer,address,status);
+  const choices=d.delivery_status==="pending"?["assigned"]:d.delivery_status==="assigned"?["picked_up","failed"]:d.delivery_status==="picked_up"?["in_transit","failed"]:d.delivery_status==="in_transit"?["delivered","failed"]:[];
+  if(choices.length){const select=document.createElement("select");select.style.cssText="width:100%;padding:10px;margin:6px 0";choices.forEach(v=>select.add(new Option(v,v)));const note=document.createElement("input");note.placeholder="Tracking note / ডেলিভারি তথ্য";note.style.cssText="width:100%;padding:10px;margin:6px 0";const btn=document.createElement("button");btn.textContent="Delivery Status আপডেট";btn.onclick=async()=>{btn.disabled=true;const x=await db.rpc("seller_update_my_delivery",{p_delivery_id:d.delivery_id,p_status:select.value,p_note:note.value.trim()});if(x.error){alert("আপডেট হয়নি: "+x.error.message);btn.disabled=false;}else loadSellerWorkspace();};card.append(select,note,btn);}
+  host.appendChild(card);
  });
 }
 async function loadGarageOwnerBookings(){
