@@ -288,7 +288,7 @@ async function loadSellerWorkspace(){
  if(profileError||!profile||profile.role!=="seller"){host.textContent="এই অংশটি শুধু অনুমোদিত Seller account-এর জন্য।";return;}
  const [productsResult,ordersResult,deliveryResult]=await Promise.all([
   db.rpc("seller_list_my_products"),
-  db.rpc("seller_list_my_order_items"),
+  db.rpc("seller_list_my_order_items_v2"),
   db.rpc("seller_list_my_delivery_jobs")
  ]);
  if(productsResult.error){host.textContent="পণ্য আনা যায়নি: "+productsResult.error.message;return;}
@@ -319,8 +319,17 @@ async function loadSellerWorkspace(){
   const amount=document.createElement("p");amount.textContent="মোট: ৳"+Number(o.line_total).toLocaleString("en-BD")+" | অর্ডার Status: "+o.order_status;
   const customer=document.createElement("p");customer.textContent="Customer: "+(o.customer_name||"")+" | ফোন: "+(o.customer_phone||"");
   const address=document.createElement("p");address.textContent="ঠিকানা: "+(o.delivery_address||"");
-  const date=document.createElement("small");date.textContent="তারিখ: "+new Date(o.order_created_at).toLocaleString("bn-BD");
-  card.append(title,amount,customer,address,date);host.appendChild(card);
+  const fulfil=document.createElement("p");fulfil.textContent="আপনার পণ্যের প্রস্তুতি: "+(o.seller_status||"pending")+(o.seller_note?" | Note: "+o.seller_note:"");
+  card.append(title,amount,customer,address,fulfil);
+  const next=o.seller_status==="pending"?["accepted","rejected"]:o.seller_status==="accepted"?["preparing"]:o.seller_status==="preparing"?["ready_for_dispatch"]:[];
+  if(next.length&&o.order_status!=="cancelled"&&o.order_status!=="delivered"){
+   const select=document.createElement("select");select.style.cssText="width:100%;padding:10px;margin:6px 0";next.forEach(v=>select.add(new Option(v,v)));
+   const note=document.createElement("input");note.placeholder="Order Note (ঐচ্ছিক)";
+   const update=document.createElement("button");update.className="full";update.textContent="অর্ডার Status আপডেট";
+   update.onclick=async()=>{update.disabled=true;const x=await db.rpc("seller_update_my_order_item_status",{p_item_id:o.order_item_id,p_status:select.value,p_note:note.value.trim()});if(x.error){alert("আপডেট হয়নি: "+x.error.message);update.disabled=false;}else{alert("আপনার পণ্যের অর্ডার আপডেট হয়েছে।");loadSellerWorkspace();}};
+   card.append(select,note,update);
+  }
+  const date=document.createElement("small");date.textContent="তারিখ: "+new Date(o.order_created_at).toLocaleString("bn-BD");card.appendChild(date);host.appendChild(card);
  });
  const deliveryTitle=document.createElement("h3");deliveryTitle.textContent="আমার Seller Delivery";host.appendChild(deliveryTitle);
  if(deliveryResult.error){const err=document.createElement("p");err.textContent="ডেলিভারি আনা যায়নি: "+deliveryResult.error.message;host.appendChild(err);return;}
