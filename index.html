@@ -229,7 +229,7 @@ async function submitGarageApplication(){
  message.innerText="লগইন ও আবেদন জমা হচ্ছে...";
  const {error}=await db.auth.signInWithPassword({email,password});
  if(error){message.innerText="লগইন হয়নি: "+error.message;return;}
- const {error:applyError}=await db.rpc("submit_garage_application",{p_garage_name:garage,p_owner_name:owner,p_phone:phone,p_district:district,p_address:address});
+ const {error:applyError}=await db.rpc("acb_submit_garage_application_v2",{p_garage_name:garage,p_owner_name:owner,p_phone:phone,p_district:district,p_address:address});
  if(applyError){message.innerText="আবেদন জমা হয়নি: "+applyError.message;return;}
  message.innerText="গ্যারেজ আবেদন জমা হয়েছে। Admin অনুমোদনের অপেক্ষায় থাকুন। Status: pending";
 }
@@ -248,7 +248,7 @@ async function submitSellerApplication(){
  message.innerText="লগইন ও আবেদন জমা হচ্ছে...";
  const {data,error}=await db.auth.signInWithPassword({email,password});
  if(error){message.innerText="লগইন হয়নি: "+error.message;return;}
- const {error:applyError}=await db.rpc("submit_seller_application",{p_shop_name:shop,p_owner_name:owner,p_phone:phone,p_district:district,p_address:address});
+ const {error:applyError}=await db.rpc("acb_submit_seller_application_v2",{p_shop_name:shop,p_owner_name:owner,p_phone:phone,p_district:district,p_address:address});
  if(applyError){message.innerText="আবেদন জমা হয়নি: "+applyError.message;return;}
  message.innerText="আবেদন জমা হয়েছে। Admin অনুমোদনের অপেক্ষায় থাকুন। Status: pending";
 }
