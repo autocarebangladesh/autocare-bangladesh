@@ -539,7 +539,16 @@ async function loadPublicProducts(){
 }
 document.getElementById("search").addEventListener("input",e=>{renderPublicProducts(e.target.value);renderClassifiedAds(e.target.value);});
 
-window.addEventListener("load",async()=>{loadPublicProducts();loadClassifiedAds();await refreshAccountBar();});
+window.addEventListener("load",async()=>{
+ try{
+  const catalogResult=await db.rpc("acb_get_public_vehicle_catalog");
+  if(!catalogResult.error&&catalogResult.data&&typeof catalogResult.data==="object"){
+   window.ACB_VEHICLE_CATALOG=catalogResult.data;
+   window.ACB_VEHICLE_TYPES=Object.keys(catalogResult.data);
+  }
+ }catch(error){console.warn("Using built-in vehicle catalog",error);}
+ loadPublicProducts();loadClassifiedAds();await refreshAccountBar();
+});
 
 let classifiedCache=[];
 function openAdForm(){document.getElementById("adModal").style.display="flex";document.getElementById("adMessage").textContent="";toggleVehicleFields();}
