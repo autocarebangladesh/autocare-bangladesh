@@ -84,7 +84,7 @@ window.ACB_VEHICLE_CATALOG = {
   "New Holland":["3630","3037","5620"],
   "Massey Ferguson":["240","260","385"],
   "JCB":["3DX","3CX","4DX"],
-  "Caterpillar":["バックhoe Loader","Excavator 320","966 Loader"],
+  "Caterpillar":["Backhoe Loader","Excavator 320","966 Loader"],
   "Komatsu":["PC130","PC200","WA200"]
  },
  "ইলেকট্রিক যানবাহন": {
