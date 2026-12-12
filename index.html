@@ -1,40 +1,68 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AutoCare Bangladesh</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f5f8;color:#172033}
-header{background:#102b46;color:white;padding:22px 15px;text-align:center}
-header h1{margin:0;font-size:27px}
-header p{margin:8px 0 0}
-main{max-width:650px;margin:25px auto;padding:15px}
-.search{width:100%;padding:14px;border:1px solid #ccc;border-radius:8px;font-size:16px}
-h2{text-align:center;margin:25px 0 15px}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fa;color:#172b40}
+header{background:#102b46;color:white;text-align:center;padding:28px 15px}
+header h1{margin:0;font-size:28px}
+header p{margin-bottom:0}
+main{max-width:750px;margin:auto;padding:18px}
+.search{width:100%;padding:15px;border:1px solid #ccd5df;border-radius:9px;font-size:16px}
+h2{text-align:center;margin-top:28px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-a{background:white;border-radius:10px;padding:22px 10px;text-align:center;text-decoration:none;color:#102b46;font-weight:bold;border:1px solid #e0e5eb}
-a span{display:block;font-size:27px;margin-bottom:10px}
-.categories{margin-top:25px;background:white;padding:18px;border-radius:10px}
+.login{background:white;border:1px solid #dce3eb;border-radius:12px;padding:22px 8px;text-align:center}
+.login span{font-size:30px;display:block;margin-bottom:10px}
+.login h3{margin:5px}
+.login p{font-size:13px;color:#667;margin:5px}
+.categories{background:white;border-radius:12px;padding:18px;margin-top:25px}
 .categories p{line-height:2}
-footer{text-align:center;padding:22px;color:#667}
+footer{text-align:center;padding:25px;color:#667}
 </style>
 </head>
 <body>
 <header>
 <h1>AutoCare Bangladesh</h1>
 <p>বাংলাদেশের অটোমোটিভ মার্কেটপ্লেস</p>
+<p>Bangladesh Automotive Marketplace</p>
 </header>
+
 <main>
-<input class="search" placeholder="পণ্য বা সার্ভিস খুঁজুন...">
+<input class="search" type="search"
+placeholder="পণ্য বা সার্ভিস খুঁজুন...">
+
 <h2>আপনার অ্যাকাউন্ট নির্বাচন করুন</h2>
+
 <div class="grid">
-<a href="#"><span>🛒</span>Customer Login</a>
-<a href="#"><span>🏪</span>Seller Login</a>
-<a href="#"><span>🔧</span>Garage Login</a>
-<a href="#"><span>🛡️</span>Super Admin Login</a>
+<div class="login">
+<span>🛒</span>
+<h3>Customer Login</h3>
+<p>ক্রেতা অ্যাকাউন্ট</p>
 </div>
+
+<div class="login">
+<span>🏪</span>
+<h3>Seller Login</h3>
+<p>বিক্রেতা অ্যাকাউন্ট</p>
+</div>
+
+<div class="login">
+<span>🔧</span>
+<h3>Garage Login</h3>
+<p>গ্যারেজ অ্যাকাউন্ট</p>
+</div>
+
+<div class="login">
+<span>🛡️</span>
+<h3>Super Admin Login</h3>
+<p>প্রশাসক অ্যাকাউন্ট</p>
+</div>
+</div>
+
 <div class="categories">
 <h3>আমাদের ক্যাটাগরি</h3>
 <p>
@@ -43,21 +71,13 @@ footer{text-align:center;padding:22px;color:#667}
 🛢️ ইঞ্জিন অয়েল ও লুব্রিকেন্ট<br>
 🛞 টায়ার ও ব্যাটারি<br>
 🔧 গ্যারেজ ও সার্ভিস<br>
-🚘 নতুন ও পুরাতন গাড়ি
+🚘 নতুন ও পুরাতন গাড়ি<br>
+🧰 টুলস ও এক্সেসরিজ<br>
+🧽 কার ওয়াশ ও কেয়ার
 </p>
 </div>
 </main>
+
 <footer>© AutoCare Bangladesh</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const SUPABASE_URL = "https://onhxgrhehktthnzjorhs.supabase.co";
-const SUPABASE_KEY = "আপনার Publishable Key এখানে বসান";
-
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-console.log("AutoCare Bangladesh Supabase Connected");
-</script>/body>
+</body>
 </html>
