@@ -303,7 +303,11 @@ async function loadSellerWorkspace(){
    const title=document.createElement("b");title.textContent=p.product_name;
    const detail=document.createElement("p");detail.textContent="ক্যাটাগরি: "+p.category+" | মূল্য: ৳"+Number(p.price).toLocaleString("en-BD")+" | Stock: "+p.stock;
    const status=document.createElement("p");status.textContent=(p.is_active?"প্রকাশিত":"অনুমোদনের অপেক্ষায়")+" | "+(p.listing_type||"পণ্য")+" | "+(p.district||"");
-   card.append(title,detail,status);host.appendChild(card);
+   const priceInput=document.createElement("input");priceInput.type="number";priceInput.min="0.01";priceInput.step="0.01";priceInput.value=Number(p.price||0);priceInput.placeholder="নতুন মূল্য";
+   const stockInput=document.createElement("input");stockInput.type="number";stockInput.min="0";stockInput.step="1";stockInput.value=Number(p.stock||0);stockInput.placeholder="নতুন Stock";
+   const save=document.createElement("button");save.className="full";save.textContent="মূল্য ও Stock আপডেট";
+   save.onclick=async()=>{const price=Number(priceInput.value),stock=Number(stockInput.value);if(!Number.isFinite(price)||price<=0||!Number.isInteger(stock)||stock<0){alert("সঠিক মূল্য ও Stock লিখুন।");return;}save.disabled=true;const x=await db.rpc("seller_update_my_product",{p_product_id:p.product_id,p_price:price,p_stock:stock});if(x.error){alert("আপডেট হয়নি: "+x.error.message);save.disabled=false;}else{alert("পণ্যের মূল্য ও Stock আপডেট হয়েছে।");loadSellerWorkspace();}};
+   card.append(title,detail,status,priceInput,stockInput,save);host.appendChild(card);
   });
  }
  const orderTitle=document.createElement("h3");orderTitle.textContent="আমার পণ্যের অর্ডার";host.appendChild(orderTitle);
