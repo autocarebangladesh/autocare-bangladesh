@@ -24,7 +24,7 @@ RETURNS uuid
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
-AS $$
+AS $$$
 DECLARE
   v_uid uuid := auth.uid();
   v_id uuid;
@@ -63,7 +63,7 @@ RETURNS TABLE (
 )
 LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = ''
-AS $$
+AS $$$
   SELECT p.id,p.name,p.category,p.price,p.image_url,p.description,
          p.condition_label,p.district,p.contact_phone,p.listing_type,p.created_at
   FROM public.acb_products p
@@ -77,21 +77,21 @@ RETURNS SETOF public.acb_products
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
-AS $
+AS $$
 BEGIN
   PERFORM public.acb_require_super_admin();
   RETURN QUERY SELECT p.* FROM public.acb_products p
     WHERE p.active=false AND p.archived_at IS NULL AND p.contact_phone <> ''
     ORDER BY p.created_at DESC;
 END;
-$;
+$$;
 
 CREATE OR REPLACE FUNCTION public.admin_set_classified_status(p_id uuid,p_active boolean)
 RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
-AS $$
+AS $$$
 BEGIN
   PERFORM public.acb_require_super_admin();
   UPDATE public.acb_products SET active=p_active WHERE id=p_id;
