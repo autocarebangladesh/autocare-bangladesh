@@ -63,7 +63,7 @@ const MODULES={
  classified:{title:"বিজ্ঞাপন যাচাই ও অনুমোদন",rpc:"admin_list_classified_ads",cols:["name","category","price","image_url","description","condition_label","district","contact_phone","listing_type","created_at"]},
  garage:{title:"Garage আবেদন",rpc:"admin_list_garage_applications",cols:["garage_name","owner_name","phone","district","status"]},
  garage_bookings:{title:"Garage Service Bookings",rpc:"admin_list_garage_bookings",cols:["id","garage_name","garage_district","service_type","vehicle_info","customer_phone","requested_date","status","customer_note","admin_note","created_at"]},
- products:{title:"Products",rpc:"admin_list_marketplace_products",cols:["name","category","price","stock","active","image_url"]},
+ products:{title:"Products ও Seller Product Approval",rpc:"admin_list_marketplace_products",cols:["name","category","price","stock","active","image_url","description","district","contact_phone","listing_type","seller_user_id","created_at"]},
  orders:{title:"Orders",rpc:"admin_list_marketplace_orders",cols:["id","customer_name","customer_phone","delivery_address","total_amount","status","created_at"]},
  payments:{title:"Payments",rpc:"admin_list_payment_records",cols:["id","order_id","amount","method","reference","status","created_at"]},
  delivery:{title:"Delivery",rpc:"admin_list_delivery_jobs",cols:["id","order_id","delivery_method","status","tracking_note"]},
@@ -139,6 +139,20 @@ async function loadModule(key){
   const action=document.createElement("td");
   const archiveEntityMap={garage:"garages",products:"products",orders:"orders",payments:"payments",delivery:"delivery",commission:"commission",staff:"staff"};
   if(archiveEntityMap[key]){const id=key==="staff"?row.user_id:row.id;const archived=!!row.archived_at;const ab=document.createElement("button");ab.textContent=archived?"Restore":"Archive";ab.style.background=archived?"#087a55":"#b45309";ab.style.margin="2px";ab.onclick=()=>setArchiveRecord(archiveEntityMap[key],id,!archived,()=>loadModule(key));action.appendChild(ab);}
+  if(key==="products"&&row.seller_user_id){
+   const approval=document.createElement("button");
+   approval.textContent=row.active?"প্রকাশ বন্ধ করুন":"অনুমোদন ও প্রকাশ";
+   approval.style.background=row.active?"#b45309":"#16834a";
+   approval.style.margin="2px";
+   approval.onclick=async()=>{
+    const next=!row.active;
+    if(!confirm(next?"এই Seller পণ্যটি অনুমোদন করে প্রকাশ করবেন?":"এই Seller পণ্যটির প্রকাশ বন্ধ করবেন?"))return;
+    const x=await db.rpc("admin_set_marketplace_product_status",{p_product_id:row.id,p_active:next});
+    if(x.error)alert("পণ্যের Status পরিবর্তন হয়নি: "+x.error.message);
+    else{alert(next?"পণ্য অনুমোদিত ও প্রকাশ হয়েছে।":"পণ্যের প্রকাশ বন্ধ হয়েছে।");loadModule(key);}
+   };
+   action.appendChild(approval);
+  }
   if(key==="classified"){
    const approve=document.createElement("button");approve.textContent="অনুমোদন ও প্রকাশ";approve.style.background="#16834a";approve.style.margin="2px";approve.onclick=async()=>{if(!confirm("এই বিজ্ঞাপনটি প্রকাশ করবেন?"))return;const x=await db.rpc("admin_set_classified_status",{p_id:row.id,p_active:true});if(x.error)alert("অনুমোদন হয়নি: "+x.error.message);else{alert("বিজ্ঞাপন প্রকাশ হয়েছে।");loadModule(key);}};action.appendChild(approve);
    const reject=document.createElement("button");reject.textContent="প্রত্যাখ্যান";reject.style.background="#b42318";reject.style.margin="2px";reject.onclick=async()=>{if(!confirm("বিজ্ঞাপনটি প্রত্যাখ্যান করে প্রকাশ বন্ধ করবেন?"))return;const x=await db.rpc("admin_set_classified_status",{p_id:row.id,p_active:false});if(x.error)alert("প্রত্যাখ্যান হয়নি: "+x.error.message);else{alert("বিজ্ঞাপনটি প্রকাশ করা হয়নি।");loadModule(key);}};action.appendChild(reject);
