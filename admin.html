@@ -40,6 +40,7 @@ button{border:0;border-radius:7px;padding:11px 15px;background:#0875c9;color:whi
 <div class="tile"><strong>💰 Commission Earnings</strong><span>ডেলিভারি সম্পন্ন অর্ডারের কমিশন হিসাব</span><button type="button" onclick="loadModule('commission_earnings')">খুলুন</button></div>
 <div class="tile"><strong>🛡️ Staff Admin</strong><span>স্টাফের অনুমতি</span><button type="button" onclick="loadModule('staff')">খুলুন</button></div>
 <div class="tile"><strong>📊 Reports & Analytics</strong><span>Marketplace, order, payment ও delivery সারাংশ</span><button type="button" onclick="loadAdminReports()">রিপোর্ট দেখুন</button></div>
+<div class="tile"><strong>⚙️ Vehicle Brand & Model</strong><span>গাড়ির ধরন, Brand ও Model নিজে সম্পাদনা করুন</span><button type="button" onclick="loadModule('vehicle_catalog')">সম্পাদনা করুন</button></div>
 <div class="tile"><strong>🗂️ Archive / Restore</strong><span>সব বিভাগের তথ্য Archive ও ফিরিয়ে আনা</span><button type="button" onclick="openArchiveManager()">খুলুন</button></div>
 </section>
 <section id="modulePanel" class="panel"><h3 id="moduleTitle">মডিউল</h3><div id="moduleResult"></div></section>
@@ -80,6 +81,24 @@ async function loadModule(key){
  document.getElementById("moduleTitle").textContent=cfg.title;
  panel.style.display="block";result.textContent="তথ্য আনা হচ্ছে...";
  panel.scrollIntoView({behavior:"smooth",block:"start"});
+ if(key==="vehicle_catalog"){
+  result.innerHTML='<p>নিচের তালিকায় গাড়ির ধরন, Brand এবং Model সম্পাদনা করুন। JSON-এর কাঠামো ঠিক রেখে পরিবর্তন করবেন।</p><textarea id="vehicleCatalogEditor" rows="22" spellcheck="false" style="width:100%;padding:12px;border:1px solid #b8c6d5;border-radius:8px;font-family:monospace;font-size:13px"></textarea><button type="button" id="saveVehicleCatalogButton">তালিকা সংরক্ষণ করুন</button><p id="vehicleCatalogMessage"></p>';
+  const editor=document.getElementById("vehicleCatalogEditor"),message=document.getElementById("vehicleCatalogMessage"),save=document.getElementById("saveVehicleCatalogButton");
+  const loaded=await db.rpc("admin_get_vehicle_catalog");
+  if(loaded.error){message.textContent="তালিকা আনা যায়নি: "+loaded.error.message;return;}
+  const current=loaded.data||window.ACB_VEHICLE_CATALOG||{};
+  editor.value=JSON.stringify(current,null,2);
+  save.onclick=async()=>{
+   let catalog;
+   try{catalog=JSON.parse(editor.value);}catch(e){message.textContent="JSON ফরম্যাটে ভুল আছে। ঠিক করে আবার চেষ্টা করুন।";return;}
+   save.disabled=true;message.textContent="সংরক্ষণ হচ্ছে...";
+   const saved=await db.rpc("admin_save_vehicle_catalog",{p_catalog:catalog});
+   save.disabled=false;
+   if(saved.error){message.textContent="সংরক্ষণ হয়নি: "+saved.error.message;return;}
+   message.textContent="Vehicle Brand ও Model তালিকা সংরক্ষণ হয়েছে।";
+  };
+  return;
+ }
  if(key==="products") result.innerHTML='<form id="productForm" style="display:grid;gap:8px;margin-bottom:16px"><b>নতুন পণ্য যোগ করুন</b><label>ক্যাটাগরি<select name="category" id="productCategory" required><option value="">ক্যাটাগরি নির্বাচন করুন</option><option>বাইক পার্টস</option><option>গাড়ির পার্টস</option><option>ইঞ্জিন অয়েল</option><option>টায়ার ও ব্যাটারি</option><option>গ্যারেজ সার্ভিস</option><option>গাড়ি ও বাইক</option><option>টুলস ও এক্সেসরিজ</option><option>কার ওয়াশ</option></select></label><label>পণ্যের নাম<select name="name" id="productName" required disabled><option value="">আগে ক্যাটাগরি নির্বাচন করুন</option></select></label><input name="price" type="number" min="0" step="0.01" placeholder="দাম" required><input name="stock" type="number" min="0" step="1" placeholder="স্টক" required><label>পণ্যের ছবি (JPG, PNG বা WebP)<input id="productImage" name="image" type="file" accept="image/jpeg,image/png,image/webp"></label><img id="productImagePreview" alt="ছবির প্রিভিউ" style="display:none;max-width:150px;max-height:150px;object-fit:contain;border:1px solid #ddd;border-radius:8px"><button id="addProductButton">পণ্য যোগ করুন</button></form><div id="moduleRows">তথ্য আনা হচ্ছে...</div>';
  else if(key==="commission") result.innerHTML='<form id="commissionForm" style="display:grid;gap:8px;margin-bottom:16px"><b>কমিশন সেট করুন</b><input name="role" placeholder="যেমন seller / garage" required><input name="rate" type="number" min="0" max="100" step="0.01" placeholder="কমিশন শতাংশ" required><label><input name="active" type="checkbox" checked> চালু</label><button>সংরক্ষণ</button></form><div id="moduleRows">তথ্য আনা হচ্ছে...</div>';
  else if(key==="staff") result.innerHTML='<p><b>নতুন Staff Admin:</b> আগে Customer হিসেবে অ্যাকাউন্ট খুলতে হবে। তারপর তার User ID দিয়ে Staff Admin করুন। Seller, Garage বা Super Admin role পরিবর্তন করা হবে না।</p><form id="promoteStaffForm" style="display:grid;gap:8px;margin-bottom:16px"><input name="uid" placeholder="নতুন Staff-এর Customer User ID" required><button type="submit">Customer-কে Staff Admin করুন</button></form><hr><p>Staff Admin-এর সীমিত অনুমতি নির্ধারণ করুন:</p><form id="staffForm" style="display:grid;gap:8px;margin-bottom:16px"><input name="uid" placeholder="Staff User UUID" required><label><input name="products" type="checkbox"> পণ্য পরিচালনা</label><label><input name="orders" type="checkbox"> অর্ডার পরিচালনা</label><label><input name="delivery" type="checkbox"> ডেলিভারি পরিচালনা</label><label><input name="active" type="checkbox" checked> Staff সক্রিয়</label><button>অনুমতি সংরক্ষণ</button></form><div id="moduleRows">তথ্য আনা হচ্ছে...</div>';
