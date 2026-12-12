@@ -66,6 +66,7 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <span>সুপার অ্যাডমিন লগইন</span>
 </div>
 </div>
+<button class="full" style="margin-top:14px" onclick="openSellerRegister()">নতুন Seller আবেদন / Seller Registration</button>
 
 <h2>আমাদের ক্যাটাগরি</h2>
 
@@ -94,6 +95,22 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <p id="message"></p>
 </div>
 </div>
+
+<div class="modal" id="sellerModal">
+<div class="modal-box">
+<h2>Seller Registration</h2>
+<p style="font-size:13px;color:#555">আপনার Customer Email ও Password দিয়ে লগইন করে দোকানের তথ্য জমা দিন।</p>
+<input type="email" id="sellerEmail" placeholder="Email">
+<input type="password" id="sellerPassword" placeholder="Password">
+<input id="sellerShop" placeholder="দোকানের নাম">
+<input id="sellerOwner" placeholder="মালিকের নাম">
+<input id="sellerPhone" placeholder="মোবাইল নম্বর">
+<input id="sellerDistrict" placeholder="জেলা">
+<input id="sellerAddress" placeholder="সম্পূর্ণ ঠিকানা">
+<button class="full" onclick="submitSellerApplication()">আবেদন জমা দিন</button>
+<button class="full close" onclick="closeSellerRegister()">বন্ধ করুন</button>
+<p id="sellerMessage"></p>
+</div></div>
 
 <footer>
 AutoCare Bangladesh<br>
@@ -132,6 +149,25 @@ function openLogin(role) {
   document.getElementById("message").innerText = "";
 }
 
+function openSellerRegister(){document.getElementById("sellerModal").style.display="flex";document.getElementById("sellerMessage").innerText="";}
+function closeSellerRegister(){document.getElementById("sellerModal").style.display="none";}
+async function submitSellerApplication(){
+ const email=document.getElementById("sellerEmail").value.trim();
+ const password=document.getElementById("sellerPassword").value;
+ const message=document.getElementById("sellerMessage");
+ const shop=document.getElementById("sellerShop").value.trim();
+ const owner=document.getElementById("sellerOwner").value.trim();
+ const phone=document.getElementById("sellerPhone").value.trim();
+ const district=document.getElementById("sellerDistrict").value.trim();
+ const address=document.getElementById("sellerAddress").value.trim();
+ if(!email||!password||!shop||!owner||!phone||!district||!address){message.innerText="সব তথ্য পূরণ করুন।";return;}
+ message.innerText="লগইন ও আবেদন জমা হচ্ছে...";
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){message.innerText="লগইন হয়নি: "+error.message;return;}
+ const {error:applyError}=await db.rpc("submit_seller_application",{p_shop_name:shop,p_owner_name:owner,p_phone:phone,p_district:district,p_address:address});
+ if(applyError){message.innerText="আবেদন জমা হয়নি: "+applyError.message;return;}
+ message.innerText="আবেদন জমা হয়েছে। Admin অনুমোদনের অপেক্ষায় থাকুন। Status: pending";
+}
 function closeLogin() {
   document.getElementById("loginModal").style.display = "none";
 }
