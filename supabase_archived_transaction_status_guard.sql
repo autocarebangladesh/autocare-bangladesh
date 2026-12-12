@@ -122,3 +122,35 @@ REVOKE ALL ON FUNCTION public.admin_set_delivery_details(uuid,text,text,text) FR
 GRANT EXECUTE ON FUNCTION public.admin_set_order_status(uuid,text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_set_payment_status(uuid,text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_set_delivery_details(uuid,text,text,text) TO authenticated;
+
+-- Also protect the legacy delivery-status RPC so it cannot bypass archive checks.
+CREATE OR REPLACE FUNCTION public.admin_set_delivery_status(
+  p_id uuid,
+  p_status text,
+  p_note text DEFAULT ''
+)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  PERFORM public.acb_require_super_admin();
+
+  IF p_status NOT IN ('pending','assigned','picked_up','in_transit','delivered','failed') THEN
+    RAISE EXCEPTION 'Invalid delivery status';
+  END IF;
+
+  UPDATE public.acb_delivery_jobs
+  SET status = p_status,
+      tracking_note = coalesce(p_note,'')
+  WHERE id = p_id AND archived_at IS NULL;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Active delivery job not found; restore archived record first';
+  END IF;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.admin_set_delivery_status(uuid,text,text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_set_delivery_status(uuid,text,text) TO authenticated;
