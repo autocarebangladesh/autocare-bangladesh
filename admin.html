@@ -58,8 +58,8 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 async function verifyAdmin(){
  const {data:{session},error}=await db.auth.getSession();
  if(error||!session){location.replace("/");return;}
- const {data:profile,error:profileError}=await db.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
- if(profileError||!profile||profile.role!=="super_admin"){await db.auth.signOut();location.replace("/");return;}
+ const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",session.user.id).maybeSingle();
+ if(profileError||!profile||profile.role!=="super_admin"||profile.archived_at){await db.auth.signOut();location.replace("/");return;}
  document.getElementById("identity").textContent="লগইন: "+session.user.email+" | Role: "+profile.role;
  document.getElementById("message").textContent="Super Admin পরিচয় যাচাই সফল হয়েছে।";
 }
