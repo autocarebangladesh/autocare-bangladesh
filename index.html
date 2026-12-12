@@ -480,24 +480,37 @@ async function loadMyGarageBookings(){
 async function loadCustomerOrderHistory(){
  const host=document.getElementById("customerOrderHistory");
  host.textContent="অর্ডার লোড হচ্ছে...";
+ if(!db){host.textContent="সার্ভারের সঙ্গে সংযোগ পাওয়া যাচ্ছে না।";return;}
  const {data:{user},error:userError}=await db.auth.getUser();
  if(userError||!user){host.textContent="আগে Customer Login করুন।";return;}
- const {data:profile,error:profileError}=await db.from("profiles").select("role").eq("id",user.id).maybeSingle();
- if(profileError||!profile||profile.role!=="customer"){host.textContent="এই সুবিধা Customer অ্যাকাউন্টের জন্য।";return;}
+ const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",user.id).maybeSingle();
+ if(profileError||!profile||profile.role!=="customer"||profile.archived_at){host.textContent="এই সুবিধা সক্রিয় Customer অ্যাকাউন্টের জন্য।";return;}
  const {data,error}=await db.rpc("customer_list_my_orders");
  if(error){host.textContent="অর্ডার দেখা যায়নি: "+error.message;return;}
  host.replaceChildren();
  if(!data||!data.length){host.textContent="আপনার এখনো কোনো অর্ডার নেই।";return;}
+ const orderLabels={pending:"অপেক্ষমাণ",confirmed:"নিশ্চিত",processing:"প্রস্তুত করা হচ্ছে",shipped:"পাঠানো হয়েছে",delivered:"ডেলিভারি সম্পন্ন",cancelled:"বাতিল"};
+ const deliveryLabels={pending:"ডেলিভারি অপেক্ষমাণ",assigned:"ডেলিভারি বরাদ্দ হয়েছে",picked_up:"পণ্য সংগ্রহ করা হয়েছে",in_transit:"পথে আছে",delivered:"পৌঁছে দেওয়া হয়েছে",failed:"ডেলিভারি ব্যর্থ"};
+ const paymentLabels={pending:"যাচাইয়ের অপেক্ষায়",verified:"যাচাই সম্পন্ন",paid:"পরিশোধিত",failed:"ব্যর্থ",rejected:"বাতিল"};
  data.forEach(order=>{
-  const card=document.createElement("div");
-  card.style.cssText="border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin:9px 0";
-  const title=document.createElement("b");title.textContent="অর্ডার: "+order.order_id;
-  const amount=document.createElement("p");amount.textContent="মোট: ৳ "+Number(order.total_amount||0).toLocaleString("en-BD");
-  const status=document.createElement("p");status.textContent="অর্ডার Status: "+(order.order_status||"pending");
-  const payment=document.createElement("p");payment.textContent="পেমেন্ট Status: "+(order.payment_status||"তথ্য জমা হয়নি");
-  const delivery=document.createElement("p");delivery.textContent="ডেলিভারি Status: "+(order.delivery_status||"তৈরি হয়নি");
-  const date=document.createElement("small");date.textContent="তারিখ: "+new Date(order.created_at).toLocaleString("bn-BD");
-  card.append(title,amount,status,payment,delivery,date);host.appendChild(card);
+  const card=document.createElement("article");
+  card.style.cssText="border:1px solid #dce4ed;border-radius:10px;padding:14px;margin:10px 0;background:#fff";
+  const title=document.createElement("b");
+  title.textContent="অর্ডার #"+String(order.order_id||"").slice(0,8).toUpperCase();
+  const amount=document.createElement("p");
+  amount.style.cssText="font-size:18px;font-weight:bold;color:#0875c9;margin:9px 0";
+  amount.textContent="মোট: ৳ "+Number(order.total_amount||0).toLocaleString("en-BD");
+  const orderStatus=document.createElement("p");
+  orderStatus.textContent="অর্ডার: "+(orderLabels[order.order_status]||order.order_status||"অজানা");
+  const payment=document.createElement("p");
+  payment.textContent="পেমেন্ট: "+(paymentLabels[order.payment_status]||order.payment_status||"তথ্য জমা হয়নি");
+  const delivery=document.createElement("p");
+  delivery.textContent="ডেলিভারি: "+(deliveryLabels[order.delivery_status]||order.delivery_status||"ডেলিভারি তথ্য পাওয়া যায়নি");
+  const date=document.createElement("small");
+  date.style.color="#667085";
+  date.textContent="অর্ডারের তারিখ: "+(order.created_at?new Date(order.created_at).toLocaleString("bn-BD"):"—");
+  card.append(title,amount,orderStatus,payment,delivery,date);
+  host.appendChild(card);
  });
 }
 function openOrderForm(){if(!customerCart.length){alert("আগে কার্টে পণ্য যোগ করুন।");return;}document.getElementById("orderModal").style.display="flex";document.getElementById("orderMessage").textContent="";}
