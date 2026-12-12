@@ -140,26 +140,49 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
 AS $$
 BEGIN
   PERFORM public.acb_require_super_admin();
-
-  IF p_entity = 'garage_bookings' THEN
-    RETURN QUERY
-      SELECT b.id, coalesce(g.garage_name,'Garage booking'),
-        concat_ws(' | ',b.service_type,b.customer_phone,b.requested_date::text),
-        b.status::text,b.archived_at
+  IF p_entity='garage_bookings' THEN
+    RETURN QUERY SELECT b.id,coalesce(g.garage_name,'Garage booking'),
+      concat_ws(' | ',b.service_type,b.customer_phone,b.requested_date::text),
+      b.status::text,b.archived_at
       FROM public.acb_garage_bookings b
       LEFT JOIN public.acb_garage_applications g ON g.id=b.garage_application_id
       WHERE (p_include_archived OR b.archived_at IS NULL)
       ORDER BY b.created_at DESC;
+  ELSIF p_entity='customers' THEN
+    RETURN QUERY SELECT p.id,coalesce(p.role::text,'customer'),p.id::text,p.role::text,p.archived_at
+      FROM public.profiles p WHERE p.role='customer' AND (p_include_archived OR p.archived_at IS NULL) ORDER BY p.id;
+  ELSIF p_entity='sellers' THEN
+    RETURN QUERY SELECT s.id,coalesce(s.shop_name,''),concat_ws(' | ',s.owner_name,s.phone,s.district),s.status,s.archived_at
+      FROM public.sellers s WHERE (p_include_archived OR s.archived_at IS NULL) ORDER BY s.id;
+  ELSIF p_entity='garages' THEN
+    RETURN QUERY SELECT g.id,coalesce(g.garage_name,''),concat_ws(' | ',g.owner_name,g.phone,g.district),g.status,g.archived_at
+      FROM public.acb_garage_applications g WHERE (p_include_archived OR g.archived_at IS NULL) ORDER BY g.created_at DESC;
+  ELSIF p_entity='products' THEN
+    RETURN QUERY SELECT p.id,p.name,concat_ws(' | ',p.category,p.price::text,'Stock: '||p.stock::text),p.active::text,p.archived_at
+      FROM public.acb_products p WHERE (p_include_archived OR p.archived_at IS NULL) ORDER BY p.created_at DESC;
+  ELSIF p_entity='orders' THEN
+    RETURN QUERY SELECT o.id,coalesce(nullif(o.customer_name,''),o.id::text),concat_ws(' | ',o.customer_phone,o.total_amount::text),o.status,o.archived_at
+      FROM public.acb_orders o WHERE (p_include_archived OR o.archived_at IS NULL) ORDER BY o.created_at DESC;
+  ELSIF p_entity='payments' THEN
+    RETURN QUERY SELECT p.id,p.id::text,concat_ws(' | ',p.order_id::text,p.amount::text,p.method),p.status,p.archived_at
+      FROM public.acb_payments p WHERE (p_include_archived OR p.archived_at IS NULL) ORDER BY p.created_at DESC;
+  ELSIF p_entity='delivery' THEN
+    RETURN QUERY SELECT d.id,d.id::text,concat_ws(' | ',d.order_id::text,d.delivery_method),d.status,d.archived_at
+      FROM public.acb_delivery_jobs d WHERE (p_include_archived OR d.archived_at IS NULL) ORDER BY d.created_at DESC;
+  ELSIF p_entity='commission' THEN
+    RETURN QUERY SELECT c.id,c.role,c.rate_percent::text||'%',c.active::text,c.archived_at
+      FROM public.acb_commission_rules c WHERE (p_include_archived OR c.archived_at IS NULL) ORDER BY c.role;
+  ELSIF p_entity='staff' THEN
+    RETURN QUERY SELECT s.user_id,s.user_id::text,concat_ws(' | ','Products: '||s.can_manage_products::text,'Orders: '||s.can_manage_orders::text,'Delivery: '||s.can_manage_delivery::text),s.active::text,s.archived_at
+      FROM public.acb_staff_permissions s WHERE (p_include_archived OR s.archived_at IS NULL) ORDER BY s.created_at DESC;
   ELSE
-    RETURN QUERY
-      SELECT x.record_id,x.label,x.details,x.record_status,x.archived_at
-      FROM public.admin_list_archive_records_legacy(p_entity,p_include_archived) x;
+    RAISE EXCEPTION 'Unsupported archive category';
   END IF;
 END;
 $$;
 
 CREATE OR REPLACE FUNCTION public.admin_set_archive(
-  p_entity text, p_id uuid, p_archive boolean
+  p_entity text,p_id uuid,p_archive boolean
 )
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
 AS $$
@@ -167,14 +190,31 @@ DECLARE v_count integer;
 BEGIN
   PERFORM public.acb_require_super_admin();
   IF p_entity='garage_bookings' THEN
-    UPDATE public.acb_garage_bookings
-    SET archived_at=CASE WHEN p_archive THEN now() ELSE NULL END
-    WHERE id=p_id;
-    GET DIAGNOSTICS v_count=ROW_COUNT;
-    IF v_count=0 THEN RAISE EXCEPTION 'Garage booking not found'; END IF;
-    RETURN;
+    UPDATE public.acb_garage_bookings SET archived_at=CASE WHEN p_archive THEN now() ELSE NULL END WHERE id=p_id;
+  ELSIF p_entity='customers' THEN
+    IF EXISTS(SELECT 1 FROM public.profiles WHERE id=p_id AND role='super_admin') THEN RAISE EXCEPTION 'Super Admin account cannot be archived'; END IF;
+    UPDATE public.profiles SET archived_at=CASE WHEN p_archive THEN now() ELSE NULL END WHERE id=p_id AND role='customer';
+  ELSIF p_entity='sellers' THEN
+    UPDATE public.sellers SET archived_at=CASE WHEN p_archive THEN now() ELSE NULL END WHERE id=p_id;
+  ELSIF p_entity='garages' THEN
+    UPDATE public.acb_garage_applications SET archived_at=CASE WHEN p_archive THEN now() ELSE NULL END WHERE id=p_id;
+  ELSIF p_entity='products' THEN
+    UPDATE public.acb_products SET archived_at=CASE WHEN p_archive THEN now() ELSE NULL END WHERE id=p_id;
+  ELSIF p_entity='orders' THEN
+    UPDATE public.acb_orders SET archived_at=CASE WHEN p_archive THEN now() ELSE NULL END WHERE id=p_id;
+  ELSIF p_entity='payments' THEN
+    UPDATE public.acb_payments SET archived_at=CASE WHEN p_archive THEN now() ELSE NULL END WHERE id=p_id;
+  ELSIF p_entity='delivery' THEN
+    UPDATE public.acb_delivery_jobs SET archived_at=CASE WHEN p_archive THEN now() ELSE NULL END WHERE id=p_id;
+  ELSIF p_entity='commission' THEN
+    UPDATE public.acb_commission_rules SET archived_at=CASE WHEN p_archive THEN now() ELSE NULL END WHERE id=p_id;
+  ELSIF p_entity='staff' THEN
+    UPDATE public.acb_staff_permissions SET archived_at=CASE WHEN p_archive THEN now() ELSE NULL END WHERE user_id=p_id;
+  ELSE
+    RAISE EXCEPTION 'Unsupported archive category';
   END IF;
-  PERFORM public.admin_set_archive_legacy(p_entity,p_id,p_archive);
+  GET DIAGNOSTICS v_count=ROW_COUNT;
+  IF v_count=0 THEN RAISE EXCEPTION 'Record not found or not permitted'; END IF;
 END;
 $$;
 
