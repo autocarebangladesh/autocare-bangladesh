@@ -163,9 +163,9 @@ async function loadModule(key){
   const action=document.createElement("td");
   const archiveEntityMap={garage:"garages",products:"products",orders:"orders",payments:"payments",delivery:"delivery",commission:"commission",staff:"staff"};
   if(archiveEntityMap[key]){const id=key==="staff"?row.user_id:row.id;const archived=!!row.archived_at;const ab=document.createElement("button");ab.textContent=archived?"Restore":"Archive";ab.style.background=archived?"#087a55":"#b45309";ab.style.margin="2px";ab.onclick=()=>setArchiveRecord(archiveEntityMap[key],id,!archived,()=>loadModule(key));action.appendChild(ab);}
-  if(key==="products"&&!row.archived_at){
+  if((key==="products"||key==="classified")&&!row.archived_at){
    const edit=document.createElement("button");
-   edit.textContent="Edit পণ্য";
+   edit.textContent=key==="classified"?"বিজ্ঞাপন Edit":"Edit পণ্য";
    edit.style.margin="2px";
    edit.style.background="#075985";
    edit.onclick=async()=>{
@@ -184,9 +184,9 @@ async function loadModule(key){
      p_product_id:row.id,p_name:name,p_category:category,p_price:p,p_stock:s,
      p_description:description,p_district:district,p_phone:phone,p_image_url:imageUrl
     });
-    edit.disabled=false;edit.textContent="Edit পণ্য";
+    edit.disabled=false;edit.textContent=key==="classified"?"বিজ্ঞাপন Edit":"Edit পণ্য";
     if(saved.error){alert("পণ্য আপডেট হয়নি: "+saved.error.message);return;}
-    alert("পণ্যের তথ্য আপডেট হয়েছে।");loadModule(key);
+    alert(key==="classified"?"বিজ্ঞাপনের তথ্য আপডেট হয়েছে।":"পণ্যের তথ্য আপডেট হয়েছে।");loadModule(key);
    };
    action.appendChild(edit);
   }
