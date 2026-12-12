@@ -83,6 +83,27 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <div class="category">🧽 কার ওয়াশ</div>
 </div>
 
+<section style="margin:20px 0;background:#eaf3fb;padding:16px;border-radius:12px">
+<h2 style="margin:0 0 8px">AutoCare বিজ্ঞাপন মার্কেটপ্লেস</h2>
+<p style="text-align:center;font-size:14px">পণ্য বা সার্ভিসের বিজ্ঞাপন দিন। Admin অনুমোদনের পর সবাই দেখতে পাবেন।</p>
+<button class="full" onclick="openAdForm()">＋ বিনামূল্যে বিজ্ঞাপন দিন</button>
+</section>
+<h2>সাম্প্রতিক বিজ্ঞাপন</h2>
+<div id="classifiedAds" class="product-grid"><div class="product-empty">বিজ্ঞাপন লোড হচ্ছে...</div></div>
+<div class="modal" id="adModal"><div class="modal-box" style="max-height:90vh;overflow:auto">
+<h2>নতুন বিজ্ঞাপন দিন</h2>
+<p style="font-size:13px;color:#555">Customer, Seller বা Garage অ্যাকাউন্টে লগইন থাকতে হবে। বিজ্ঞাপন Admin অনুমোদনের পর প্রকাশ হবে।</p>
+<input id="adName" placeholder="পণ্য / সেবার নাম">
+<input id="adCategory" placeholder="ক্যাটাগরি (যেমন বাইক পার্টস, ইঞ্জিন অয়েল)">
+<input id="adPrice" type="number" min="0" placeholder="দাম (৳)">
+<select id="adType" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><option>পণ্য</option><option>সেবা</option><option>গাড়ি/বাইক</option></select>
+<select id="adCondition" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><option>নতুন</option><option>ব্যবহৃত</option></select>
+<input id="adDistrict" placeholder="জেলা">
+<input id="adPhone" inputmode="tel" placeholder="যোগাযোগের মোবাইল নম্বর">
+<textarea id="adDescription" placeholder="বিজ্ঞাপনের বিস্তারিত লিখুন" style="width:100%;min-height:90px;padding:12px;border:1px solid #bbb;border-radius:7px"></textarea>
+<button class="full" onclick="submitClassifiedAd()">বিজ্ঞাপন জমা দিন</button>
+<button class="full close" onclick="document.getElementById('adModal').style.display='none'">বন্ধ করুন</button>
+<p id="adMessage"></p></div></div>
 <h2>সাম্প্রতিক পণ্য</h2>
 <div id="publicProducts" class="product-grid"><div class="product-empty">পণ্য লোড হচ্ছে...</div></div>
 <section id="cartPanel" style="background:white;border:1px solid #dce4ed;border-radius:10px;padding:15px;margin-top:18px">
@@ -204,10 +225,47 @@ async function loadPublicProducts(){
  if(error){host.textContent="পণ্য লোড হয়নি। অনুগ্রহ করে পরে চেষ্টা করুন।";console.error(error);return;}
  publicProductCache=data||[];renderPublicProducts(document.getElementById("search").value);
 }
-document.getElementById("search").addEventListener("input",e=>renderPublicProducts(e.target.value));
+document.getElementById("search").addEventListener("input",e=>{renderPublicProducts(e.target.value);renderClassifiedAds(e.target.value);});
 
-window.addEventListener("load",loadPublicProducts);
+window.addEventListener("load",()=>{loadPublicProducts();loadClassifiedAds();});
 
+let classifiedCache=[];
+function openAdForm(){document.getElementById("adModal").style.display="flex";document.getElementById("adMessage").textContent="";}
+async function loadClassifiedAds(query=""){
+ const host=document.getElementById("classifiedAds");if(!host)return;
+ const {data,error}=await db.rpc("public_list_classified_ads");
+ if(error){host.textContent="বিজ্ঞাপন লোড হয়নি।";console.error(error);return;}
+ classifiedCache=data||[];renderClassifiedAds(query);
+}
+function renderClassifiedAds(query=""){
+ const host=document.getElementById("classifiedAds");if(!host)return;
+ const q=String(query||"").trim().toLowerCase();
+ const rows=classifiedCache.filter(x=>[x.name,x.category,x.district,x.description].some(v=>String(v||"").toLowerCase().includes(q)));
+ host.replaceChildren();
+ if(!rows.length){const e=document.createElement("div");e.className="product-empty";e.textContent="এখনো কোনো প্রকাশিত বিজ্ঞাপন নেই।";host.appendChild(e);return;}
+ rows.forEach(ad=>{
+  const card=document.createElement("article");card.className="product-card";
+  if(ad.image_url){const img=document.createElement("img");img.src=ad.image_url;img.alt=ad.name;img.loading="lazy";card.appendChild(img);}
+  const info=document.createElement("div");info.className="product-info";
+  const title=document.createElement("h3");title.textContent=ad.name;
+  const price=document.createElement("p");price.className="product-price";price.textContent="৳ "+Number(ad.price||0).toLocaleString("en-BD");
+  const meta=document.createElement("p");meta.textContent=[ad.category,ad.condition_label,ad.district].filter(Boolean).join(" • ");
+  const desc=document.createElement("p");desc.textContent=ad.description||"";
+  const call=document.createElement("a");call.href="tel:"+ad.contact_phone;call.textContent="বিক্রেতাকে ফোন করুন";call.style.cssText="display:block;text-align:center;background:#16834a;color:white;text-decoration:none;padding:11px;border-radius:7px;margin-top:8px";
+  info.append(title,price,meta,desc,call);card.appendChild(info);host.appendChild(card);
+ });
+}
+async function submitClassifiedAd(){
+ const msg=document.getElementById("adMessage");
+ const vals={name:document.getElementById("adName").value.trim(),category:document.getElementById("adCategory").value.trim(),price:Number(document.getElementById("adPrice").value),type:document.getElementById("adType").value,condition:document.getElementById("adCondition").value,district:document.getElementById("adDistrict").value.trim(),phone:document.getElementById("adPhone").value.trim(),description:document.getElementById("adDescription").value.trim()};
+ if(!vals.name||!vals.category||!vals.price&&vals.price!==0||!vals.district||!vals.phone||!vals.description){msg.textContent="সব তথ্য পূরণ করুন।";return;}
+ const {data:{user},error:userError}=await db.auth.getUser();
+ if(userError||!user){msg.textContent="আগে Customer / Seller / Garage Login করুন।";return;}
+ msg.textContent="বিজ্ঞাপন জমা হচ্ছে...";
+ const {data,error}=await db.rpc("acb_create_classified_ad",{p_name:vals.name,p_category:vals.category,p_price:vals.price,p_condition:vals.condition,p_district:vals.district,p_phone:vals.phone,p_description:vals.description,p_listing_type:vals.type});
+ if(error){msg.textContent="বিজ্ঞাপন জমা হয়নি: "+error.message;return;}
+ msg.textContent="বিজ্ঞাপন জমা হয়েছে। Super Admin অনুমোদনের পর প্রকাশ হবে।";
+}
 function openLogin(role) {
   selectedRole = role;
   document.getElementById("loginModal").style.display = "flex";
