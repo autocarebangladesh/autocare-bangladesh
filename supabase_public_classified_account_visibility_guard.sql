@@ -1,5 +1,13 @@
 -- AutoCare Bangladesh: hide classified ads owned by archived/inactive accounts.
--- Keeps all ad records intact; only changes the public read function.
+-- Ensure classified metadata columns exist before creating the public listing function.
+-- ADD COLUMN IF NOT EXISTS preserves all existing data.
+
+ALTER TABLE public.acb_products
+  ADD COLUMN IF NOT EXISTS description text NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS condition_label text NOT NULL DEFAULT 'নতুন',
+  ADD COLUMN IF NOT EXISTS district text NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS contact_phone text NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS listing_type text NOT NULL DEFAULT 'পণ্য';
 
 CREATE OR REPLACE FUNCTION public.public_list_classified_ads()
 RETURNS TABLE (
