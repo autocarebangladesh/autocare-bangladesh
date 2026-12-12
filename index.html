@@ -177,6 +177,11 @@ async function login() {
       return;
     }
 
+    if (profile.role === "super_admin") {
+      message.innerText = "Login সফল হয়েছে! Dashboard খুলছে...";
+      window.location.href = "/admin.html";
+      return;
+    }
     message.innerText = "Login সফল হয়েছে! আপনার Role: " + profile.role;
 
   } catch (error) {
