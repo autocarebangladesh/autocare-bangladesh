@@ -161,7 +161,13 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <input id="adName" placeholder="পণ্য / সেবার নাম">
 <input id="adCategory" placeholder="ক্যাটাগরি (যেমন বাইক পার্টস, ইঞ্জিন অয়েল)">
 <input id="adPrice" type="number" min="0" placeholder="দাম (৳)">
-<select id="adType" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><option>পণ্য</option><option>সেবা</option><option>গাড়ি/বাইক</option></select>
+<select id="adType" onchange="toggleVehicleFields()" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><option value="পণ্য">পণ্য</option><option value="সেবা">সেবা</option><option value="গাড়ি/বাইক">যানবাহন বিক্রি</option></select>
+<div id="vehicleFields" style="display:none;background:#f1f6fb;border:1px solid #d6e2ee;border-radius:8px;padding:10px;margin:8px 0">
+<label>যানবাহনের ধরন<select id="vehicleType" onchange="loadVehicleBrands()" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><option value="">ধরন নির্বাচন করুন</option></select></label>
+<label>Brand / ব্র্যান্ড<select id="vehicleBrand" onchange="loadVehicleModels()" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><option value="">আগে ধরন নির্বাচন করুন</option></select></label>
+<label>Model / মডেল<select id="vehicleModel" onchange="toggleOtherVehicleModel()" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><option value="">আগে Brand নির্বাচন করুন</option></select></label>
+<input id="vehicleOtherModel" placeholder="তালিকায় না থাকলে Model লিখুন" style="display:none">
+</div>
 <select id="adCondition" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><option>নতুন</option><option>ব্যবহৃত</option></select>
 <input id="adDistrict" placeholder="জেলা">
 <input id="adPhone" inputmode="tel" placeholder="যোগাযোগের মোবাইল নম্বর">
@@ -255,6 +261,7 @@ AutoCare Bangladesh<br>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/vehicle-catalog.js"></script>
 
 <script>
 let db = null;
@@ -530,7 +537,35 @@ document.getElementById("search").addEventListener("input",e=>{renderPublicProdu
 window.addEventListener("load",async()=>{loadPublicProducts();loadClassifiedAds();await refreshAccountBar();});
 
 let classifiedCache=[];
-function openAdForm(){document.getElementById("adModal").style.display="flex";document.getElementById("adMessage").textContent="";}
+function openAdForm(){document.getElementById("adModal").style.display="flex";document.getElementById("adMessage").textContent="";toggleVehicleFields();}
+function toggleVehicleFields(){
+ const isVehicle=document.getElementById("adType").value==="গাড়ি/বাইক";
+ document.getElementById("vehicleFields").style.display=isVehicle?"block":"none";
+ const category=document.getElementById("adCategory");
+ if(isVehicle){category.value="যানবাহন বিক্রি";category.readOnly=true;category.style.background="#edf2f7";populateVehicleTypes();}
+ else{category.readOnly=false;category.style.background="";}
+}
+function populateVehicleTypes(){
+ const select=document.getElementById("vehicleType");if(select.options.length>1)return;
+ (window.ACB_VEHICLE_TYPES||[]).forEach(type=>{const o=document.createElement("option");o.value=type;o.textContent=type;select.appendChild(o);});
+}
+function loadVehicleBrands(){
+ const type=document.getElementById("vehicleType").value,brand=document.getElementById("vehicleBrand"),model=document.getElementById("vehicleModel");
+ brand.replaceChildren(new Option("Brand নির্বাচন করুন",""));model.replaceChildren(new Option("আগে Brand নির্বাচন করুন",""));
+ Object.keys((window.ACB_VEHICLE_CATALOG||{})[type]||{}).forEach(name=>brand.add(new Option(name,name)));
+ document.getElementById("vehicleOtherModel").style.display="none";
+}
+function loadVehicleModels(){
+ const type=document.getElementById("vehicleType").value,brand=document.getElementById("vehicleBrand").value,model=document.getElementById("vehicleModel");
+ model.replaceChildren(new Option("Model নির্বাচন করুন",""));
+ ((window.ACB_VEHICLE_CATALOG||{})[type]||{})[brand]?.forEach(name=>model.add(new Option(name,name)));
+ model.add(new Option("অন্যান্য / তালিকায় নেই","__other__"));
+ document.getElementById("vehicleOtherModel").style.display="none";
+}
+function toggleOtherVehicleModel(){
+ const other=document.getElementById("vehicleModel").value==="__other__";
+ document.getElementById("vehicleOtherModel").style.display=other?"block":"none";
+}
 async function loadClassifiedAds(query=""){
  const host=document.getElementById("classifiedAds");if(!host)return;
  const {data,error}=await db.rpc("public_list_classified_ads");
@@ -557,7 +592,15 @@ function renderClassifiedAds(query=""){
 }
 async function submitClassifiedAd(){
  const msg=document.getElementById("adMessage");
- const vals={name:document.getElementById("adName").value.trim(),category:document.getElementById("adCategory").value.trim(),price:Number(document.getElementById("adPrice").value),type:document.getElementById("adType").value,condition:document.getElementById("adCondition").value,district:document.getElementById("adDistrict").value.trim(),phone:document.getElementById("adPhone").value.trim(),description:document.getElementById("adDescription").value.trim()};
+ const type=document.getElementById("adType").value;
+ let vehicleLabel="";
+ if(type==="গাড়ি/বাইক"){
+  const vehicleType=document.getElementById("vehicleType").value,brand=document.getElementById("vehicleBrand").value,modelChoice=document.getElementById("vehicleModel").value;
+  const model=modelChoice==="__other__"?document.getElementById("vehicleOtherModel").value.trim():modelChoice;
+  if(!vehicleType||!brand||!model){msg.textContent="যানবাহনের ধরন, Brand এবং Model নির্বাচন করুন।";return;}
+  vehicleLabel=[vehicleType,brand,model].join(" ");
+ }
+ const vals={name:(type==="গাড়ি/বাইক"?vehicleLabel+" - ":"")+document.getElementById("adName").value.trim(),category:document.getElementById("adCategory").value.trim(),price:Number(document.getElementById("adPrice").value),type:type,condition:document.getElementById("adCondition").value,district:document.getElementById("adDistrict").value.trim(),phone:document.getElementById("adPhone").value.trim(),description:(type==="গাড়ি/বাইক"?"যানবাহন: "+vehicleLabel+"\n":"")+document.getElementById("adDescription").value.trim()};
  const file=document.getElementById("adImage").files[0];
  if(!vals.name||!vals.category||!Number.isFinite(vals.price)||vals.price<0||!vals.district||!vals.phone||!vals.description){msg.textContent="সব তথ্য পূরণ করুন।";return;}
  if(file&&(!file.type.startsWith("image/")||file.size>5*1024*1024)){msg.textContent="ছবি JPG/PNG/WebP হতে হবে এবং ৫ MB-এর মধ্যে হতে হবে।";return;}
