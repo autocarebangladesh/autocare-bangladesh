@@ -604,9 +604,14 @@ async function refreshAccountBar(user=null){
  if(!user){const result=await db.auth.getUser();user=result.data?.user||null;}
  if(!user){bar.style.display="none";return;}
  const {data:profile,error}=await db.from("profiles").select("role,archived_at").eq("id",user.id).maybeSingle();
- if(error||!profile||profile.archived_at){bar.style.display="none";return;}
+ if(error){bar.style.display="none";document.getElementById("accountRoleLabel").textContent="অ্যাকাউন্ট যাচাই করা যাচ্ছে না";return;}
+ if(!profile||profile.archived_at||!["customer","seller","garage"].includes(profile.role)){
+  await db.auth.signOut();
+  bar.style.display="none";
+  return;
+ }
  const labels={customer:"Customer অ্যাকাউন্ট",seller:"Seller Dashboard",garage:"Garage Dashboard"};
- document.getElementById("accountRoleLabel").textContent=labels[profile.role]||"অ্যাকাউন্ট";
+ document.getElementById("accountRoleLabel").textContent=labels[profile.role];
  document.getElementById("accountEmailLabel").textContent=user.email||"";
  bar.style.display="flex";
 }
