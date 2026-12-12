@@ -171,9 +171,10 @@ async function loadModule(key){
    b.onclick=async()=>{const note=prompt("Admin note লিখুন",row.admin_note||"");if(note===null)return;const x=await db.rpc("admin_set_garage_booking_status",{p_id:row.id,p_status:sel.value,p_admin_note:note});if(x.error)alert("আপডেট হয়নি: "+x.error.message);else loadModule(key);};
    action.append(sel,b);
   }
-  if(key==="garage"&&row.status==="pending"){
+  if(key==="garage"&&!row.archived_at&&row.status==="pending"){
    ["approved","rejected"].forEach(st=>{const b=document.createElement("button");b.textContent=st;b.style.margin="2px";b.onclick=async()=>{const x=await db.rpc("admin_set_garage_status",{p_id:row.id,p_status:st});if(x.error)alert(x.error.message);else loadModule(key);};action.appendChild(b);});
   }
+  if(key==="garage"&&row.archived_at){const note=document.createElement("div");note.textContent="Archived Garage — আগে Restore করুন";note.style.cssText="font-size:12px;color:#9a3412;margin-top:6px";action.appendChild(note);}
   if(key==="orders"){
    const detailBtn=document.createElement("button");detailBtn.textContent="পণ্যের বিবরণ";detailBtn.style.margin="2px";
    detailBtn.onclick=async()=>{const x=await db.rpc("admin_list_order_items",{p_order_id:row.id});if(x.error){alert("অর্ডারের পণ্য দেখা যায়নি: "+x.error.message);return;}const lines=(x.data||[]).map(v=>v.product_name+" × "+v.quantity+" = ৳"+v.line_total);alert(lines.length?lines.join("\\n"):"এই অর্ডারে পণ্যের বিবরণ নেই।");};
