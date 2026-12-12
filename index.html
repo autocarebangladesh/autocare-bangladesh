@@ -636,8 +636,10 @@ async function submitGarageApplication(){
  const message=document.getElementById("garageMessage");
  if(!email||!password||!garage||!owner||!phone||!district||!address){message.innerText="সব তথ্য পূরণ করুন।";return;}
  message.innerText="লগইন ও আবেদন জমা হচ্ছে...";
- const {error}=await db.auth.signInWithPassword({email,password});
+ const {data:loginData,error}=await db.auth.signInWithPassword({email,password});
  if(error){message.innerText="লগইন হয়নি: "+error.message;return;}
+ const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",loginData.user.id).maybeSingle();
+ if(profileError||!profile||profile.role!=="customer"||profile.archived_at){await db.auth.signOut();message.innerText="সক্রিয় Customer অ্যাকাউন্ট দিয়ে আবেদন করুন। Archived বা অন্য Role-এর অ্যাকাউন্ট গ্রহণযোগ্য নয়।";return;}
  const {error:applyError}=await db.rpc("acb_submit_garage_application_v2",{p_garage_name:garage,p_owner_name:owner,p_phone:phone,p_district:district,p_address:address});
  if(applyError){message.innerText="আবেদন জমা হয়নি: "+applyError.message;return;}
  message.innerText="গ্যারেজ আবেদন জমা হয়েছে। Admin অনুমোদনের অপেক্ষায় থাকুন। Status: pending";
@@ -655,8 +657,10 @@ async function submitSellerApplication(){
  const address=document.getElementById("sellerAddress").value.trim();
  if(!email||!password||!shop||!owner||!phone||!district||!address){message.innerText="সব তথ্য পূরণ করুন।";return;}
  message.innerText="লগইন ও আবেদন জমা হচ্ছে...";
- const {data,error}=await db.auth.signInWithPassword({email,password});
+ const {data:loginData,error}=await db.auth.signInWithPassword({email,password});
  if(error){message.innerText="লগইন হয়নি: "+error.message;return;}
+ const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",loginData.user.id).maybeSingle();
+ if(profileError||!profile||profile.role!=="customer"||profile.archived_at){await db.auth.signOut();message.innerText="সক্রিয় Customer অ্যাকাউন্ট দিয়ে আবেদন করুন। Archived বা অন্য Role-এর অ্যাকাউন্ট গ্রহণযোগ্য নয়।";return;}
  const {error:applyError}=await db.rpc("acb_submit_seller_application_v2",{p_shop_name:shop,p_owner_name:owner,p_phone:phone,p_district:district,p_address:address});
  if(applyError){message.innerText="আবেদন জমা হয়নি: "+applyError.message;return;}
  message.innerText="আবেদন জমা হয়েছে। Admin অনুমোদনের অপেক্ষায় থাকুন। Status: pending";
