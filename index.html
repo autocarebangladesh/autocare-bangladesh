@@ -67,6 +67,7 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 </div>
 </div>
 <button class="full" style="margin-top:14px" onclick="openSellerRegister()">নতুন Seller আবেদন / Seller Registration</button>
+<button class="full" style="margin-top:8px;background:#16834a" onclick="openGarageRegister()">নতুন Garage আবেদন / Garage Registration</button>
 
 <h2>আমাদের ক্যাটাগরি</h2>
 
@@ -111,6 +112,20 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <button class="full close" onclick="closeSellerRegister()">বন্ধ করুন</button>
 <p id="sellerMessage"></p>
 </div></div>
+<div class="modal" id="garageModal"><div class="modal-box">
+<h2>Garage Registration</h2>
+<p style="font-size:13px;color:#555">আপনার Customer Email ও Password দিয়ে লগইন করে গ্যারেজের তথ্য জমা দিন।</p>
+<input type="email" id="garageEmail" placeholder="Email">
+<input type="password" id="garagePassword" placeholder="Password">
+<input id="garageName" placeholder="গ্যারেজের নাম">
+<input id="garageOwner" placeholder="মালিকের নাম">
+<input id="garagePhone" placeholder="মোবাইল নম্বর">
+<input id="garageDistrict" placeholder="জেলা">
+<input id="garageAddress" placeholder="সম্পূর্ণ ঠিকানা">
+<button class="full" onclick="submitGarageApplication()">আবেদন জমা দিন</button>
+<button class="full close" onclick="closeGarageRegister()">বন্ধ করুন</button>
+<p id="garageMessage"></p>
+</div></div>
 
 <footer>
 AutoCare Bangladesh<br>
@@ -149,6 +164,21 @@ function openLogin(role) {
   document.getElementById("message").innerText = "";
 }
 
+function openGarageRegister(){document.getElementById("garageModal").style.display="flex";document.getElementById("garageMessage").innerText="";}
+function closeGarageRegister(){document.getElementById("garageModal").style.display="none";}
+async function submitGarageApplication(){
+ const email=document.getElementById("garageEmail").value.trim(),password=document.getElementById("garagePassword").value;
+ const garage=document.getElementById("garageName").value.trim(),owner=document.getElementById("garageOwner").value.trim();
+ const phone=document.getElementById("garagePhone").value.trim(),district=document.getElementById("garageDistrict").value.trim(),address=document.getElementById("garageAddress").value.trim();
+ const message=document.getElementById("garageMessage");
+ if(!email||!password||!garage||!owner||!phone||!district||!address){message.innerText="সব তথ্য পূরণ করুন।";return;}
+ message.innerText="লগইন ও আবেদন জমা হচ্ছে...";
+ const {error}=await db.auth.signInWithPassword({email,password});
+ if(error){message.innerText="লগইন হয়নি: "+error.message;return;}
+ const {error:applyError}=await db.rpc("submit_garage_application",{p_garage_name:garage,p_owner_name:owner,p_phone:phone,p_district:district,p_address:address});
+ if(applyError){message.innerText="আবেদন জমা হয়নি: "+applyError.message;return;}
+ message.innerText="গ্যারেজ আবেদন জমা হয়েছে। Admin অনুমোদনের অপেক্ষায় থাকুন। Status: pending";
+}
 function openSellerRegister(){document.getElementById("sellerModal").style.display="flex";document.getElementById("sellerMessage").innerText="";}
 function closeSellerRegister(){document.getElementById("sellerModal").style.display="none";}
 async function submitSellerApplication(){
