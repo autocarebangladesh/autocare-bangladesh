@@ -88,6 +88,12 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <p style="text-align:center;font-size:14px">পণ্য বা সার্ভিসের বিজ্ঞাপন দিন। Admin অনুমোদনের পর সবাই দেখতে পাবেন।</p>
 <button class="full" onclick="openAdForm()">＋ বিনামূল্যে বিজ্ঞাপন দিন</button>
 </section>
+<section style="background:#f0f5ff;padding:16px;border-radius:12px;margin:20px 0">
+<h2 style="margin:0 0 8px">📋 আমার বিজ্ঞাপন</h2>
+<p style="font-size:14px;text-align:center">আপনার জমা দেওয়া বিজ্ঞাপন ও অনুমোদনের অবস্থা দেখুন। প্রয়োজন হলে নিজের বিজ্ঞাপন প্রত্যাহার করতে পারবেন।</p>
+<button class="full" style="background:#345a8a" onclick="loadMyClassifiedAds()">আমার বিজ্ঞাপন দেখুন</button>
+<div id="myClassifiedAds" style="margin-top:12px"></div>
+</section>
 <section style="background:#fff8e8;padding:16px;border-radius:12px;margin:20px 0">
 <h2 style="margin:0 0 8px">🏪 গ্যারেজ মালিক ড্যাশবোর্ড</h2>
 <p style="font-size:14px;text-align:center">Garage Login করে নিজের গ্যারেজে আসা বুকিং দেখুন এবং সার্ভিসের Status আপডেট করুন।</p>
@@ -397,6 +403,26 @@ async function submitClassifiedAd(){
  const {data,error}=await db.rpc("acb_create_classified_ad",{p_name:vals.name,p_category:vals.category,p_price:vals.price,p_condition:vals.condition,p_district:vals.district,p_phone:vals.phone,p_description:vals.description,p_listing_type:vals.type});
  if(error){msg.textContent="বিজ্ঞাপন জমা হয়নি: "+error.message;return;}
  msg.textContent="বিজ্ঞাপন জমা হয়েছে। Super Admin অনুমোদনের পর প্রকাশ হবে।";
+}
+async function loadMyClassifiedAds(){
+ const host=document.getElementById("myClassifiedAds");
+ host.textContent="আপনার বিজ্ঞাপন আনা হচ্ছে...";
+ const {data:{user},error:userError}=await db.auth.getUser();
+ if(userError||!user){host.textContent="আগে Login করুন।";return;}
+ const {data,error}=await db.rpc("acb_list_my_classified_ads");
+ if(error){host.textContent="বিজ্ঞাপন আনা যায়নি: "+error.message;return;}
+ host.replaceChildren();
+ if(!data||!data.length){host.textContent="আপনার কোনো বিজ্ঞাপন পাওয়া যায়নি।";return;}
+ data.forEach(ad=>{
+  const card=document.createElement("article");card.style.cssText="background:white;border:1px solid #dce4ed;border-radius:8px;padding:12px;margin:8px 0";
+  const title=document.createElement("b");title.textContent=ad.name+" — ৳ "+Number(ad.price).toLocaleString("bn-BD");
+  const detail=document.createElement("p");detail.textContent="ক্যাটাগরি: "+ad.category+" | এলাকা: "+ad.district+" | ধরন: "+ad.listing_type;
+  const status=document.createElement("p");status.textContent=ad.active?"প্রকাশিত":"অনুমোদনের অপেক্ষায়";
+  card.append(title,detail,status);
+  const btn=document.createElement("button");btn.textContent="বিজ্ঞাপন প্রত্যাহার";btn.style.background="#a33";
+  btn.onclick=async()=>{if(!confirm("এই বিজ্ঞাপনটি প্রত্যাহার করবেন?"))return;btn.disabled=true;const x=await db.rpc("acb_withdraw_my_classified_ad",{p_id:ad.id});if(x.error){alert("প্রত্যাহার হয়নি: "+x.error.message);btn.disabled=false;}else loadMyClassifiedAds();};
+  card.appendChild(btn);host.appendChild(card);
+ });
 }
 function openLogin(role) {
   selectedRole = role;
