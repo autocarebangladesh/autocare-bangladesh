@@ -55,7 +55,7 @@ async function verifyAdmin(){
 const MODULES={
  garage:{title:"Garage আবেদন",rpc:"admin_list_garage_applications",cols:["garage_name","owner_name","phone","district","status"]},
  products:{title:"Products",rpc:"admin_list_marketplace_products",cols:["name","category","price","stock","active","image_url"]},
- orders:{title:"Orders",rpc:"admin_list_marketplace_orders",cols:["id","customer_id","total_amount","status","created_at"]},
+ orders:{title:"Orders",rpc:"admin_list_marketplace_orders",cols:["id","customer_name","customer_phone","delivery_address","total_amount","status","created_at"]},
  payments:{title:"Payments",rpc:"admin_list_payment_records",cols:["id","order_id","amount","method","status"]},
  delivery:{title:"Delivery",rpc:"admin_list_delivery_jobs",cols:["id","order_id","delivery_method","status","tracking_note"]},
  commission:{title:"Commission Rules",rpc:"admin_list_commission_rules",cols:["role","rate_percent","active"]},
