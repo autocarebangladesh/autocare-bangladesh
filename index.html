@@ -395,13 +395,22 @@ async function loadSellerWorkspace(){
  if(userError||!user){host.textContent="আগে Seller Login করুন।";return;}
  const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",user.id).maybeSingle();
  if(profileError||!profile||profile.role!=="seller"||profile.archived_at){host.textContent="এই অংশটি শুধু সক্রিয় Seller account-এর জন্য।";return;}
- const [productsResult,ordersResult,deliveryResult]=await Promise.all([
+ const [productsResult,ordersResult,deliveryResult,salesSummaryResult]=await Promise.all([
   db.rpc("seller_list_my_products"),
   db.rpc("seller_list_my_order_items_v2"),
-  db.rpc("seller_list_my_delivery_jobs")
+  db.rpc("seller_list_my_delivery_jobs"),
+  db.rpc("seller_get_my_sales_summary")
  ]);
  if(productsResult.error){host.textContent="পণ্য আনা যায়নি: "+productsResult.error.message;return;}
  host.replaceChildren();
+ if(salesSummaryResult&&!salesSummaryResult.error&&salesSummaryResult.data&&salesSummaryResult.data.length){
+  const s=salesSummaryResult.data[0],box=document.createElement("div");
+  box.style.cssText="background:#eaf3fb;border:1px solid #cbdced;border-radius:9px;padding:12px;margin:8px 0 16px";
+  const title=document.createElement("b");title.textContent="বিক্রি ও কমিশনের সারাংশ";box.appendChild(title);
+  const detail=document.createElement("p");detail.style.marginBottom="0";
+  detail.textContent="মোট অর্ডার: "+s.order_count+" | মোট বিক্রি: ৳"+Number(s.total_sales).toLocaleString("en-BD")+" | Delivered: ৳"+Number(s.delivered_sales).toLocaleString("en-BD")+" | চলমান: ৳"+Number(s.pending_sales).toLocaleString("en-BD")+" | বকেয়া কমিশন: ৳"+Number(s.pending_commission).toLocaleString("en-BD")+" | পরিশোধিত কমিশন: ৳"+Number(s.paid_commission).toLocaleString("en-BD");
+  box.appendChild(detail);host.appendChild(box);
+ }
  const productTitle=document.createElement("h3");productTitle.textContent="আমার পণ্য";
  host.appendChild(productTitle);
  if(!productsResult.data||!productsResult.data.length){
