@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AutoCare Bangladesh | Super Admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f2f5f9;color:#172b40}
+header{background:#102b46;color:#fff;padding:18px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:21px;margin:0}header p{margin:5px 0 0;font-size:13px}
+button{border:0;border-radius:7px;padding:11px 15px;background:#0875c9;color:white;font-size:14px;cursor:pointer}
+.logout{background:#fff;color:#102b46}.wrap{max-width:1000px;margin:auto;padding:18px}
+.welcome{background:white;padding:18px;border-radius:12px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{background:white;border-radius:10px;padding:17px;border:1px solid #e0e6ed;min-height:105px}
+.tile strong{display:block;font-size:17px;color:#123b60;margin-bottom:8px}.tile span{font-size:13px;color:#5a6877}
+.status{margin-top:14px;padding:12px;background:#fff8e7;border-radius:8px;font-size:13px;line-height:1.5}
+#message{font-size:14px;line-height:1.5;margin-top:12px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><div><h1>AutoCare Bangladesh</h1><p>Super Admin Dashboard</p></div><button class="logout" onclick="logout()">Logout</button></header>
+<main class="wrap">
+<section class="welcome"><h2 style="margin:0 0 7px">স্বাগতম, Super Admin</h2><div id="identity">আপনার অ্যাকাউন্ট যাচাই করা হচ্ছে...</div><div id="message"></div></section>
+<section class="grid">
+<div class="tile"><strong>👥 Customer</strong><span>ক্রেতাদের অ্যাকাউন্ট ব্যবস্থাপনা</span></div>
+<div class="tile"><strong>🏪 Seller</strong><span>বিক্রেতা ও অনুমোদন ব্যবস্থাপনা</span></div>
+<div class="tile"><strong>🔧 Garage</strong><span>গ্যারেজ ও সার্ভিস ব্যবস্থাপনা</span></div>
+<div class="tile"><strong>📦 Products</strong><span>পণ্য ও ক্যাটাগরি ব্যবস্থাপনা</span></div>
+<div class="tile"><strong>🧾 Orders</strong><span>অর্ডার পর্যবেক্ষণ</span></div>
+<div class="tile"><strong>💳 Payments</strong><span>পেমেন্ট ও লেনদেন পর্যবেক্ষণ</span></div>
+<div class="tile"><strong>🚚 Delivery</strong><span>ডেলিভারি ব্যবস্থাপনা</span></div>
+<div class="tile"><strong>📊 Commission</strong><span>কমিশন সেটিংস</span></div>
+<div class="tile"><strong>🛡️ Staff Admin</strong><span>স্টাফ ও সীমিত অনুমতি</span></div>
+</section>
+<div class="status"><b>নিরাপত্তা:</b> এই ড্যাশবোর্ডে প্রবেশের আগে Super Admin role যাচাই করা হয়। ডাটাবেসের নিরাপদ RLS Policy ও ব্যবস্থাপনা অ্যাকশন পরের ধাপে যুক্ত করতে হবে।</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://onhxgrhehktthnzjorhs.supabase.co";
+const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9uaHhncmhlaGt0dGhuempvcmhzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMjE5NDYsImV4cCI6MjExMjU5Nzk0Nn0.rLDUnF6C7bGaZ4-KEARYxstl8qNq3yNux16vNtU3pP0";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+async function verifyAdmin(){
+ const {data:{session},error}=await db.auth.getSession();
+ if(error||!session){location.replace("/");return;}
+ const {data:profile,error:profileError}=await db.from("profiles").select("role").eq("id",session.user.id).maybeSingle();
+ if(profileError||!profile||profile.role!=="super_admin"){await db.auth.signOut();location.replace("/");return;}
+ document.getElementById("identity").textContent="লগইন: "+session.user.email+" | Role: "+profile.role;
+ document.getElementById("message").textContent="Super Admin পরিচয় যাচাই সফল হয়েছে।";
+}
+async function logout(){await db.auth.signOut();location.replace("/");}
+verifyAdmin();
+</script>
+</body>
+</html>
