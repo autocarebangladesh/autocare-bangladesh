@@ -60,7 +60,7 @@ async function verifyAdmin(){
  document.getElementById("message").textContent="Super Admin পরিচয় যাচাই সফল হয়েছে।";
 }
 const MODULES={
- classified:{title:"বিজ্ঞাপন অনুমোদন",rpc:"admin_list_classified_ads",cols:["name","category","price","condition_label","district","contact_phone","created_at"]},
+ classified:{title:"বিজ্ঞাপন যাচাই ও অনুমোদন",rpc:"admin_list_classified_ads",cols:["name","category","price","image_url","description","condition_label","district","contact_phone","listing_type","created_at"]},
  garage:{title:"Garage আবেদন",rpc:"admin_list_garage_applications",cols:["garage_name","owner_name","phone","district","status"]},
  garage_bookings:{title:"Garage Service Bookings",rpc:"admin_list_garage_bookings",cols:["id","garage_name","garage_district","service_type","vehicle_info","customer_phone","requested_date","status","customer_note","admin_note","created_at"]},
  products:{title:"Products",rpc:"admin_list_marketplace_products",cols:["name","category","price","stock","active","image_url"]},
@@ -135,13 +135,14 @@ async function loadModule(key){
  const tbody=document.createElement("tbody");
  data.forEach(row=>{
   const tr=document.createElement("tr");
-  cfg.cols.forEach(c=>{const td=document.createElement("td");if(key==="products"&&c==="image_url"&&row[c]){const img=document.createElement("img");img.src=row[c];img.alt=row.name||"Product";img.style.cssText="width:58px;height:58px;object-fit:contain";td.appendChild(img);}else{td.textContent=row[c]===null||row[c]===undefined?"":String(row[c]);}tr.appendChild(td);});
+  cfg.cols.forEach(c=>{const td=document.createElement("td");if((key==="products"||key==="classified")&&c==="image_url"&&row[c]){const img=document.createElement("img");img.src=row[c];img.alt=row.name||"Product";img.style.cssText="width:58px;height:58px;object-fit:contain";td.appendChild(img);}else{td.textContent=row[c]===null||row[c]===undefined?"":String(row[c]);}tr.appendChild(td);});
   const action=document.createElement("td");
   const archiveEntityMap={garage:"garages",products:"products",orders:"orders",payments:"payments",delivery:"delivery",commission:"commission",staff:"staff"};
   if(archiveEntityMap[key]){const id=key==="staff"?row.user_id:row.id;const archived=!!row.archived_at;const ab=document.createElement("button");ab.textContent=archived?"Restore":"Archive";ab.style.background=archived?"#087a55":"#b45309";ab.style.margin="2px";ab.onclick=()=>setArchiveRecord(archiveEntityMap[key],id,!archived,()=>loadModule(key));action.appendChild(ab);}
   if(key==="classified"){
-   const approve=document.createElement("button");approve.textContent="অনুমোদন ও প্রকাশ";approve.style.background="#16834a";approve.onclick=async()=>{if(!confirm("এই বিজ্ঞাপনটি প্রকাশ করবেন?"))return;const x=await db.rpc("admin_set_classified_status",{p_id:row.id,p_active:true});if(x.error)alert("অনুমোদন হয়নি: "+x.error.message);else loadModule(key);};action.appendChild(approve);
-   const archive=document.createElement("button");archive.textContent="Archive";archive.style.background="#b45309";archive.onclick=()=>setArchiveRecord("products",row.id,true,()=>loadModule(key));action.appendChild(archive);
+   const approve=document.createElement("button");approve.textContent="অনুমোদন ও প্রকাশ";approve.style.background="#16834a";approve.style.margin="2px";approve.onclick=async()=>{if(!confirm("এই বিজ্ঞাপনটি প্রকাশ করবেন?"))return;const x=await db.rpc("admin_set_classified_status",{p_id:row.id,p_active:true});if(x.error)alert("অনুমোদন হয়নি: "+x.error.message);else{alert("বিজ্ঞাপন প্রকাশ হয়েছে।");loadModule(key);}};action.appendChild(approve);
+   const reject=document.createElement("button");reject.textContent="প্রত্যাখ্যান";reject.style.background="#b42318";reject.style.margin="2px";reject.onclick=async()=>{if(!confirm("বিজ্ঞাপনটি প্রত্যাখ্যান করে প্রকাশ বন্ধ করবেন?"))return;const x=await db.rpc("admin_set_classified_status",{p_id:row.id,p_active:false});if(x.error)alert("প্রত্যাখ্যান হয়নি: "+x.error.message);else{alert("বিজ্ঞাপনটি প্রকাশ করা হয়নি।");loadModule(key);}};action.appendChild(reject);
+   const archive=document.createElement("button");archive.textContent="Archive";archive.style.background="#b45309";archive.style.margin="2px";archive.onclick=()=>setArchiveRecord("products",row.id,true,()=>loadModule(key));action.appendChild(archive);
   }
   if(key==="garage_bookings"){
    const sel=document.createElement("select");
