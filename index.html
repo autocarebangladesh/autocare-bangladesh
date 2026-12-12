@@ -387,9 +387,9 @@ async function loadSellerWorkspace(){
   });
  }
  const orderTitle=document.createElement("h3");orderTitle.textContent="আমার পণ্যের অর্ডার";host.appendChild(orderTitle);
- if(ordersResult.error){const err=document.createElement("p");err.textContent="অর্ডার আনা যায়নি: "+ordersResult.error.message;host.appendChild(err);return;}
- if(!ordersResult.data||!ordersResult.data.length){const empty=document.createElement("p");empty.textContent="আপনার পণ্যের কোনো অনলাইন অর্ডার নেই।";host.appendChild(empty);return;}
- ordersResult.data.forEach(o=>{
+ if(ordersResult.error){const err=document.createElement("p");err.textContent="অর্ডার আনা যায়নি: "+ordersResult.error.message;host.appendChild(err);}
+ else if(!ordersResult.data||!ordersResult.data.length){const empty=document.createElement("p");empty.textContent="আপনার পণ্যের কোনো অনলাইন অর্ডার নেই।";host.appendChild(empty);}
+ else ordersResult.data.forEach(o=>{
   const card=document.createElement("article");card.style.cssText="background:white;border:1px solid #dce4ed;border-radius:8px;padding:10px;margin:8px 0";
   const title=document.createElement("b");title.textContent=o.product_name+" × "+o.quantity;
   const amount=document.createElement("p");amount.textContent="মোট: ৳"+Number(o.line_total).toLocaleString("en-BD")+" | অর্ডার Status: "+o.order_status;
@@ -443,7 +443,7 @@ async function loadGarageOwnerBookings(){
    const sel=document.createElement("select");sel.style.cssText="width:100%;padding:10px;margin:6px 0;border:1px solid #bbb;border-radius:6px";
    const allowed=item.status==="pending"?["accepted","rejected"]:item.status==="accepted"?["in_progress","completed"]:["completed"];
    allowed.forEach(v=>sel.add(new Option(v,v)));
-   const btn=document.createElement("button");btn.textContent="Status আপডেট করুন";btn.onclick=async()=>{btn.disabled=true;const x=await db.rpc("garage_set_my_booking_status",{p_booking_id:item.booking_id,p_status:sel.value});if(x.error){alert("Status আপডেট হয়নি: "+x.error.message);btn.disabled=false;}else loadGarageOwnerBookings();};
+   const btn=document.createElement("button");btn.textContent="Status আপডেট করুন";btn.onclick=async()=>{btn.disabled=true;const x=await db.rpc("garage_set_my_booking_status",{p_booking_id:item.booking_id,p_status:sel.value});if(x.error){alert("Status আপডেট হয়নি: "+x.error.message);btn.disabled=false;}else{btn.textContent="আপডেট হয়েছে";await loadGarageOwnerBookings();}};
    card.append(sel,btn);
   }
   host.appendChild(card);
