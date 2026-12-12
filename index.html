@@ -124,6 +124,16 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <button class="full" onclick="placeCustomerOrder()">অর্ডার জমা দিন</button>
 <button class="full close" onclick="document.getElementById('orderModal').style.display='none'">বন্ধ করুন</button>
 <p id="orderMessage"></p></div></div>
+<div class="modal" id="paymentModal"><div class="modal-box">
+<h2>পেমেন্ট তথ্য জমা দিন</h2>
+<p id="paymentOrderInfo" style="font-size:13px;color:#555"></p>
+<label>পেমেন্ট পদ্ধতি<select id="paymentMethod"><option value="Cash on Delivery">Cash on Delivery</option><option value="Mobile Banking">Mobile Banking</option><option value="Bank Transfer">Bank Transfer</option></select></label>
+<input id="paymentAmount" type="number" min="0" step="0.01" placeholder="পরিশোধের পরিমাণ">
+<input id="paymentReference" placeholder="Transaction ID / রেফারেন্স (ঐচ্ছিক)">
+<p style="font-size:12px;color:#666">এটি পেমেন্টের তথ্য জমা দেবে; কোনো টাকা স্বয়ংক্রিয়ভাবে কাটা হবে না।</p>
+<button class="full" onclick="submitOrderPayment()">পেমেন্ট তথ্য জমা দিন</button>
+<button class="full close" onclick="document.getElementById('paymentModal').style.display='none'">পরে করব</button>
+<p id="paymentMessage"></p></div></div>
 <div class="modal" id="loginModal">
 <div class="modal-box">
 <h2 id="loginTitle">Login</h2>
@@ -324,11 +334,31 @@ async function placeCustomerOrder(){
  const {data:profile,error:profileError}=await db.from("profiles").select("role").eq("id",user.id).maybeSingle();
  if(profileError||!profile||profile.role!=="customer"){message.textContent="অর্ডার দিতে Customer অ্যাকাউন্টে লগইন করুন।";return;}
  const items=customerCart.map(x=>({product_id:x.product_id,quantity:x.quantity}));
+ const orderTotal=customerCart.reduce((sum,item)=>{const p=publicProductCache.find(v=>v.id===item.product_id);return sum+(p?Number(p.price)*item.quantity:0);},0);
  const {data,error}=await db.rpc("submit_customer_order",{p_customer_name:customerName,p_phone:phone,p_address:address,p_note:note,p_items:items});
  if(error){message.textContent="অর্ডার জমা হয়নি: "+error.message;return;}
  customerCart=[];renderCart();document.getElementById("orderModal").style.display="none";
- alert("অর্ডার সফলভাবে জমা হয়েছে। Order ID: "+data);
+ window.lastSubmittedOrderId=data;
+ document.getElementById("paymentOrderInfo").textContent="Order ID: "+data+" | মোট: ৳ "+orderTotal.toLocaleString("en-BD");
+ document.getElementById("paymentAmount").value=orderTotal.toFixed(2);
+ document.getElementById("paymentReference").value="";
+ document.getElementById("paymentMessage").textContent="";
+ document.getElementById("paymentModal").style.display="flex";
  await loadPublicProducts();
+}
+async function submitOrderPayment(){
+ const msg=document.getElementById("paymentMessage");
+ const orderId=window.lastSubmittedOrderId;
+ const amount=Number(document.getElementById("paymentAmount").value);
+ const method=document.getElementById("paymentMethod").value;
+ const reference=document.getElementById("paymentReference").value.trim();
+ if(!orderId){msg.textContent="অর্ডার পাওয়া যায়নি।";return;}
+ if(!Number.isFinite(amount)||amount<=0){msg.textContent="সঠিক পরিমাণ লিখুন।";return;}
+ msg.textContent="তথ্য জমা হচ্ছে...";
+ const {error}=await db.rpc("submit_order_payment",{p_order_id:orderId,p_amount:amount,p_method:method,p_reference:reference});
+ if(error){msg.textContent="জমা হয়নি: "+error.message;return;}
+ msg.textContent="পেমেন্ট তথ্য জমা হয়েছে। Admin যাচাই করার পর Status আপডেট হবে।";
+ window.lastSubmittedOrderId=null;
 }
 function closeLogin() {
   document.getElementById("loginModal").style.display = "none";
