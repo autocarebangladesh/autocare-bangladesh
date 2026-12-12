@@ -26,13 +26,13 @@ button{border:0;border-radius:7px;padding:11px 15px;background:#0875c9;color:whi
 <section class="grid">
 <div class="tile"><strong>👥 Customer</strong><span>ক্রেতাদের অ্যাকাউন্ট ব্যবস্থাপনা</span><button type="button" onclick="loadCustomers()">Customer তালিকা দেখুন</button></div>
 <div class="tile"><strong>🏪 Seller</strong><span>বিক্রেতা ও অনুমোদন ব্যবস্থাপনা</span><button type="button" onclick="loadSellers()">Seller তালিকা দেখুন</button></div>
-<div class="tile"><strong>🔧 Garage</strong><span>গ্যারেজ ও সার্ভিস ব্যবস্থাপনা</span><button type="button" onclick="showPending('Garage')">খুলুন</button></div>
-<div class="tile"><strong>📦 Products</strong><span>পণ্য ও ক্যাটাগরি ব্যবস্থাপনা</span><button type="button" onclick="showPending('Products')">খুলুন</button></div>
-<div class="tile"><strong>🧾 Orders</strong><span>অর্ডার পর্যবেক্ষণ</span><button type="button" onclick="showPending('Orders')">খুলুন</button></div>
-<div class="tile"><strong>💳 Payments</strong><span>পেমেন্ট ও লেনদেন পর্যবেক্ষণ</span><button type="button" onclick="showPending('Payments')">খুলুন</button></div>
-<div class="tile"><strong>🚚 Delivery</strong><span>ডেলিভারি ব্যবস্থাপনা</span><button type="button" onclick="showPending('Delivery')">খুলুন</button></div>
-<div class="tile"><strong>📊 Commission</strong><span>কমিশন সেটিংস</span><button type="button" onclick="showPending('Commission')">খুলুন</button></div>
-<div class="tile"><strong>🛡️ Staff Admin</strong><span>স্টাফ ও সীমিত অনুমতি</span><button type="button" onclick="showPending('Staff Admin')">খুলুন</button></div>
+<div class="tile"><strong>🔧 Garage</strong><span>গ্যারেজ আবেদন ও অনুমোদন</span><button type="button" onclick="loadModule('garage')">খুলুন</button></div>
+<div class="tile"><strong>📦 Products</strong><span>পণ্য যোগ ও তালিকা</span><button type="button" onclick="loadModule('products')">খুলুন</button></div>
+<div class="tile"><strong>🧾 Orders</strong><span>অর্ডার ও Status</span><button type="button" onclick="loadModule('orders')">খুলুন</button></div>
+<div class="tile"><strong>💳 Payments</strong><span>পেমেন্ট যাচাই</span><button type="button" onclick="loadModule('payments')">খুলুন</button></div>
+<div class="tile"><strong>🚚 Delivery</strong><span>ডেলিভারি Status</span><button type="button" onclick="loadModule('delivery')">খুলুন</button></div>
+<div class="tile"><strong>📊 Commission</strong><span>কমিশন হার নির্ধারণ</span><button type="button" onclick="loadModule('commission')">খুলুন</button></div>
+<div class="tile"><strong>🛡️ Staff Admin</strong><span>স্টাফের অনুমতি</span><button type="button" onclick="loadModule('staff')">খুলুন</button></div>
 </section>
 <section id="modulePanel" class="panel"><h3 id="moduleTitle">মডিউল</h3><div id="moduleResult"></div></section>
 <section id="customerPanel" class="panel"><h3>Customer List</h3><div id="customerResult">তথ্য আনার জন্য বাটনে চাপ দিন।</div></section>
@@ -51,6 +51,30 @@ async function verifyAdmin(){
  if(profileError||!profile||profile.role!=="super_admin"){await db.auth.signOut();location.replace("/");return;}
  document.getElementById("identity").textContent="লগইন: "+session.user.email+" | Role: "+profile.role;
  document.getElementById("message").textContent="Super Admin পরিচয় যাচাই সফল হয়েছে।";
+}
+const MODULES={
+ garage:{title:"Garage আবেদন",rpc:"admin_list_garage_applications",cols:["garage_name","owner_name","phone","district","status"]},
+ products:{title:"Products",rpc:"admin_list_marketplace_products",cols:["name","category","price","stock","active"]},
+ orders:{title:"Orders",rpc:"admin_list_marketplace_orders",cols:["id","customer_id","total_amount","status","created_at"]},
+ payments:{title:"Payments",rpc:"admin_list_payment_records",cols:["id","order_id","amount","method","status"]},
+ delivery:{title:"Delivery",rpc:"admin_list_delivery_jobs",cols:["id","order_id","delivery_method","status","tracking_note"]},
+ commission:{title:"Commission Rules",rpc:"admin_list_commission_rules",cols:["role","rate_percent","active"]},
+ staff:{title:"Staff Admin Permissions",rpc:"admin_list_staff_permissions",cols:["user_id","can_manage_products","can_manage_orders","can_manage_delivery","active"]}
+};
+async function loadModule(key){
+ const cfg=MODULES[key],panel=document.getElementById("modulePanel"),result=document.getElementById("moduleResult");
+ document.getElementById("moduleTitle").textContent=cfg.title;
+ panel.style.display="block";result.textContent="তথ্য আনা হচ্ছে...";
+ panel.scrollIntoView({behavior:"smooth",block:"start"});
+ const {data,error}=await db.rpc(cfg.rpc);
+ if(error){result.textContent="এই মডিউলের Database setup এখনো সম্পন্ন হয়নি। SQL setup চালানোর পর আবার চেষ্টা করুন। ("+error.message+")";return;}
+ if(!data||!data.length){result.textContent="এখনো কোনো তথ্য নেই।";return;}
+ const table=document.createElement("table"),head=document.createElement("tr");
+ cfg.cols.forEach(c=>{const th=document.createElement("th");th.textContent=c;head.appendChild(th);});
+ const thead=document.createElement("thead");thead.appendChild(head);table.appendChild(thead);
+ const tbody=document.createElement("tbody");
+ data.forEach(row=>{const tr=document.createElement("tr");cfg.cols.forEach(c=>{const td=document.createElement("td");td.textContent=row[c]===null||row[c]===undefined?"":String(row[c]);tr.appendChild(td);});tbody.appendChild(tr);});
+ table.appendChild(tbody);result.replaceChildren(table);
 }
 function showPending(name){
  const panel=document.getElementById("modulePanel");
