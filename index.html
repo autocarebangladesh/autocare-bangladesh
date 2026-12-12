@@ -18,13 +18,15 @@ h2{text-align:center}
 .login h3{font-size:16px}
 .categories,.formbox{background:white;border-radius:12px;padding:18px;margin-top:22px}
 .categories p{line-height:2}
-button{width:100%;padding:13px;background:#102b46;color:white;border:0;border-radius:8px;font-size:16px;margin-top:10px}
+button{width:100%;padding:13px;background:#102b46;color:white;border:0;border-radius:8px;font-size:16px;margin-top:10px;cursor:pointer}
+button:disabled{opacity:.6}
 .hidden{display:none}
 #message{line-height:1.6;overflow-wrap:anywhere}
 footer{text-align:center;padding:25px;color:#667}
 </style>
 </head>
 <body>
+
 <header>
 <h1>AutoCare Bangladesh</h1>
 <p>বাংলাদেশের অটোমোটিভ মার্কেটপ্লেস</p>
@@ -52,11 +54,13 @@ footer{text-align:center;padding:25px;color:#667}
 
 <div id="loginBox" class="formbox hidden">
 <h2 id="loginTitle">Login</h2>
+
 <form id="loginForm">
 <input id="email" type="email" placeholder="ইমেইল লিখুন" required>
 <input id="password" type="password" placeholder="পাসওয়ার্ড লিখুন" required>
 <button type="submit" id="loginButton">Login করুন</button>
 </form>
+
 <button type="button" id="resetButton">পাসওয়ার্ড ভুলে গেছেন?</button>
 <button type="button" onclick="closeLogin()">ফিরে যান</button>
 <p id="message"></p>
@@ -81,75 +85,112 @@ footer{text-align:center;padding:25px;color:#667}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const db = window.supabase.createClient(
-  "https://onhxgrhehktthnzjorhs.supabase.co",
+
+// SUPABASE CONNECTION
+let db = null;
+
+if (window.supabase && window.supabase.createClient) {
+  try {
+    db = window.supabase.createClient(
+      "https://onhxgrhehktthnzjorhs.supabase.co",
+      "PASTE_YOUR_FULL_SUPABASE_ANON_KEY_HERE"
+    );
+  } catch (error) {
+    console.error("Supabase connection error:", error);
+  }
+}
+
 let selectedRole = "";
-function openLogin(role,title){
- selectedRole=role;
- document.getElementById("loginTitle").textContent=title;
- document.getElementById("loginBox").classList.remove("hidden");
- document.getElementById("message").textContent="";
- document.getElementById("loginBox").scrollIntoView({behavior:"smooth"});
+
+// OPEN LOGIN
+function openLogin(role, title) {
+  selectedRole = role;
+  document.getElementById("loginTitle").textContent = title;
+  document.getElementById("loginBox").classList.remove("hidden");
+  document.getElementById("message").textContent = "";
+  document.getElementById("loginBox").scrollIntoView({behavior:"smooth"});
 }
 
-function closeLogin(){
- document.getElementById("loginBox").classList.add("hidden");
+// CLOSE LOGIN
+function closeLogin() {
+  document.getElementById("loginBox").classList.add("hidden");
 }
 
-document.getElementById("loginForm").addEventListener("submit",async function(e){
- e.preventDefault();
+// LOGIN SYSTEM
+document.getElementById("loginForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
 
- const button=document.getElementById("loginButton");
- const message=document.getElementById("message");
- button.disabled=true;
- button.textContent="অপেক্ষা করুন...";
- message.textContent="";
+  const button = document.getElementById("loginButton");
+  const message = document.getElementById("message");
 
- try{
-  const {data,error}=await db.auth.signInWithPassword({
-   email:document.getElementById("email").value.trim(),
-   password:document.getElementById("password").value
-  });
-
-  if(error) throw error;
-
-  const {data:profile,error:profileError}=await db
-   .from("profiles")
-   .select("role")
-   .eq("id",data.user.id)
-   .single();
-
-  if(profileError || !profile || profile.role!==selectedRole){
-   await db.auth.signOut();
-   throw new Error("এই অ্যাকাউন্টের অনুমতি এই Login-এর সঙ্গে মিলছে না।");
+  if (!db) {
+    message.textContent = "Supabase সংযোগ পাওয়া যাচ্ছে না।";
+    return;
   }
 
-  message.textContent="Login সফল হয়েছে! আপনার Role: "+profile.role;
- }catch(error){
-  message.textContent="Login হয়নি: "+error.message;
- }finally{
-  button.disabled=false;
-  button.textContent="Login করুন";
- }
+  button.disabled = true;
+  button.textContent = "অপেক্ষা করুন...";
+  message.textContent = "";
+
+  try {
+    const {data, error} = await db.auth.signInWithPassword({
+      email: document.getElementById("email").value.trim(),
+      password: document.getElementById("password").value
+    });
+
+    if (error) throw error;
+
+    const {data: profile, error: profileError} = await db
+      .from("profiles")
+      .select("role")
+      .eq("id", data.user.id)
+      .single();
+
+    if (profileError || !profile || profile.role !== selectedRole) {
+      await db.auth.signOut();
+      throw new Error("এই অ্যাকাউন্টের অনুমতি এই Login-এর সঙ্গে মিলছে না।");
+    }
+
+    message.textContent = "Login সফল হয়েছে! আপনার Role: " + profile.role;
+
+  } catch (error) {
+    message.textContent = "Login হয়নি: " + error.message;
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Login করুন";
+  }
 });
 
-document.getElementById("resetButton").addEventListener("click",async function(){
- const email=document.getElementById("email").value.trim();
- const message=document.getElementById("message");
+// PASSWORD RESET
+document.getElementById("resetButton").addEventListener("click", async function() {
+  const email = document.getElementById("email").value.trim();
+  const message = document.getElementById("message");
 
- if(!email){
-  message.textContent="আগে আপনার ইমেইল লিখুন।";
-  return;
- }
+  if (!email) {
+    message.textContent = "আগে আপনার ইমেইল লিখুন।";
+    return;
+  }
 
- const {error}=await db.auth.resetPasswordForEmail(email,{
-  redirectTo:window.location.origin
- });
+  if (!db) {
+    message.textContent = "Supabase সংযোগ পাওয়া যাচ্ছে না।";
+    return;
+  }
 
- message.textContent=error
-  ?"সমস্যা: "+error.message
-  :"পাসওয়ার্ড রিসেটের নির্দেশনা ইমেইলে পাঠানো হয়েছে।";
+  try {
+    const {error} = await db.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin
+    });
+
+    if (error) throw error;
+
+    message.textContent = "পাসওয়ার্ড রিসেটের নির্দেশনা ইমেইলে পাঠানো হয়েছে।";
+
+  } catch (error) {
+    message.textContent = "সমস্যা: " + error.message;
+  }
 });
+
 </script>
 </body>
 </html>
