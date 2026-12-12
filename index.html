@@ -111,6 +111,12 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <p><b>মোট: <span id="cartTotal">৳ 0</span></b></p>
 <button class="full" onclick="openOrderForm()">অর্ডার সম্পন্ন করুন</button>
 </section>
+<section id="orderHistoryPanel" style="background:white;border:1px solid #dce4ed;border-radius:10px;padding:15px;margin-top:18px">
+<h2 style="margin-top:0">📋 আমার অর্ডার</h2>
+<p style="font-size:13px;color:#555">Customer Login করে নিজের অর্ডার, পেমেন্ট ও ডেলিভারির অবস্থা দেখতে পারবেন।</p>
+<button class="full" onclick="loadCustomerOrderHistory()">আমার অর্ডার দেখুন</button>
+<div id="customerOrderHistory" style="margin-top:12px">অর্ডার দেখতে বাটনে চাপ দিন।</div>
+</section>
 
 </div>
 
@@ -226,6 +232,29 @@ function renderCart(){
  if(!customerCart.length){host.textContent="আপনার কার্ট খালি।";document.getElementById("cartTotal").textContent="৳ 0";return;}
  customerCart.forEach(item=>{const p=publicProductCache.find(x=>x.id===item.product_id);if(!p)return;const line=Number(p.price)*item.quantity;total+=line;const row=document.createElement("div");row.style.cssText="display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #e5eaf0;padding:9px 0";const label=document.createElement("span");label.textContent=p.name+" × "+item.quantity+" — ৳ "+line.toLocaleString("en-BD");const remove=document.createElement("button");remove.textContent="−";remove.style.cssText="padding:6px 12px;background:#777";remove.onclick=()=>{item.quantity--;if(item.quantity<=0)customerCart=customerCart.filter(x=>x!==item);renderCart();};row.append(label,remove);host.appendChild(row);});
  document.getElementById("cartTotal").textContent="৳ "+total.toLocaleString("en-BD");
+}
+async function loadCustomerOrderHistory(){
+ const host=document.getElementById("customerOrderHistory");
+ host.textContent="অর্ডার লোড হচ্ছে...";
+ const {data:{user},error:userError}=await db.auth.getUser();
+ if(userError||!user){host.textContent="আগে Customer Login করুন।";return;}
+ const {data:profile,error:profileError}=await db.from("profiles").select("role").eq("id",user.id).maybeSingle();
+ if(profileError||!profile||profile.role!=="customer"){host.textContent="এই সুবিধা Customer অ্যাকাউন্টের জন্য।";return;}
+ const {data,error}=await db.rpc("customer_list_my_orders");
+ if(error){host.textContent="অর্ডার দেখা যায়নি: "+error.message;return;}
+ host.replaceChildren();
+ if(!data||!data.length){host.textContent="আপনার এখনো কোনো অর্ডার নেই।";return;}
+ data.forEach(order=>{
+  const card=document.createElement("div");
+  card.style.cssText="border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin:9px 0";
+  const title=document.createElement("b");title.textContent="অর্ডার: "+order.order_id;
+  const amount=document.createElement("p");amount.textContent="মোট: ৳ "+Number(order.total_amount||0).toLocaleString("en-BD");
+  const status=document.createElement("p");status.textContent="অর্ডার Status: "+(order.order_status||"pending");
+  const payment=document.createElement("p");payment.textContent="পেমেন্ট Status: "+(order.payment_status||"তথ্য জমা হয়নি");
+  const delivery=document.createElement("p");delivery.textContent="ডেলিভারি Status: "+(order.delivery_status||"তৈরি হয়নি");
+  const date=document.createElement("small");date.textContent="তারিখ: "+new Date(order.created_at).toLocaleString("bn-BD");
+  card.append(title,amount,status,payment,delivery,date);host.appendChild(card);
+ });
 }
 function openOrderForm(){if(!customerCart.length){alert("আগে কার্টে পণ্য যোগ করুন।");return;}document.getElementById("orderModal").style.display="flex";document.getElementById("orderMessage").textContent="";}
 async function loadPublicProducts(){
