@@ -25,15 +25,16 @@ button{border:0;border-radius:7px;padding:11px 15px;background:#0875c9;color:whi
 <section class="welcome"><h2 style="margin:0 0 7px">স্বাগতম, Super Admin</h2><div id="identity">আপনার অ্যাকাউন্ট যাচাই করা হচ্ছে...</div><div id="message"></div></section>
 <section class="grid">
 <div class="tile"><strong>👥 Customer</strong><span>ক্রেতাদের অ্যাকাউন্ট ব্যবস্থাপনা</span><button type="button" onclick="loadCustomers()">Customer তালিকা দেখুন</button></div>
-<div class="tile"><strong>🏪 Seller</strong><span>বিক্রেতা ও অনুমোদন ব্যবস্থাপনা</span></div>
-<div class="tile"><strong>🔧 Garage</strong><span>গ্যারেজ ও সার্ভিস ব্যবস্থাপনা</span></div>
-<div class="tile"><strong>📦 Products</strong><span>পণ্য ও ক্যাটাগরি ব্যবস্থাপনা</span></div>
-<div class="tile"><strong>🧾 Orders</strong><span>অর্ডার পর্যবেক্ষণ</span></div>
-<div class="tile"><strong>💳 Payments</strong><span>পেমেন্ট ও লেনদেন পর্যবেক্ষণ</span></div>
-<div class="tile"><strong>🚚 Delivery</strong><span>ডেলিভারি ব্যবস্থাপনা</span></div>
-<div class="tile"><strong>📊 Commission</strong><span>কমিশন সেটিংস</span></div>
-<div class="tile"><strong>🛡️ Staff Admin</strong><span>স্টাফ ও সীমিত অনুমতি</span></div>
+<div class="tile"><strong>🏪 Seller</strong><span>বিক্রেতা ও অনুমোদন ব্যবস্থাপনা</span><button type="button" onclick="showPending('Seller')">খুলুন</button></div>
+<div class="tile"><strong>🔧 Garage</strong><span>গ্যারেজ ও সার্ভিস ব্যবস্থাপনা</span><button type="button" onclick="showPending('Garage')">খুলুন</button></div>
+<div class="tile"><strong>📦 Products</strong><span>পণ্য ও ক্যাটাগরি ব্যবস্থাপনা</span><button type="button" onclick="showPending('Products')">খুলুন</button></div>
+<div class="tile"><strong>🧾 Orders</strong><span>অর্ডার পর্যবেক্ষণ</span><button type="button" onclick="showPending('Orders')">খুলুন</button></div>
+<div class="tile"><strong>💳 Payments</strong><span>পেমেন্ট ও লেনদেন পর্যবেক্ষণ</span><button type="button" onclick="showPending('Payments')">খুলুন</button></div>
+<div class="tile"><strong>🚚 Delivery</strong><span>ডেলিভারি ব্যবস্থাপনা</span><button type="button" onclick="showPending('Delivery')">খুলুন</button></div>
+<div class="tile"><strong>📊 Commission</strong><span>কমিশন সেটিংস</span><button type="button" onclick="showPending('Commission')">খুলুন</button></div>
+<div class="tile"><strong>🛡️ Staff Admin</strong><span>স্টাফ ও সীমিত অনুমতি</span><button type="button" onclick="showPending('Staff Admin')">খুলুন</button></div>
 </section>
+<section id="modulePanel" class="panel"><h3 id="moduleTitle">মডিউল</h3><div id="moduleResult"></div></section>
 <section id="customerPanel" class="panel"><h3>Customer List</h3><div id="customerResult">তথ্য আনার জন্য বাটনে চাপ দিন।</div></section>
 <div class="status"><b>নিরাপত্তা:</b> এই ড্যাশবোর্ডে প্রবেশের আগে Super Admin role যাচাই করা হয়। ডাটাবেসের নিরাপদ RLS Policy ও ব্যবস্থাপনা অ্যাকশন পরের ধাপে যুক্ত করতে হবে।</div>
 </main>
@@ -49,6 +50,13 @@ async function verifyAdmin(){
  if(profileError||!profile||profile.role!=="super_admin"){await db.auth.signOut();location.replace("/");return;}
  document.getElementById("identity").textContent="লগইন: "+session.user.email+" | Role: "+profile.role;
  document.getElementById("message").textContent="Super Admin পরিচয় যাচাই সফল হয়েছে।";
+}
+function showPending(name){
+ const panel=document.getElementById("modulePanel");
+ document.getElementById("moduleTitle").textContent=name+" মডিউল";
+ document.getElementById("moduleResult").textContent="এই মডিউল চালু করার আগে Supabase-এ নিরাপদ Admin-only database access ও অনুমতি তৈরি করতে হবে। তাই এখনো কোনো তথ্য পরিবর্তন বা অনুমোদন করা হচ্ছে না।";
+ panel.style.display="block";
+ panel.scrollIntoView({behavior:"smooth",block:"start"});
 }
 async function loadCustomers(){
  const panel=document.getElementById("customerPanel");
