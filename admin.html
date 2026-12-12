@@ -179,15 +179,24 @@ async function loadModule(key){
    const detailBtn=document.createElement("button");detailBtn.textContent="পণ্যের বিবরণ";detailBtn.style.margin="2px";
    detailBtn.onclick=async()=>{const x=await db.rpc("admin_list_order_items",{p_order_id:row.id});if(x.error){alert("অর্ডারের পণ্য দেখা যায়নি: "+x.error.message);return;}const lines=(x.data||[]).map(v=>v.product_name+" × "+v.quantity+" = ৳"+v.line_total);alert(lines.length?lines.join("\\n"):"এই অর্ডারে পণ্যের বিবরণ নেই।");};
    action.appendChild(detailBtn);
-   if(!["delivered","cancelled"].includes(row.status)){
+   if(row.archived_at){
+    const note=document.createElement("div");note.textContent="Archived Order — আগে Restore করুন";note.style.cssText="font-size:12px;color:#9a3412";action.appendChild(note);
+   }
+   if(!row.archived_at&&!["delivered","cancelled"].includes(row.status)){
     const sel=document.createElement("select");["pending","confirmed","processing","shipped","delivered","cancelled"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;o.selected=v===row.status;sel.appendChild(o);});
     const b=document.createElement("button");b.textContent="Update";b.onclick=async()=>{if(sel.value==="cancelled"&&!confirm("অর্ডার বাতিল করলে পণ্যের স্টক স্বয়ংক্রিয়ভাবে ফেরত যোগ হবে। নিশ্চিত?"))return;const x=await db.rpc("admin_set_order_status",{p_id:row.id,p_status:sel.value});if(x.error)alert(x.error.message);else loadModule(key);};action.append(sel,b);
    }
   }
-  if(key==="payments"&&row.status==="pending"){
+  if(key==="payments"&&row.archived_at){
+   const note=document.createElement("div");note.textContent="Archived Payment — আগে Restore করুন";note.style.cssText="font-size:12px;color:#9a3412";action.appendChild(note);
+  }
+  if(key==="payments"&&!row.archived_at&&row.status==="pending"){
    ["verified","rejected"].forEach(st=>{const b=document.createElement("button");b.textContent=st;b.style.margin="2px";b.onclick=async()=>{const x=await db.rpc("admin_set_payment_status",{p_id:row.id,p_status:st});if(x.error)alert(x.error.message);else loadModule(key);};action.appendChild(b);});
   }
-  if(key==="delivery"){
+  if(key==="delivery"&&row.archived_at){
+   const note=document.createElement("div");note.textContent="Archived Delivery — আগে Restore করুন";note.style.cssText="font-size:12px;color:#9a3412";action.appendChild(note);
+  }
+  if(key==="delivery"&&!row.archived_at){
    const method=document.createElement("select");[["seller","Seller Delivery"],["autocare","AutoCare Delivery"]].forEach(([v,label])=>{const o=document.createElement("option");o.value=v;o.textContent=label;o.selected=v===(row.delivery_method||"seller");method.appendChild(o);});
    const sel=document.createElement("select");["pending","assigned","picked_up","in_transit","delivered","failed"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;o.selected=v===row.status;sel.appendChild(o);});
    const b=document.createElement("button");b.textContent="Update Delivery";b.onclick=async()=>{const note=prompt("Tracking note / Delivery person তথ্য লিখুন",row.tracking_note||"");if(note===null)return;const x=await db.rpc("admin_set_delivery_details",{p_id:row.id,p_method:method.value,p_status:sel.value,p_note:note});if(x.error)alert(x.error.message);else loadModule(key);};action.append(method,sel,b);
