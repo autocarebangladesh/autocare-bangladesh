@@ -3,26 +3,33 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AutoCare Bangladesh</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f3f6fa;color:#172b40}
-header{background:#102b46;color:white;text-align:center;padding:25px 12px}
-main{max-width:750px;margin:auto;padding:18px}
-.search,input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccd5df;border-radius:8px;font-size:16px}
-h2{text-align:center}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.login{background:white;border:1px solid #dce3eb;border-radius:12px;padding:20px 8px;text-align:center;cursor:pointer}
-.login span{font-size:30px}
-.login h3{font-size:16px}
-.categories,.formbox{background:white;border-radius:12px;padding:18px;margin-top:22px}
-.categories p{line-height:2}
-button{width:100%;padding:13px;background:#102b46;color:white;border:0;border-radius:8px;font-size:16px;margin-top:10px;cursor:pointer}
-button:disabled{opacity:.6}
-.hidden{display:none}
-#message{line-height:1.6;overflow-wrap:anywhere}
-footer{text-align:center;padding:25px;color:#667}
+header{background:#102b46;color:white;text-align:center;padding:25px 15px}
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0 0}
+.container{max-width:900px;margin:auto;padding:18px}
+.search{width:100%;padding:14px;border:1px solid #ccc;border-radius:8px;font-size:16px}
+h2{text-align:center;margin:25px 0 15px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:white;padding:22px 10px;border-radius:10px;text-align:center;border:1px solid #ddd;cursor:pointer}
+.card strong{display:block;font-size:17px;color:#123b60}
+.card span{font-size:13px;color:#555}
+.categories{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.category{background:white;padding:16px;border-radius:8px;text-align:center}
+button{background:#0875c9;color:white;border:0;border-radius:7px;padding:12px 18px;font-size:15px;cursor:pointer}
+.modal{display:none;position:fixed;inset:0;background:#0009;align-items:center;justify-content:center;padding:15px}
+.modal-box{background:white;width:100%;max-width:400px;padding:22px;border-radius:12px}
+.modal-box h2{margin-top:0}
+input{width:100%;padding:13px;margin:8px 0;border:1px solid #bbb;border-radius:7px;font-size:15px}
+.full{width:100%;margin-top:10px}
+.close{background:#777}
+#message{font-size:14px;margin-top:12px;overflow-wrap:anywhere}
+footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:30px}
+@media(max-width:450px){.grid,.categories{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -32,165 +39,173 @@ footer{text-align:center;padding:25px;color:#667}
 <p>বাংলাদেশের অটোমোটিভ মার্কেটপ্লেস</p>
 </header>
 
-<main>
-<input class="search" placeholder="পণ্য বা সার্ভিস খুঁজুন...">
+<div class="container">
+
+<input class="search" id="search" placeholder="পণ্য বা সার্ভিস খুঁজুন...">
 
 <h2>আপনার অ্যাকাউন্ট নির্বাচন করুন</h2>
 
 <div class="grid">
-<div class="login" onclick="openLogin('customer','Customer Login')">
-<span>🛒</span><h3>Customer Login</h3>
+<div class="card" onclick="openLogin('customer')">
+<strong>Customer Login</strong>
+<span>ক্রেতা লগইন</span>
 </div>
-<div class="login" onclick="openLogin('seller','Seller Login')">
-<span>🏪</span><h3>Seller Login</h3>
+
+<div class="card" onclick="openLogin('seller')">
+<strong>Seller Login</strong>
+<span>বিক্রেতা লগইন</span>
 </div>
-<div class="login" onclick="openLogin('garage','Garage Login')">
-<span>🔧</span><h3>Garage Login</h3>
+
+<div class="card" onclick="openLogin('garage')">
+<strong>Garage Login</strong>
+<span>গ্যারেজ লগইন</span>
 </div>
-<div class="login" onclick="openLogin('super_admin','Super Admin Login')">
-<span>🛡️</span><h3>Super Admin Login</h3>
+
+<div class="card" onclick="openLogin('super_admin')">
+<strong>Super Admin Login</strong>
+<span>সুপার অ্যাডমিন লগইন</span>
 </div>
 </div>
 
-<div id="loginBox" class="formbox hidden">
-<h2 id="loginTitle">Login</h2>
-
-<form id="loginForm">
-<input id="email" type="email" placeholder="ইমেইল লিখুন" required>
-<input id="password" type="password" placeholder="পাসওয়ার্ড লিখুন" required>
-<button type="submit" id="loginButton">Login করুন</button>
-</form>
-
-<button type="button" id="resetButton">পাসওয়ার্ড ভুলে গেছেন?</button>
-<button type="button" onclick="closeLogin()">ফিরে যান</button>
-<p id="message"></p>
-</div>
+<h2>আমাদের ক্যাটাগরি</h2>
 
 <div class="categories">
-<h3>আমাদের ক্যাটাগরি</h3>
-<p>
-🏍️ মোটরসাইকেল পার্টস<br>
-🚗 গাড়ির পার্টস<br>
-🛢️ ইঞ্জিন অয়েল ও লুব্রিকেন্ট<br>
-🛞 টায়ার ও ব্যাটারি<br>
-🔧 গ্যারেজ ও সার্ভিস<br>
-🚘 নতুন ও পুরাতন গাড়ি<br>
-🧰 টুলস ও এক্সেসরিজ<br>
-🧽 কার ওয়াশ ও কেয়ার
-</p>
+<div class="category">🏍️ বাইক পার্টস</div>
+<div class="category">🚗 গাড়ির পার্টস</div>
+<div class="category">🛢️ ইঞ্জিন অয়েল</div>
+<div class="category">🛞 টায়ার ও ব্যাটারি</div>
+<div class="category">🔧 গ্যারেজ সার্ভিস</div>
+<div class="category">🚘 গাড়ি ও বাইক</div>
+<div class="category">🧰 টুলস ও এক্সেসরিজ</div>
+<div class="category">🧽 কার ওয়াশ</div>
 </div>
-</main>
 
-<footer>© AutoCare Bangladesh</footer>
+</div>
+
+<div class="modal" id="loginModal">
+<div class="modal-box">
+<h2 id="loginTitle">Login</h2>
+<input type="email" id="email" placeholder="আপনার Email">
+<input type="password" id="password" placeholder="Password">
+<button class="full" onclick="login()">Login</button>
+<button class="full" onclick="resetPassword()">Forgot Password?</button>
+<button class="full close" onclick="closeLogin()">বন্ধ করুন</button>
+<p id="message"></p>
+</div>
+</div>
+
+<footer>
+AutoCare Bangladesh<br>
+সবার জন্য অটোমোটিভ মার্কেটপ্লেস
+</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
 
-// SUPABASE CONNECTION
+<script>
 let db = null;
+let selectedRole = "";
+
+const SUPABASE_URL = "https://onhxgrhehktthnzjorhs.supabase.co";
+
+// শুধু নিচের জায়গায় আপনার সম্পূর্ণ anon Key বসাবেন।
+const SUPABASE_ANON_KEY = "PASTE_YOUR_FULL_SUPABASE_ANON_KEY_HERE";
 
 if (window.supabase && window.supabase.createClient) {
   try {
     db = window.supabase.createClient(
-      "https://onhxgrhehktthnzjorhs.supabase.co",
-      
-    );eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9uaHhncmhlaGt0dGhuempvcmhzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMjE5NDYsImV4cCI6MjExMjU5Nzk0Nn0.rLDUnF6C7bGaZ4-KEARYxstl8qNq3yNux16vNtU3pP0
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY
+    );
   } catch (error) {
     console.error("Supabase connection error:", error);
   }
 }
 
-let selectedRole = "";
-
-// OPEN LOGIN
-function openLogin(role, title) {
+function openLogin(role) {
   selectedRole = role;
-  document.getElementById("loginTitle").textContent = title;
-  document.getElementById("loginBox").classList.remove("hidden");
-  document.getElementById("message").textContent = "";
-  document.getElementById("loginBox").scrollIntoView({behavior:"smooth"});
+  document.getElementById("loginModal").style.display = "flex";
+  document.getElementById("loginTitle").innerText =
+    role.replace("_", " ").toUpperCase() + " LOGIN";
+  document.getElementById("message").innerText = "";
 }
 
-// CLOSE LOGIN
 function closeLogin() {
-  document.getElementById("loginBox").classList.add("hidden");
+  document.getElementById("loginModal").style.display = "none";
 }
 
-// LOGIN SYSTEM
-document.getElementById("loginForm").addEventListener("submit", async function(e) {
-  e.preventDefault();
-
-  const button = document.getElementById("loginButton");
+async function login() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
   const message = document.getElementById("message");
 
   if (!db) {
-    message.textContent = "Supabase সংযোগ পাওয়া যাচ্ছে না।";
+    message.innerText = "Supabase সংযোগ পাওয়া যাচ্ছে না। API Key পরীক্ষা করুন।";
     return;
   }
 
-  button.disabled = true;
-  button.textContent = "অপেক্ষা করুন...";
-  message.textContent = "";
+  if (!email || !password) {
+    message.innerText = "Email ও Password লিখুন।";
+    return;
+  }
+
+  message.innerText = "Login হচ্ছে, অপেক্ষা করুন...";
 
   try {
-    const {data, error} = await db.auth.signInWithPassword({
-      email: document.getElementById("email").value.trim(),
-      password: document.getElementById("password").value
+    const { data, error } = await db.auth.signInWithPassword({
+      email: email,
+      password: password
     });
 
     if (error) throw error;
 
-    const {data: profile, error: profileError} = await db
+    const { data: profile, error: profileError } = await db
       .from("profiles")
       .select("role")
       .eq("id", data.user.id)
-      .single();
+      .maybeSingle();
 
-    if (profileError || !profile || profile.role !== selectedRole) {
-      await db.auth.signOut();
-      throw new Error("এই অ্যাকাউন্টের অনুমতি এই Login-এর সঙ্গে মিলছে না।");
+    if (profileError) throw profileError;
+
+    if (!profile) {
+      message.innerText = "আপনার Profile পাওয়া যায়নি।";
+      return;
     }
 
-    message.textContent = "Login সফল হয়েছে! আপনার Role: " + profile.role;
+    if (profile.role !== selectedRole) {
+      await db.auth.signOut();
+      message.innerText = "আপনার অ্যাকাউন্টের Role সঠিক নয়।";
+      return;
+    }
+
+    message.innerText = "Login সফল হয়েছে! আপনার Role: " + profile.role;
 
   } catch (error) {
-    message.textContent = "Login হয়নি: " + error.message;
-
-  } finally {
-    button.disabled = false;
-    button.textContent = "Login করুন";
+    message.innerText = "Login হয়নি: " + error.message;
   }
-});
+}
 
-// PASSWORD RESET
-document.getElementById("resetButton").addEventListener("click", async function() {
+async function resetPassword() {
+  if (!db) {
+    document.getElementById("message").innerText =
+      "Supabase সংযোগ পাওয়া যাচ্ছে না।";
+    return;
+  }
+
   const email = document.getElementById("email").value.trim();
-  const message = document.getElementById("message");
 
   if (!email) {
-    message.textContent = "আগে আপনার ইমেইল লিখুন।";
+    document.getElementById("message").innerText =
+      "আগে আপনার Email লিখুন।";
     return;
   }
 
-  if (!db) {
-    message.textContent = "Supabase সংযোগ পাওয়া যাচ্ছে না।";
-    return;
-  }
+  const { error } = await db.auth.resetPasswordForEmail(email);
 
-  try {
-    const {error} = await db.auth.resetPasswordForEmail(email, {
-      redirectTo: window.location.origin
-    });
-
-    if (error) throw error;
-
-    message.textContent = "পাসওয়ার্ড রিসেটের নির্দেশনা ইমেইলে পাঠানো হয়েছে।";
-
-  } catch (error) {
-    message.textContent = "সমস্যা: " + error.message;
-  }
-});
-
+  document.getElementById("message").innerText = error
+    ? "Password Reset হয়নি: " + error.message
+    : "Password Reset লিংক আপনার Email-এ পাঠানো হয়েছে।";
+}
 </script>
+
 </body>
 </html>
