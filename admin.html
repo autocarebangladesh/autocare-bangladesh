@@ -25,7 +25,7 @@ button{border:0;border-radius:7px;padding:11px 15px;background:#0875c9;color:whi
 <section class="welcome"><h2 style="margin:0 0 7px">স্বাগতম, Super Admin</h2><div id="identity">আপনার অ্যাকাউন্ট যাচাই করা হচ্ছে...</div><div id="message"></div></section>
 <section class="grid">
 <div class="tile"><strong>👥 Customer</strong><span>ক্রেতাদের অ্যাকাউন্ট ব্যবস্থাপনা</span><button type="button" onclick="loadCustomers()">Customer তালিকা দেখুন</button></div>
-<div class="tile"><strong>🏪 Seller</strong><span>বিক্রেতা ও অনুমোদন ব্যবস্থাপনা</span><button type="button" onclick="showPending('Seller')">খুলুন</button></div>
+<div class="tile"><strong>🏪 Seller</strong><span>বিক্রেতা ও অনুমোদন ব্যবস্থাপনা</span><button type="button" onclick="loadSellers()">Seller তালিকা দেখুন</button></div>
 <div class="tile"><strong>🔧 Garage</strong><span>গ্যারেজ ও সার্ভিস ব্যবস্থাপনা</span><button type="button" onclick="showPending('Garage')">খুলুন</button></div>
 <div class="tile"><strong>📦 Products</strong><span>পণ্য ও ক্যাটাগরি ব্যবস্থাপনা</span><button type="button" onclick="showPending('Products')">খুলুন</button></div>
 <div class="tile"><strong>🧾 Orders</strong><span>অর্ডার পর্যবেক্ষণ</span><button type="button" onclick="showPending('Orders')">খুলুন</button></div>
@@ -36,6 +36,7 @@ button{border:0;border-radius:7px;padding:11px 15px;background:#0875c9;color:whi
 </section>
 <section id="modulePanel" class="panel"><h3 id="moduleTitle">মডিউল</h3><div id="moduleResult"></div></section>
 <section id="customerPanel" class="panel"><h3>Customer List</h3><div id="customerResult">তথ্য আনার জন্য বাটনে চাপ দিন।</div></section>
+<section id="sellerPanel" class="panel"><h3>Seller List ও Approval</h3><div id="sellerResult">তথ্য আনার জন্য বাটনে চাপ দিন।</div></section>
 <div class="status"><b>নিরাপত্তা:</b> এই ড্যাশবোর্ডে প্রবেশের আগে Super Admin role যাচাই করা হয়। ডাটাবেসের নিরাপদ RLS Policy ও ব্যবস্থাপনা অ্যাকশন পরের ধাপে যুক্ত করতে হবে।</div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -58,6 +59,51 @@ function showPending(name){
  panel.style.display="block";
  panel.scrollIntoView({behavior:"smooth",block:"start"});
 }
+
+async function loadSellers(){
+ const panel=document.getElementById("sellerPanel");
+ const result=document.getElementById("sellerResult");
+ panel.style.display="block";
+ result.textContent="Seller তথ্য আনা হচ্ছে...";
+ panel.scrollIntoView({behavior:"smooth",block:"start"});
+ const {data,error}=await db.rpc("admin_list_sellers");
+ if(error){result.textContent="Seller তালিকা আনা যায়নি: "+error.message;return;}
+ if(!data||data.length===0){result.textContent="এখনো কোনো Seller আবেদন পাওয়া যায়নি।";return;}
+ const table=document.createElement("table");
+ table.innerHTML="<thead><tr><th>দোকান / মালিক</th><th>যোগাযোগ</th><th>ঠিকানা</th><th>Status</th><th>Action</th></tr></thead>";
+ const tbody=document.createElement("tbody");
+ data.forEach(item=>{
+  const tr=document.createElement("tr");
+  const shop=document.createElement("td"); shop.textContent=(item.shop_name||"নাম নেই")+" / "+(item.owner_name||"");
+  const phone=document.createElement("td"); phone.textContent=item.phone||"";
+  const address=document.createElement("td"); address.textContent=[item.district,item.address].filter(Boolean).join(", ");
+  const status=document.createElement("td"); status.textContent=item.status||"pending";
+  const action=document.createElement("td");
+  if(item.status!=="approved"){
+   const approve=document.createElement("button"); approve.textContent="Approve";
+   approve.onclick=()=>updateSellerStatus(item.id,"approved");
+   action.appendChild(approve);
+  }
+  if(item.status!=="rejected"){
+   const reject=document.createElement("button"); reject.textContent="Reject";
+   reject.style.marginTop="6px"; reject.style.background="#b42318";
+   reject.onclick=()=>updateSellerStatus(item.id,"rejected");
+   action.appendChild(reject);
+  }
+  tr.append(shop,phone,address,status,action); tbody.appendChild(tr);
+ });
+ table.appendChild(tbody); result.replaceChildren(table);
+}
+async function updateSellerStatus(id,status){
+ const action=status==="approved"?"Approve":"Reject";
+ if(!confirm("আপনি কি এই Seller-কে "+action+" করতে চান?")) return;
+ const result=document.getElementById("sellerResult");
+ result.textContent="পরিবর্তন করা হচ্ছে...";
+ const {data,error}=await db.rpc("admin_update_seller_status",{p_seller_id:id,p_status:status});
+ if(error){result.textContent="Status পরিবর্তন হয়নি: "+error.message;return;}
+ await loadSellers();
+}
+
 async function loadCustomers(){
  const panel=document.getElementById("customerPanel");
  const result=document.getElementById("customerResult");
