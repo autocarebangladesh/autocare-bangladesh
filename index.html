@@ -94,6 +94,12 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <button class="full" style="background:#345a8a" onclick="loadMyClassifiedAds()">আমার বিজ্ঞাপন দেখুন</button>
 <div id="myClassifiedAds" style="margin-top:12px"></div>
 </section>
+<section style="background:#edf5ff;padding:16px;border-radius:12px;margin:20px 0">
+<h2 style="margin:0 0 8px">🏬 Seller Dashboard</h2>
+<p style="font-size:14px;text-align:center">আপনার নিজের পণ্য ও আপনার পণ্যের অর্ডার দেখুন।</p>
+<button class="full" style="background:#245b91" onclick="loadSellerWorkspace()">Seller Dashboard খুলুন</button>
+<div id="sellerWorkspace" style="margin-top:12px"></div>
+</section>
 <section style="background:#fff8e8;padding:16px;border-radius:12px;margin:20px 0">
 <h2 style="margin:0 0 8px">🏪 গ্যারেজ মালিক ড্যাশবোর্ড</h2>
 <p style="font-size:14px;text-align:center">Garage Login করে নিজের গ্যারেজে আসা বুকিং দেখুন এবং সার্ভিসের Status আপডেট করুন।</p>
@@ -272,6 +278,45 @@ async function openGarageBooking(){
  if(error){msg.textContent="গ্যারেজ লোড হয়নি: "+error.message;return;}
  (data||[]).forEach(g=>sel.add(new Option(g.garage_name+" — "+[g.district,g.address].filter(Boolean).join(", "),g.id)));
  if(!data||!data.length)msg.textContent="এখনো কোনো অনুমোদিত গ্যারেজ নেই।";
+}
+async function loadSellerWorkspace(){
+ const host=document.getElementById("sellerWorkspace");
+ host.textContent="Seller তথ্য লোড হচ্ছে...";
+ const {data:{user},error:userError}=await db.auth.getUser();
+ if(userError||!user){host.textContent="আগে Seller Login করুন।";return;}
+ const {data:profile,error:profileError}=await db.from("profiles").select("role").eq("id",user.id).maybeSingle();
+ if(profileError||!profile||profile.role!=="seller"){host.textContent="এই অংশটি শুধু অনুমোদিত Seller account-এর জন্য।";return;}
+ const [productsResult,ordersResult]=await Promise.all([
+  db.rpc("seller_list_my_products"),
+  db.rpc("seller_list_my_order_items")
+ ]);
+ if(productsResult.error){host.textContent="পণ্য আনা যায়নি: "+productsResult.error.message;return;}
+ host.replaceChildren();
+ const productTitle=document.createElement("h3");productTitle.textContent="আমার পণ্য";
+ host.appendChild(productTitle);
+ if(!productsResult.data||!productsResult.data.length){
+  const empty=document.createElement("p");empty.textContent="আপনার কোনো পণ্য/বিজ্ঞাপন নেই। নতুন বিজ্ঞাপন জমা দিয়ে Admin অনুমোদনের অপেক্ষা করুন।";host.appendChild(empty);
+ }else{
+  productsResult.data.forEach(p=>{
+   const card=document.createElement("article");card.style.cssText="background:white;border:1px solid #dce4ed;border-radius:8px;padding:10px;margin:8px 0";
+   const title=document.createElement("b");title.textContent=p.product_name;
+   const detail=document.createElement("p");detail.textContent="ক্যাটাগরি: "+p.category+" | মূল্য: ৳"+Number(p.price).toLocaleString("en-BD")+" | Stock: "+p.stock;
+   const status=document.createElement("p");status.textContent=(p.is_active?"প্রকাশিত":"অনুমোদনের অপেক্ষায়")+" | "+(p.listing_type||"পণ্য")+" | "+(p.district||"");
+   card.append(title,detail,status);host.appendChild(card);
+  });
+ }
+ const orderTitle=document.createElement("h3");orderTitle.textContent="আমার পণ্যের অর্ডার";host.appendChild(orderTitle);
+ if(ordersResult.error){const err=document.createElement("p");err.textContent="অর্ডার আনা যায়নি: "+ordersResult.error.message;host.appendChild(err);return;}
+ if(!ordersResult.data||!ordersResult.data.length){const empty=document.createElement("p");empty.textContent="আপনার পণ্যের কোনো অনলাইন অর্ডার নেই।";host.appendChild(empty);return;}
+ ordersResult.data.forEach(o=>{
+  const card=document.createElement("article");card.style.cssText="background:white;border:1px solid #dce4ed;border-radius:8px;padding:10px;margin:8px 0";
+  const title=document.createElement("b");title.textContent=o.product_name+" × "+o.quantity;
+  const amount=document.createElement("p");amount.textContent="মোট: ৳"+Number(o.line_total).toLocaleString("en-BD")+" | অর্ডার Status: "+o.order_status;
+  const customer=document.createElement("p");customer.textContent="Customer: "+(o.customer_name||"")+" | ফোন: "+(o.customer_phone||"");
+  const address=document.createElement("p");address.textContent="ঠিকানা: "+(o.delivery_address||"");
+  const date=document.createElement("small");date.textContent="তারিখ: "+new Date(o.order_created_at).toLocaleString("bn-BD");
+  card.append(title,amount,customer,address,date);host.appendChild(card);
+ });
 }
 async function loadGarageOwnerBookings(){
  const host=document.getElementById("garageOwnerBookings");
