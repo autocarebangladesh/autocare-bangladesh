@@ -73,7 +73,7 @@ const MODULES={
  delivery:{title:"Delivery",rpc:"admin_list_delivery_jobs",cols:["id","order_id","delivery_method","status","tracking_note"]},
  commission:{title:"Commission Rules",rpc:"admin_list_commission_rules",cols:["role","rate_percent","active","archived_at"]},
  commission_earnings:{title:"Commission Earnings",rpc:"admin_list_order_commissions",cols:["order_id","seller_user_id","gross_amount","rate_percent","commission_amount","status","created_at"]},
- staff:{title:"Staff Admin Permissions",rpc:"admin_list_staff_permissions",cols:["user_id","can_manage_products","can_manage_orders","can_manage_delivery","active"]}
+ staff:{title:"Staff Admin Permissions",rpc:"admin_list_staff_permissions",cols:["user_id","can_manage_products","can_manage_orders","can_manage_delivery","active","archived_at"]}
 };
 async function loadModule(key){
  const cfg=MODULES[key],panel=document.getElementById("modulePanel"),result=document.getElementById("moduleResult");
@@ -158,7 +158,7 @@ async function loadModule(key){
    };
    action.appendChild(approval);
   }
-  if(key==="staff"){const revoke=document.createElement("button");revoke.textContent="Staff Admin বাতিল";revoke.style.background="#b42318";revoke.onclick=async()=>{if(!confirm("এই Staff Admin role বাতিল করে Customer role-এ ফিরিয়ে দেবেন?"))return;const x=await db.rpc("admin_revoke_staff_admin",{p_user_id:row.user_id});if(x.error)alert("Role বাতিল হয়নি: "+x.error.message);else{alert("Staff Admin role বাতিল হয়েছে।");loadModule(key);}};action.appendChild(revoke);}
+  if(key==="staff"&&!row.archived_at){const revoke=document.createElement("button");revoke.textContent="Staff Admin বাতিল";revoke.style.background="#b42318";revoke.onclick=async()=>{if(!confirm("এই Staff Admin role বাতিল করে Customer role-এ ফিরিয়ে দেবেন?"))return;const x=await db.rpc("admin_revoke_staff_admin",{p_user_id:row.user_id});if(x.error)alert("Role বাতিল হয়নি: "+x.error.message);else{alert("Staff Admin role বাতিল হয়েছে।");loadModule(key);}};action.appendChild(revoke);}
   if(key==="classified"){
    const approve=document.createElement("button");approve.textContent="অনুমোদন ও প্রকাশ";approve.style.background="#16834a";approve.style.margin="2px";approve.onclick=async()=>{if(!confirm("এই বিজ্ঞাপনটি প্রকাশ করবেন?"))return;const x=await db.rpc("admin_set_classified_status",{p_id:row.id,p_active:true});if(x.error)alert("অনুমোদন হয়নি: "+x.error.message);else{alert("বিজ্ঞাপন প্রকাশ হয়েছে।");loadModule(key);}};action.appendChild(approve);
    const reject=document.createElement("button");reject.textContent="প্রত্যাখ্যান";reject.style.background="#b42318";reject.style.margin="2px";reject.onclick=async()=>{if(!confirm("বিজ্ঞাপনটি প্রত্যাখ্যান করে প্রকাশ বন্ধ করবেন?"))return;const x=await db.rpc("admin_set_classified_status",{p_id:row.id,p_active:false});if(x.error)alert("প্রত্যাখ্যান হয়নি: "+x.error.message);else{alert("বিজ্ঞাপনটি প্রকাশ করা হয়নি।");loadModule(key);}};action.appendChild(reject);
