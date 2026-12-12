@@ -212,7 +212,7 @@ async function updateSellerStatus(id,status){
  if(!confirm("আপনি কি এই Seller-কে "+action+" করতে চান?")) return;
  const result=document.getElementById("sellerResult");
  result.textContent="পরিবর্তন করা হচ্ছে...";
- const {data,error}=await db.rpc("admin_update_seller_status",{p_seller_id:id,p_status:status});
+ const {data,error}=await db.rpc("admin_set_seller_status_v2",{p_seller_id:id,p_status:status});
  if(error){result.textContent="Status পরিবর্তন হয়নি: "+error.message;return;}
  await loadSellers();
 }
