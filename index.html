@@ -168,6 +168,10 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <input id="vehicleOtherBrand" placeholder="তালিকায় না থাকলে Brand লিখুন" style="display:none">
 <label>Model / মডেল<select id="vehicleModel" onchange="toggleOtherVehicleModel()" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><option value="">আগে Brand নির্বাচন করুন</option></select></label>
 <input id="vehicleOtherModel" placeholder="তালিকায় না থাকলে Model লিখুন" style="display:none">
+<label>মডেল ইয়ার / সাল<input id="vehicleYear" type="number" min="1950" max="2035" placeholder="যেমন: 2022" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"></label>
+<label>ফুয়েল / জ্বালানি<select id="vehicleFuel" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><option value="">নির্বাচন করুন</option><option>Petrol</option><option>Octane</option><option>Diesel</option><option>CNG</option><option>Hybrid</option><option>Electric</option><option>LPG</option></select></label>
+<input id="vehicleMileage" type="number" min="0" placeholder="চালানো হয়েছে (কিলোমিটার), জানা থাকলে">
+<input id="vehicleRegistration" placeholder="রেজিস্ট্রেশন নম্বর (ঐচ্ছিক)">
 </div>
 <select id="adCondition" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><option>নতুন</option><option>ব্যবহৃত</option></select>
 <input id="adDistrict" placeholder="জেলা">
@@ -605,7 +609,13 @@ async function submitClassifiedAd(){
   if(!vehicleType||!brandChoice||!brand||!modelChoice||!model){msg.textContent="যানবাহনের ধরন, Brand এবং Model নির্বাচন/লিখুন।";return;}
   vehicleLabel=[vehicleType,brand,model].join(" ");
  }
- const vals={name:(type==="গাড়ি/বাইক"?vehicleLabel+" - ":"")+document.getElementById("adName").value.trim(),category:document.getElementById("adCategory").value.trim(),price:Number(document.getElementById("adPrice").value),type:type,condition:document.getElementById("adCondition").value,district:document.getElementById("adDistrict").value.trim(),phone:document.getElementById("adPhone").value.trim(),description:(type==="গাড়ি/বাইক"?"যানবাহন: "+vehicleLabel+"\n":"")+document.getElementById("adDescription").value.trim()};
+ const vehicleExtra=type==="গাড়ি/বাইক"?[
+  document.getElementById("vehicleYear").value.trim()?"মডেল ইয়ার: "+document.getElementById("vehicleYear").value.trim():"",
+  document.getElementById("vehicleFuel").value?"জ্বালানি: "+document.getElementById("vehicleFuel").value:"",
+  document.getElementById("vehicleMileage").value.trim()?"চালানো হয়েছে: "+document.getElementById("vehicleMileage").value.trim()+" কিমি":"",
+  document.getElementById("vehicleRegistration").value.trim()?"রেজিস্ট্রেশন: "+document.getElementById("vehicleRegistration").value.trim():""
+].filter(Boolean).join("\n"):"";
+ const vals={name:(type==="গাড়ি/বাইক"?vehicleLabel+" - ":"")+document.getElementById("adName").value.trim(),category:document.getElementById("adCategory").value.trim(),price:Number(document.getElementById("adPrice").value),type:type,condition:document.getElementById("adCondition").value,district:document.getElementById("adDistrict").value.trim(),phone:document.getElementById("adPhone").value.trim(),description:(type==="গাড়ি/বাইক"?"যানবাহন: "+vehicleLabel+"\n"+vehicleExtra+"\n":"")+document.getElementById("adDescription").value.trim()};
  const file=document.getElementById("adImage").files[0];
  if(!vals.name||!vals.category||!Number.isFinite(vals.price)||vals.price<0||!vals.district||!vals.phone||!vals.description){msg.textContent="সব তথ্য পূরণ করুন।";return;}
  if(file&&(!file.type.startsWith("image/")||file.size>5*1024*1024)){msg.textContent="ছবি JPG/PNG/WebP হতে হবে এবং ৫ MB-এর মধ্যে হতে হবে।";return;}
