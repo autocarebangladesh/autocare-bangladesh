@@ -42,7 +42,7 @@ WHERE p.id IS NULL
 ON CONFLICT (id) DO NOTHING;
 
 -- 3) Seller application: only a signed-in customer can apply.
-CREATE OR REPLACE FUNCTION public.submit_seller_application(
+CREATE OR REPLACE FUNCTION public.acb_submit_seller_application_v2(
   p_shop_name text,
   p_owner_name text,
   p_phone text,
@@ -135,7 +135,7 @@ END;
 $$;
 
 -- 5) Garage applications are customer-only; approval activates Garage role.
-CREATE OR REPLACE FUNCTION public.submit_garage_application(
+CREATE OR REPLACE FUNCTION public.acb_submit_garage_application_v2(
   p_garage_name text,
   p_owner_name text,
   p_phone text,
@@ -228,12 +228,12 @@ $$;
 
 -- 6) Lock down RPC execution to signed-in users; functions enforce roles internally.
 REVOKE ALL ON FUNCTION public.acb_create_customer_profile() FROM PUBLIC, anon, authenticated;
-REVOKE ALL ON FUNCTION public.submit_seller_application(text,text,text,text,text) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.acb_submit_seller_application_v2(text,text,text,text,text) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.admin_update_seller_status(uuid,text) FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.submit_garage_application(text,text,text,text,text) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.acb_submit_garage_application_v2(text,text,text,text,text) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.admin_set_garage_status(uuid,text) FROM PUBLIC, anon;
 
-GRANT EXECUTE ON FUNCTION public.submit_seller_application(text,text,text,text,text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.acb_submit_seller_application_v2(text,text,text,text,text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_update_seller_status(uuid,text) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.submit_garage_application(text,text,text,text,text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.acb_submit_garage_application_v2(text,text,text,text,text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_set_garage_status(uuid,text) TO authenticated;
