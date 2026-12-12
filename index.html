@@ -165,6 +165,7 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <div id="vehicleFields" style="display:none;background:#f1f6fb;border:1px solid #d6e2ee;border-radius:8px;padding:10px;margin:8px 0">
 <label>যানবাহনের ধরন<select id="vehicleType" onchange="loadVehicleBrands()" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><option value="">ধরন নির্বাচন করুন</option></select></label>
 <label>Brand / ব্র্যান্ড<select id="vehicleBrand" onchange="loadVehicleModels()" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><option value="">আগে ধরন নির্বাচন করুন</option></select></label>
+<input id="vehicleOtherBrand" placeholder="তালিকায় না থাকলে Brand লিখুন" style="display:none">
 <label>Model / মডেল<select id="vehicleModel" onchange="toggleOtherVehicleModel()" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><option value="">আগে Brand নির্বাচন করুন</option></select></label>
 <input id="vehicleOtherModel" placeholder="তালিকায় না থাকলে Model লিখুন" style="display:none">
 </div>
@@ -553,13 +554,16 @@ function loadVehicleBrands(){
  const type=document.getElementById("vehicleType").value,brand=document.getElementById("vehicleBrand"),model=document.getElementById("vehicleModel");
  brand.replaceChildren(new Option("Brand নির্বাচন করুন",""));model.replaceChildren(new Option("আগে Brand নির্বাচন করুন",""));
  Object.keys((window.ACB_VEHICLE_CATALOG||{})[type]||{}).forEach(name=>brand.add(new Option(name,name)));
+ brand.add(new Option("অন্যান্য / তালিকায় নেই","__other__"));
+ document.getElementById("vehicleOtherBrand").style.display="none";
  document.getElementById("vehicleOtherModel").style.display="none";
 }
 function loadVehicleModels(){
  const type=document.getElementById("vehicleType").value,brand=document.getElementById("vehicleBrand").value,model=document.getElementById("vehicleModel");
  model.replaceChildren(new Option("Model নির্বাচন করুন",""));
- ((window.ACB_VEHICLE_CATALOG||{})[type]||{})[brand]?.forEach(name=>model.add(new Option(name,name)));
+ if(brand!=="__other__") (((window.ACB_VEHICLE_CATALOG||{})[type]||{})[brand]||[]).forEach(name=>model.add(new Option(name,name)));
  model.add(new Option("অন্যান্য / তালিকায় নেই","__other__"));
+ document.getElementById("vehicleOtherBrand").style.display=brand==="__other__"?"block":"none";
  document.getElementById("vehicleOtherModel").style.display="none";
 }
 function toggleOtherVehicleModel(){
@@ -595,9 +599,10 @@ async function submitClassifiedAd(){
  const type=document.getElementById("adType").value;
  let vehicleLabel="";
  if(type==="গাড়ি/বাইক"){
-  const vehicleType=document.getElementById("vehicleType").value,brand=document.getElementById("vehicleBrand").value,modelChoice=document.getElementById("vehicleModel").value;
+  const vehicleType=document.getElementById("vehicleType").value,brandChoice=document.getElementById("vehicleBrand").value,modelChoice=document.getElementById("vehicleModel").value;
+  const brand=brandChoice==="__other__"?document.getElementById("vehicleOtherBrand").value.trim():brandChoice;
   const model=modelChoice==="__other__"?document.getElementById("vehicleOtherModel").value.trim():modelChoice;
-  if(!vehicleType||!brand||!model){msg.textContent="যানবাহনের ধরন, Brand এবং Model নির্বাচন করুন।";return;}
+  if(!vehicleType||!brandChoice||!brand||!modelChoice||!model){msg.textContent="যানবাহনের ধরন, Brand এবং Model নির্বাচন/লিখুন।";return;}
   vehicleLabel=[vehicleType,brand,model].join(" ");
  }
  const vals={name:(type==="গাড়ি/বাইক"?vehicleLabel+" - ":"")+document.getElementById("adName").value.trim(),category:document.getElementById("adCategory").value.trim(),price:Number(document.getElementById("adPrice").value),type:type,condition:document.getElementById("adCondition").value,district:document.getElementById("adDistrict").value.trim(),phone:document.getElementById("adPhone").value.trim(),description:(type==="গাড়ি/বাইক"?"যানবাহন: "+vehicleLabel+"\n":"")+document.getElementById("adDescription").value.trim()};
