@@ -222,8 +222,16 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <h2 id="loginTitle">Login</h2>
 <div id="emailLoginFields"><input type="email" id="email" placeholder="আপনার Email">
 <input type="password" id="password" placeholder="Password">
+<div id="customerSignupFields" style="display:none;background:#f1f6fb;padding:10px;border-radius:8px;margin-top:8px">
+<b>Customer তথ্য</b>
+<input id="customerSignupName" placeholder="আপনার পূর্ণ নাম">
+<input id="customerSignupPhone" inputmode="tel" placeholder="মোবাইল নম্বর">
+<input id="customerSignupDistrict" placeholder="জেলা (ঐচ্ছিক)">
+<input id="customerSignupAddress" placeholder="ঠিকানা (ঐচ্ছিক)">
+</div>
 <button class="full" onclick="login()">Login</button>
-<button class="full" id="signupButton" onclick="registerCustomer()" style="background:#16834a;display:none">Customer Sign Up / নতুন অ্যাকাউন্ট</button>
+<button class="full" id="signupButton" onclick="toggleCustomerSignup()" style="background:#16834a;display:none">Customer Sign Up / নতুন অ্যাকাউন্ট</button>
+<button class="full" id="createCustomerButton" onclick="registerCustomer()" style="background:#16834a;display:none">নতুন Customer Account তৈরি করুন</button>
 <button class="full" onclick="resetPassword()">Forgot Password?</button></div>
 <button class="full close" onclick="closeLogin()">বন্ধ করুন</button>
 <p id="message"></p>
@@ -701,6 +709,8 @@ function openLogin(role) {
     role.replace("_", " ").toUpperCase() + " LOGIN";
   document.getElementById("emailLoginFields").style.display = "block";
   document.getElementById("signupButton").style.display = role === "customer" ? "block" : "none";
+  document.getElementById("createCustomerButton").style.display = "none";
+  document.getElementById("customerSignupFields").style.display = "none";
   document.getElementById("message").innerText = "";
 }
 
@@ -840,6 +850,8 @@ async function login() {
       return;
     }
 
+    if (profile.role === "customer") await syncCustomerProfile(data.user);
+
     if (profile.role === "super_admin") {
       message.innerText = "Login সফল হয়েছে! Dashboard খুলছে...";
       window.location.href = "/admin.html";
@@ -863,31 +875,54 @@ async function login() {
   }
 }
 
-async function registerCustomer() {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const message = document.getElementById("message");
-  if (selectedRole !== "customer") {
-    message.innerText = "Customer Registration শুধু Customer Login থেকে করা যাবে।";
-    return;
-  }
-  if (!db) { message.innerText = "Supabase সংযোগ পাওয়া যাচ্ছে না।"; return; }
-  if (!email || !password) { message.innerText = "Email ও Password লিখুন।"; return; }
-  if (password.length < 8) { message.innerText = "Password কমপক্ষে ৮ অক্ষরের হতে হবে।"; return; }
-  message.innerText = "Customer account তৈরি হচ্ছে...";
-  try {
-    const { data, error } = await db.auth.signUp({
-      email,
-      password,
-      options: { data: { requested_role: "customer" } }
+function toggleCustomerSignup(){
+  document.getElementById("customerSignupFields").style.display="block";
+  document.getElementById("signupButton").style.display="none";
+  document.getElementById("createCustomerButton").style.display="block";
+  document.getElementById("message").innerText="নাম ও মোবাইল নম্বর দিয়ে নতুন Customer Account তৈরি করুন।";
+}
+async function syncCustomerProfile(user){
+  const meta=user?.user_metadata||{};
+  const fullName=String(meta.full_name||"").trim();
+  const phone=String(meta.phone||"").trim();
+  if(!fullName||!phone)return;
+  const {error}=await db.rpc("acb_update_my_customer_profile",{
+    p_full_name:fullName,p_phone:phone,
+    p_district:String(meta.district||""),p_address:String(meta.address||"")
+  });
+  if(error)console.warn("Customer profile sync:",error.message);
+}
+async function registerCustomer(){
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+  const fullName=document.getElementById("customerSignupName").value.trim();
+  const phone=document.getElementById("customerSignupPhone").value.trim();
+  const district=document.getElementById("customerSignupDistrict").value.trim();
+  const address=document.getElementById("customerSignupAddress").value.trim();
+  const message=document.getElementById("message");
+  if(selectedRole!=="customer"){message.innerText="Customer Registration শুধু Customer Login থেকে করা যাবে।";return;}
+  if(!db){message.innerText="Supabase সংযোগ পাওয়া যাচ্ছে না।";return;}
+  if(!email||!password||!fullName||!phone){message.innerText="Email, Password, পূর্ণ নাম ও মোবাইল নম্বর পূরণ করুন।";return;}
+  if(password.length<8){message.innerText="Password কমপক্ষে ৮ অক্ষরের হতে হবে।";return;}
+  message.innerText="Customer account তৈরি হচ্ছে...";
+  try{
+    const {data,error}=await db.auth.signUp({
+      email,password,
+      options:{data:{requested_role:"customer",full_name:fullName,phone,district,address}}
     });
-    if (error) throw error;
-    message.innerText = data.session
-      ? "Registration সফল। এখন Customer Login করতে পারবেন।"
-      : "Registration অনুরোধ সফল। Supabase-এ Email confirmation চালু থাকলে Inbox থেকে Email confirm করুন।";
-  } catch (error) {
-    message.innerText = "Registration হয়নি: " + error.message;
-  }
+    if(error)throw error;
+    if(data.session&&data.user){
+      const saved=await db.rpc("acb_update_my_customer_profile",{
+        p_full_name:fullName,p_phone:phone,p_district:district,p_address:address
+      });
+      if(saved.error)throw saved.error;
+      message.innerText="Customer Registration সফল হয়েছে। Profile তথ্য সংরক্ষিত হয়েছে।";
+      document.getElementById("loginModal").style.display="none";
+      await refreshAccountBar(data.user);
+    }else{
+      message.innerText="Registration সফল। Email confirmation সম্পন্ন করে Login করুন। আপনার নাম ও মোবাইল নম্বর সংরক্ষিত থাকবে।";
+    }
+  }catch(error){message.innerText="Registration হয়নি: "+error.message;}
 }
 
 async function resetPassword() {
