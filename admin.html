@@ -49,7 +49,7 @@ button{border:0;border-radius:7px;padding:11px 15px;background:#0875c9;color:whi
 <section id="profilePanel" class="panel"><h3>Super Admin Profile</h3><div id="profileResult">তথ্য আনার জন্য বাটনে চাপ দিন।</div></section>
 <section id="customerPanel" class="panel"><h3>Customer List</h3><div id="customerResult">তথ্য আনার জন্য বাটনে চাপ দিন।</div></section>
 <section id="sellerPanel" class="panel"><h3>Seller List ও Approval</h3><div id="sellerResult">তথ্য আনার জন্য বাটনে চাপ দিন।</div></section>
-<div class="status"><b>নিরাপত্তা:</b> এই ড্যাশবোর্ডে প্রবেশের আগে Super Admin role যাচাই করা হয়। ডাটাবেসের নিরাপদ RLS Policy ও ব্যবস্থাপনা অ্যাকশন পরের ধাপে যুক্ত করতে হবে।</div>
+<div class="status"><b>নিরাপত্তা:</b> Dashboard-এ প্রবেশের সময় Super Admin role যাচাই করা হয়। Database-এ Super Admin, Customer, Staff, Seller, Order, Payment, Delivery ও Marketplace ব্যবস্থাপনার জন্য অতিরিক্ত নিরাপত্তা যাচাই যুক্ত করা হয়েছে। পূর্ণাঙ্গ End-to-End পরীক্ষার সময় সব Role ও Permission যাচাই করা হবে।</div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
