@@ -563,6 +563,8 @@ async function submitClassifiedAd(){
  if(file&&(!file.type.startsWith("image/")||file.size>5*1024*1024)){msg.textContent="ছবি JPG/PNG/WebP হতে হবে এবং ৫ MB-এর মধ্যে হতে হবে।";return;}
  const {data:{user},error:userError}=await db.auth.getUser();
  if(userError||!user){msg.textContent="আগে Customer / Seller / Garage Login করুন।";return;}
+ const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",user.id).maybeSingle();
+ if(profileError||!profile||profile.archived_at||!["customer","seller","garage"].includes(profile.role)){msg.textContent="বিজ্ঞাপন দিতে সক্রিয় Customer, Seller অথবা Garage অ্যাকাউন্ট প্রয়োজন।";return;}
  msg.textContent="বিজ্ঞাপন জমা হচ্ছে...";
  let imageUrl="";
  if(file){
@@ -583,6 +585,8 @@ async function loadMyClassifiedAds(){
  host.textContent="আপনার বিজ্ঞাপন আনা হচ্ছে...";
  const {data:{user},error:userError}=await db.auth.getUser();
  if(userError||!user){host.textContent="আগে Login করুন।";return;}
+ const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",user.id).maybeSingle();
+ if(profileError||!profile||profile.archived_at||!["customer","seller","garage"].includes(profile.role)){host.textContent="সক্রিয় Customer, Seller অথবা Garage অ্যাকাউন্ট প্রয়োজন।";return;}
  const {data,error}=await db.rpc("acb_list_my_classified_ads");
  if(error){host.textContent="বিজ্ঞাপন আনা যায়নি: "+error.message;return;}
  host.replaceChildren();
