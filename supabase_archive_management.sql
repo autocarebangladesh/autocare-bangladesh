@@ -30,7 +30,7 @@ BEGIN
       ORDER BY p.id;
   ELSIF p_entity = 'sellers' THEN
     RETURN QUERY SELECT s.id, coalesce(s.shop_name,''), concat_ws(' | ',s.owner_name,s.phone,s.district), s.status, s.archived_at
-      FROM public.sellers s WHERE (p_include_archived OR s.archived_at IS NULL) ORDER BY s.created_at DESC;
+      FROM public.sellers s WHERE (p_include_archived OR s.archived_at IS NULL) ORDER BY s.id;
   ELSIF p_entity = 'garages' THEN
     RETURN QUERY SELECT g.id, coalesce(g.garage_name,''), concat_ws(' | ',g.owner_name,g.phone,g.district), g.status, g.archived_at
       FROM public.acb_garage_applications g WHERE (p_include_archived OR g.archived_at IS NULL) ORDER BY g.created_at DESC;
