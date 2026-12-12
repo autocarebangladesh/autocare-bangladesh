@@ -70,6 +70,9 @@ async function loadModule(key){
  else if(key==="commission") result.innerHTML='<form id="commissionForm" style="display:grid;gap:8px;margin-bottom:16px"><b>কমিশন সেট করুন</b><input name="role" placeholder="যেমন seller / garage" required><input name="rate" type="number" min="0" max="100" step="0.01" placeholder="কমিশন শতাংশ" required><label><input name="active" type="checkbox" checked> চালু</label><button>সংরক্ষণ</button></form><div id="moduleRows">তথ্য আনা হচ্ছে...</div>';
  else if(key==="staff") result.innerHTML='<p>Staff Admin-এর User ID দিন। এই ফর্ম কেবল আগে থেকে staff_admin role পাওয়া ব্যবহারকারীর সীমিত অনুমতি সেট করবে। Super Admin পরিবর্তন করা যাবে না।</p><form id="staffForm" style="display:grid;gap:8px;margin-bottom:16px"><input name="uid" placeholder="Staff User UUID" required><label><input name="products" type="checkbox"> পণ্য পরিচালনা</label><label><input name="orders" type="checkbox"> অর্ডার পরিচালনা</label><label><input name="delivery" type="checkbox"> ডেলিভারি পরিচালনা</label><label><input name="active" type="checkbox" checked> Staff সক্রিয়</label><button>অনুমতি সংরক্ষণ</button></form><div id="moduleRows">তথ্য আনা হচ্ছে...</div>';
  else result.innerHTML='<div id="moduleRows">তথ্য আনা হচ্ছে...</div>';
+ if(key==="products") document.getElementById("productForm").onsubmit=async e=>{e.preventDefault();const d=new FormData(e.target);const x=await db.rpc("admin_add_product",{p_name:d.get("name"),p_category:d.get("category")||"",p_price:Number(d.get("price")),p_stock:Number(d.get("stock"))});if(x.error)alert(x.error.message);else{alert("পণ্য যোগ হয়েছে");loadModule(key);}};
+ if(key==="commission") document.getElementById("commissionForm").onsubmit=async e=>{e.preventDefault();const d=new FormData(e.target);const x=await db.rpc("admin_set_commission",{p_role:d.get("role"),p_rate:Number(d.get("rate")),p_active:d.has("active")});if(x.error)alert(x.error.message);else{alert("কমিশন সংরক্ষণ হয়েছে");loadModule(key);}};
+ if(key==="staff") document.getElementById("staffForm").onsubmit=async e=>{e.preventDefault();const d=new FormData(e.target);const x=await db.rpc("admin_set_staff_permissions",{p_user_id:d.get("uid"),p_products:d.has("products"),p_orders:d.has("orders"),p_delivery:d.has("delivery"),p_active:d.has("active")});if(x.error)alert(x.error.message);else{alert("Staff permission সংরক্ষণ হয়েছে");loadModule(key);}};
  const rows=document.getElementById("moduleRows")||result;
  const {data,error}=await db.rpc(cfg.rpc);
  if(error){rows.textContent="তথ্য আনা যায়নি: "+error.message;return;}
@@ -100,9 +103,6 @@ async function loadModule(key){
  });
  const actionHead=document.createElement("th");actionHead.textContent="Action";head.appendChild(actionHead);
  table.appendChild(tbody);rows.replaceChildren(table);
- if(key==="products") document.getElementById("productForm").onsubmit=async e=>{e.preventDefault();const d=new FormData(e.target);const x=await db.rpc("admin_add_product",{p_name:d.get("name"),p_category:d.get("category")||"",p_price:Number(d.get("price")),p_stock:Number(d.get("stock"))});if(x.error)alert(x.error.message);else{alert("পণ্য যোগ হয়েছে");loadModule(key);}};
- if(key==="commission") document.getElementById("commissionForm").onsubmit=async e=>{e.preventDefault();const d=new FormData(e.target);const x=await db.rpc("admin_set_commission",{p_role:d.get("role"),p_rate:Number(d.get("rate")),p_active:d.has("active")});if(x.error)alert(x.error.message);else{alert("কমিশন সংরক্ষণ হয়েছে");loadModule(key);}};
- if(key==="staff") document.getElementById("staffForm").onsubmit=async e=>{e.preventDefault();const d=new FormData(e.target);const x=await db.rpc("admin_set_staff_permissions",{p_user_id:d.get("uid"),p_products:d.has("products"),p_orders:d.has("orders"),p_delivery:d.has("delivery"),p_active:d.has("active")});if(x.error)alert(x.error.message);else{alert("Staff permission সংরক্ষণ হয়েছে");loadModule(key);}};
 }
 
 function showPending(name){
