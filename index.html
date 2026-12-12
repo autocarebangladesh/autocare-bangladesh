@@ -681,8 +681,8 @@ async function placeCustomerOrder(){
  message.textContent="অর্ডার জমা হচ্ছে...";
  const {data:{user},error:userError}=await db.auth.getUser();
  if(userError||!user){message.textContent="আগে Customer Login করুন, তারপর আবার অর্ডার সম্পন্ন করুন।";return;}
- const {data:profile,error:profileError}=await db.from("profiles").select("role").eq("id",user.id).maybeSingle();
- if(profileError||!profile||profile.role!=="customer"){message.textContent="অর্ডার দিতে Customer অ্যাকাউন্টে লগইন করুন।";return;}
+ const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",user.id).maybeSingle();
+ if(profileError||!profile||profile.role!=="customer"||profile.archived_at){message.textContent="অর্ডার দিতে সক্রিয় Customer অ্যাকাউন্টে লগইন করুন।";return;}
  const items=customerCart.map(x=>({product_id:x.product_id,quantity:x.quantity}));
  const orderTotal=customerCart.reduce((sum,item)=>{const p=publicProductCache.find(v=>v.id===item.product_id);return sum+(p?Number(p.price)*item.quantity:0);},0);
  const {data,error}=await db.rpc("submit_customer_order",{p_customer_name:customerName,p_phone:phone,p_address:address,p_note:note,p_items:items});
@@ -709,6 +709,7 @@ async function submitOrderPayment(){
  if(error){msg.textContent="জমা হয়নি: "+error.message;return;}
  msg.textContent="পেমেন্ট তথ্য জমা হয়েছে। Admin যাচাই করার পর Status আপডেট হবে।";
  window.lastSubmittedOrderId=null;
+ await loadCustomerOrderHistory();
 }
 function closeLogin() {
   document.getElementById("loginModal").style.display = "none";
