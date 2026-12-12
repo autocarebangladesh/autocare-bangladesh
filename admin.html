@@ -166,8 +166,9 @@ async function loadModule(key){
    ["verified","rejected"].forEach(st=>{const b=document.createElement("button");b.textContent=st;b.style.margin="2px";b.onclick=async()=>{const x=await db.rpc("admin_set_payment_status",{p_id:row.id,p_status:st});if(x.error)alert(x.error.message);else loadModule(key);};action.appendChild(b);});
   }
   if(key==="delivery"){
+   const method=document.createElement("select");[["seller","Seller Delivery"],["autocare","AutoCare Delivery"]].forEach(([v,label])=>{const o=document.createElement("option");o.value=v;o.textContent=label;o.selected=v===(row.delivery_method||"seller");method.appendChild(o);});
    const sel=document.createElement("select");["pending","assigned","picked_up","in_transit","delivered","failed"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;o.selected=v===row.status;sel.appendChild(o);});
-   const b=document.createElement("button");b.textContent="Update";b.onclick=async()=>{const note=prompt("Tracking note লিখুন",row.tracking_note||"");if(note===null)return;const x=await db.rpc("admin_set_delivery_status",{p_id:row.id,p_status:sel.value,p_note:note});if(x.error)alert(x.error.message);else loadModule(key);};action.append(sel,b);
+   const b=document.createElement("button");b.textContent="Update Delivery";b.onclick=async()=>{const note=prompt("Tracking note / Delivery person তথ্য লিখুন",row.tracking_note||"");if(note===null)return;const x=await db.rpc("admin_set_delivery_details",{p_id:row.id,p_method:method.value,p_status:sel.value,p_note:note});if(x.error)alert(x.error.message);else loadModule(key);};action.append(method,sel,b);
   }
   tr.appendChild(action);tbody.appendChild(tr);
  });
