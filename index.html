@@ -85,11 +85,15 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <div class="modal" id="loginModal">
 <div class="modal-box">
 <h2 id="loginTitle">Login</h2>
-<input type="email" id="email" placeholder="আপনার Email">
+<div id="emailLoginFields"><input type="email" id="email" placeholder="আপনার Email">
 <input type="password" id="password" placeholder="Password">
 <button class="full" onclick="login()">Login</button>
 <button class="full" id="signupButton" onclick="registerCustomer()" style="background:#16834a;display:none">Customer Sign Up / নতুন অ্যাকাউন্ট</button>
-<button class="full" onclick="resetPassword()">Forgot Password?</button>
+<button class="full" onclick="resetPassword()">Forgot Password?</button></div>
+<div id="phoneLoginFields" style="display:none"><input type="tel" id="customerPhone" placeholder="মোবাইল নম্বর: 01XXXXXXXXX" inputmode="tel">
+<button class="full" onclick="sendCustomerOTP()">OTP পাঠান</button>
+<input type="text" id="customerOTP" placeholder="SMS-এ পাওয়া ৬ সংখ্যার OTP" inputmode="numeric" autocomplete="one-time-code" style="display:none">
+<button class="full" id="verifyOTPButton" onclick="verifyCustomerOTP()" style="display:none">OTP যাচাই করে Login</button></div>
 <button class="full close" onclick="closeLogin()">বন্ধ করুন</button>
 <p id="message"></p>
 </div>
@@ -127,7 +131,13 @@ function openLogin(role) {
   document.getElementById("loginModal").style.display = "flex";
   document.getElementById("loginTitle").innerText =
     role.replace("_", " ").toUpperCase() + " LOGIN";
-  document.getElementById("signupButton").style.display = role === "customer" ? "block" : "none";
+  document.getElementById("emailLoginFields").style.display = role === "customer" ? "none" : "block";
+  document.getElementById("phoneLoginFields").style.display = role === "customer" ? "block" : "none";
+  document.getElementById("customerOTP").style.display = "none";
+  document.getElementById("verifyOTPButton").style.display = "none";
+  document.getElementById("customerPhone").value = "";
+  document.getElementById("customerOTP").value = "";
+  document.getElementById("signupButton").style.display = "none";
   document.getElementById("message").innerText = "";
 }
 
@@ -189,6 +199,47 @@ async function login() {
   } catch (error) {
     message.innerText = "Login হয়নি: " + error.message;
   }
+}
+
+function normalizeBangladeshPhone(value) {
+  let p = value.replace(/[\\s-]/g, "");
+  if (p.startsWith("+")) return p;
+  if (p.startsWith("880")) return "+" + p;
+  if (p.startsWith("0")) return "+88" + p;
+  if (p.startsWith("1") && p.length === 10) return "+880" + p;
+  return p;
+}
+
+async function sendCustomerOTP() {
+  const message = document.getElementById("message");
+  const phone = normalizeBangladeshPhone(document.getElementById("customerPhone").value.trim());
+  if (!/^\\+8801[3-9]\\d{8}$/.test(phone)) {
+    message.innerText = "সঠিক বাংলাদেশি মোবাইল নম্বর লিখুন। যেমন 017XXXXXXXX";
+    return;
+  }
+  message.innerText = "OTP পাঠানো হচ্ছে...";
+  const { error } = await db.auth.signInWithOtp({ phone, options: { shouldCreateUser: true, data: { requested_role: "customer" } } });
+  if (error) { message.innerText = "OTP পাঠানো যায়নি: " + error.message; return; }
+  document.getElementById("customerOTP").style.display = "block";
+  document.getElementById("verifyOTPButton").style.display = "block";
+  message.innerText = "আপনার মোবাইলে OTP পাঠানো হয়েছে।";
+}
+
+async function verifyCustomerOTP() {
+  const message = document.getElementById("message");
+  const phone = normalizeBangladeshPhone(document.getElementById("customerPhone").value.trim());
+  const token = document.getElementById("customerOTP").value.trim();
+  if (!/^\\d{6}$/.test(token)) { message.innerText = "৬ সংখ্যার OTP লিখুন।"; return; }
+  message.innerText = "OTP যাচাই হচ্ছে...";
+  const { data, error } = await db.auth.verifyOtp({ phone, token, type: "sms" });
+  if (error) { message.innerText = "OTP যাচাই হয়নি: " + error.message; return; }
+  const { data: profile, error: profileError } = await db.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
+  if (profileError || !profile || profile.role !== "customer") {
+    await db.auth.signOut();
+    message.innerText = "Customer Profile যাচাই করা যায়নি। Admin-এর সাহায্য নিন।";
+    return;
+  }
+  message.innerText = "Customer Login সফল হয়েছে!";
 }
 
 async function registerCustomer() {
