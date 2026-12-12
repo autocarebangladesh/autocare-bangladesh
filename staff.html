@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AutoCare Bangladesh | Staff Admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f9;color:#172b40;font-family:Arial,sans-serif}
+header{background:#102b46;color:#fff;padding:18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0}header p{font-size:13px;margin:5px 0 0}
+button,select,input{font:inherit}button{border:0;border-radius:7px;background:#0875c9;color:#fff;padding:10px 13px;cursor:pointer}
+.logout{background:#fff;color:#102b46}.wrap{max-width:1100px;margin:auto;padding:16px}
+.welcome,.tile,.panel{background:#fff;border:1px solid #e0e6ed;border-radius:11px;padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.tile strong{display:block;color:#123b60;margin-bottom:6px}.tile span{font-size:13px;color:#5a6877}
+.panel{display:none}.panel h2{font-size:18px;margin:0 0 12px}
+.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:left;padding:9px;border-bottom:1px solid #e5eaf0;font-size:13px;vertical-align:top}
+td select,td input{max-width:160px;padding:7px;border:1px solid #ccd4dd;border-radius:6px}
+.note{font-size:13px;color:#566;line-height:1.5}.msg{margin:10px 0;font-size:14px}
+@media(max-width:520px){.wrap{padding:10px}.welcome,.tile,.panel{padding:12px}}
+</style></head>
+<body>
+<header><div><h1>AutoCare Bangladesh</h1><p>Staff Admin Dashboard</p></div><button class="logout" onclick="logout()">Logout</button></header>
+<main class="wrap">
+<section class="welcome"><b>Staff Admin</b><div id="identity" class="note">অ্যাকাউন্ট যাচাই হচ্ছে...</div><div id="message" class="msg"></div></section>
+<section class="grid">
+<div class="tile" id="productsTile" style="display:none"><strong>📦 পণ্য পরিচালনা</strong><span>Seller-এর জমা দেওয়া পণ্য দেখুন ও প্রকাশ নিয়ন্ত্রণ করুন।</span><p><button onclick="openPanel('productsPanel')">খুলুন</button></p></div>
+<div class="tile" id="ordersTile" style="display:none"><strong>🧾 অর্ডার পরিচালনা</strong><span>অর্ডার Confirm, Processing বা Shipped করুন।</span><p><button onclick="openPanel('ordersPanel')">খুলুন</button></p></div>
+<div class="tile" id="deliveryTile" style="display:none"><strong>🚚 ডেলিভারি পরিচালনা</strong><span>ডেলিভারি পদ্ধতি ও চলমান Status আপডেট করুন।</span><p><button onclick="openPanel('deliveryPanel')">খুলুন</button></p></div>
+</section>
+<section class="panel" id="productsPanel"><h2>Seller-এর পণ্য</h2><div id="productsRows" class="note">তথ্য লোড হচ্ছে...</div></section>
+<section class="panel" id="ordersPanel"><h2>অর্ডার</h2><div id="ordersRows" class="note">তথ্য লোড হচ্ছে...</div></section>
+<section class="panel" id="deliveryPanel"><h2>ডেলিভারি</h2><div id="deliveryRows" class="note">তথ্য লোড হচ্ছে...</div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://onhxgrhehktthnzjorhs.supabase.co";
+const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJIUzI1NiIsInR5cCI6ImFub24iLCJpYXQiOjE3OTcwMjE5NDYsImV4cCI6MjExMjU5Nzk0Nn0.rLDUnF6C7bGaZ4-KEARYxstl8qNq3yNux16vNtU3pP0";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+let dataCache={products:[],orders:[],delivery:[]};
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function openPanel(id){document.querySelectorAll(".panel").forEach(p=>p.style.display="none");document.getElementById(id).style.display="block";document.getElementById(id).scrollIntoView({behavior:"smooth",block:"start"});}
+async function logout(){await db.auth.signOut();location.replace("/");}
+function table(headers,rows){return '<div class="table-wrap"><table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join("")+'</tr></thead><tbody>'+rows+'</tbody></table></div>';}
+async function loadProducts(){
+ const box=document.getElementById("productsRows");box.textContent="তথ্য লোড হচ্ছে...";
+ const {data,error}=await db.rpc("staff_list_marketplace_products");
+ if(error){document.getElementById("productsTile").style.display="none";box.textContent="এই মডিউলের অনুমতি নেই অথবা তথ্য পাওয়া যায়নি।";return false;}
+ dataCache.products=data||[];document.getElementById("productsTile").style.display="block";
+ if(!dataCache.products.length){box.textContent="কোনো Seller পণ্য পাওয়া যায়নি।";return true;}
+ box.innerHTML=table(["পণ্য","ক্যাটাগরি","দাম","স্টক","প্রকাশ","Action"],dataCache.products.map(p=>'<tr><td>'+esc(p.name)+'</td><td>'+esc(p.category)+'</td><td>৳'+esc(p.price)+'</td><td>'+esc(p.stock)+'</td><td>'+(p.active?"প্রকাশিত":"অপেক্ষমাণ")+'</td><td><button onclick="setProductStatus(\''+p.id+'\','+(!p.active)+')">'+(p.active?"প্রকাশ বন্ধ":"অনুমোদন ও প্রকাশ")+'</button></td></tr>').join(""));
+ return true;
+}
+async function setProductStatus(id,active){
+ if(!confirm(active?"পণ্যটি প্রকাশ করবেন?":"পণ্যটির প্রকাশ বন্ধ করবেন?"))return;
+ const {error}=await db.rpc("staff_set_marketplace_product_status",{p_product_id:id,p_active:active});
+ if(error){alert("পরিবর্তন হয়নি: "+error.message);return;} await loadProducts();
+}
+async function loadOrders(){
+ const box=document.getElementById("ordersRows");box.textContent="তথ্য লোড হচ্ছে...";
+ const {data,error}=await db.rpc("staff_list_marketplace_orders");
+ if(error){document.getElementById("ordersTile").style.display="none";box.textContent="এই মডিউলের অনুমতি নেই অথবা তথ্য পাওয়া যায়নি।";return false;}
+ dataCache.orders=data||[];document.getElementById("ordersTile").style.display="block";
+ if(!dataCache.orders.length){box.textContent="কোনো অর্ডার নেই।";return true;}
+ box.innerHTML=table(["Order ID","Customer","Phone","ঠিকানা","মোট","Status","Update"],dataCache.orders.map(o=>'<tr><td>'+esc(o.id)+'</td><td>'+esc(o.customer_name)+'</td><td>'+esc(o.customer_phone)+'</td><td>'+esc(o.delivery_address)+'</td><td>৳'+esc(o.total_amount)+'</td><td>'+esc(o.status)+'</td><td><select id="os_'+o.id+'"><option value="confirmed">Confirmed</option><option value="processing">Processing</option><option value="shipped">Shipped</option></select><button onclick="setOrderStatus(\''+o.id+'\')">Save</button></td></tr>').join(""));
+ return true;
+}
+async function setOrderStatus(id){
+ const status=document.getElementById("os_"+id).value;
+ if(!confirm("অর্ডারের Status "+status+" করবেন?"))return;
+ const {error}=await db.rpc("staff_set_order_status",{p_order_id:id,p_status:status});
+ if(error){alert("Status পরিবর্তন হয়নি: "+error.message);return;} await loadOrders();
+}
+async function loadDelivery(){
+ const box=document.getElementById("deliveryRows");box.textContent="তথ্য লোড হচ্ছে...";
+ const {data,error}=await db.rpc("staff_list_delivery_jobs");
+ if(error){document.getElementById("deliveryTile").style.display="none";box.textContent="এই মডিউলের অনুমতি নেই অথবা তথ্য পাওয়া যায়নি।";return false;}
+ dataCache.delivery=data||[];document.getElementById("deliveryTile").style.display="block";
+ if(!dataCache.delivery.length){box.textContent="কোনো ডেলিভারি কাজ নেই।";return true;}
+ box.innerHTML=table(["Delivery ID","Order ID","পদ্ধতি","Status","নোট","Update"],dataCache.delivery.map(d=>'<tr><td>'+esc(d.id)+'</td><td>'+esc(d.order_id)+'</td><td><select id="dm_'+d.id+'"><option value="seller" '+(d.delivery_method==="seller"?"selected":"")+'>Seller</option><option value="autocare" '+(d.delivery_method==="autocare"?"selected":"")+'>AutoCare</option></select></td><td><select id="ds_'+d.id+'">'+["pending","assigned","picked_up","in_transit","failed"].map(s=>'<option value="'+s+'" '+(d.status===s?"selected":"")+'>'+s+'</option>').join("")+'</select></td><td><input id="dn_'+d.id+'" value="'+esc(d.tracking_note)+'" placeholder="ডেলিভারি নোট"></td><td><button onclick="setDelivery(\''+d.id+'\')">Save</button></td></tr>').join(""));
+ return true;
+}
+async function setDelivery(id){
+ const method=document.getElementById("dm_"+id).value,status=document.getElementById("ds_"+id).value,note=document.getElementById("dn_"+id).value;
+ if(!confirm("ডেলিভারির তথ্য আপডেট করবেন?"))return;
+ const {error}=await db.rpc("staff_set_delivery_details",{p_id:id,p_method:method,p_status:status,p_note:note});
+ if(error){alert("আপডেট হয়নি: "+error.message);return;} await loadDelivery();
+}
+async function init(){
+ const {data:{session},error}=await db.auth.getSession();
+ if(error||!session){location.replace("/");return;}
+ const {data:profile,error:pe}=await db.from("profiles").select("role,archived_at").eq("id",session.user.id).maybeSingle();
+ if(pe||!profile||profile.role!=="staff_admin"||profile.archived_at){await db.auth.signOut();location.replace("/");return;}
+ document.getElementById("identity").textContent="লগইন: "+(session.user.email||"")+" | Role: Staff Admin";
+ const results=await Promise.all([loadProducts(),loadOrders(),loadDelivery()]);
+ if(!results.some(Boolean))document.getElementById("message").textContent="আপনার কোনো মডিউলের অনুমতি সক্রিয় নেই। Super Admin-এর সঙ্গে যোগাযোগ করুন।";
+ else document.getElementById("message").textContent="আপনার অনুমোদিত মডিউলগুলো চালু আছে।";
+}
+init();
+</script></body></html>
