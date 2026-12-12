@@ -29,18 +29,19 @@ CREATE OR REPLACE FUNCTION public.submit_customer_order(
   p_items jsonb
 )
 RETURNS uuid
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = ''
-AS $$
+AS $function$
 DECLARE
-  v_user_id uuid := auth.uid();
+  v_user_id uuid;
   v_order_id uuid;
-  v_item record;
-  v_product public.acb_products%ROWTYPE;
+  v_product_id uuid;
+  v_quantity integer;
+  v_product_name text;
+  v_product_price numeric(12,2);
+  v_product_stock integer;
   v_total numeric(12,2) := 0;
-  v_count integer := 0;
 BEGIN
+  v_user_id := auth.uid();
+
   IF v_user_id IS NULL THEN
     RAISE EXCEPTION 'Customer login required';
   END IF;
@@ -83,46 +84,42 @@ BEGIN
   )
   RETURNING id INTO v_order_id;
 
-  FOR v_item IN
+  FOR v_product_id, v_quantity IN
     SELECT x.product_id, x.quantity
     FROM jsonb_to_recordset(p_items) AS x(product_id uuid, quantity integer)
   LOOP
-    IF v_item.product_id IS NULL OR v_item.quantity IS NULL OR v_item.quantity < 1 OR v_item.quantity > 999 THEN
+    IF v_product_id IS NULL OR v_quantity IS NULL OR v_quantity < 1 OR v_quantity > 999 THEN
       RAISE EXCEPTION 'Invalid product or quantity';
     END IF;
 
-    SELECT * INTO v_product
-    FROM public.acb_products
-    WHERE id = v_item.product_id AND active = true
+    SELECT p.name, p.price, p.stock
+      INTO v_product_name, v_product_price, v_product_stock
+    FROM public.acb_products AS p
+    WHERE p.id = v_product_id AND p.active = true
     FOR UPDATE;
 
     IF NOT FOUND THEN
       RAISE EXCEPTION 'A selected product is no longer available';
     END IF;
 
-    IF v_product.stock < v_item.quantity THEN
-      RAISE EXCEPTION 'Insufficient stock for product: %', v_product.name;
+    IF v_product_stock < v_quantity THEN
+      RAISE EXCEPTION 'Insufficient stock for product: %', v_product_name;
     END IF;
 
     INSERT INTO public.acb_order_items (
       order_id, product_id, product_name, unit_price, quantity, line_total
     )
     VALUES (
-      v_order_id, v_product.id, v_product.name, v_product.price,
-      v_item.quantity, v_product.price * v_item.quantity
+      v_order_id, v_product_id, v_product_name, v_product_price,
+      v_quantity, v_product_price * v_quantity
     );
 
     UPDATE public.acb_products
-    SET stock = stock - v_item.quantity
-    WHERE id = v_product.id;
+    SET stock = stock - v_quantity
+    WHERE id = v_product_id;
 
-    v_total := v_total + (v_product.price * v_item.quantity);
-    v_count := v_count + 1;
+    v_total := v_total + (v_product_price * v_quantity);
   END LOOP;
-
-  IF v_count = 0 THEN
-    RAISE EXCEPTION 'No valid products selected';
-  END IF;
 
   UPDATE public.acb_orders
   SET total_amount = v_total
@@ -130,7 +127,11 @@ BEGIN
 
   RETURN v_order_id;
 END;
-$$;
+$function$
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = '';
+
 
 REVOKE ALL ON FUNCTION public.submit_customer_order(text,text,text,text,jsonb) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.submit_customer_order(text,text,text,text,jsonb) TO authenticated;
