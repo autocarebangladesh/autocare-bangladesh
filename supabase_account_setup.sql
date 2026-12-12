@@ -41,6 +41,17 @@ LEFT JOIN public.profiles AS p ON p.id = u.id
 WHERE p.id IS NULL
 ON CONFLICT (id) DO NOTHING;
 
+-- 3) Remove the obsolete seller RPC signature if it exists.
+-- The website now calls acb_submit_seller_application_v2 instead.
+-- No CASCADE is used, so PostgreSQL will protect any dependent objects.
+DO $cleanup$
+BEGIN
+  IF to_regprocedure('public.submit_seller_application(text,text,text,text,text)') IS NOT NULL THEN
+    DROP FUNCTION public.submit_seller_application(text,text,text,text,text);
+  END IF;
+END;
+$cleanup$;
+
 -- 3) Seller application: only a signed-in customer can apply.
 CREATE OR REPLACE FUNCTION public.acb_submit_seller_application_v2(
   p_shop_name text,
