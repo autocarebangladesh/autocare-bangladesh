@@ -14,11 +14,21 @@ BEGIN
 END;
 $$;
 
-DROP TRIGGER IF EXISTS acb_order_create_delivery_job ON public.acb_orders;
-CREATE TRIGGER acb_order_create_delivery_job
-AFTER INSERT ON public.acb_orders
-FOR EACH ROW
-EXECUTE FUNCTION public.acb_create_delivery_job_for_order();
+DO $trigger_setup$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_trigger
+    WHERE tgname = 'acb_order_create_delivery_job'
+      AND tgrelid = 'public.acb_orders'::regclass
+      AND NOT tgisinternal
+  ) THEN
+    CREATE TRIGGER acb_order_create_delivery_job
+    AFTER INSERT ON public.acb_orders
+    FOR EACH ROW
+    EXECUTE FUNCTION public.acb_create_delivery_job_for_order();
+  END IF;
+END;
+$trigger_setup$;
 
 CREATE OR REPLACE FUNCTION public.submit_order_payment(
   p_order_id uuid,
