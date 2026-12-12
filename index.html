@@ -726,6 +726,7 @@ async function login() {
 
   message.innerText = "Login হচ্ছে, অপেক্ষা করুন...";
 
+  let authenticatedUserId = null;
   try {
     const { data, error } = await db.auth.signInWithPassword({
       email: email,
@@ -733,6 +734,7 @@ async function login() {
     });
 
     if (error) throw error;
+    authenticatedUserId = data.user.id;
 
     const { data: profile, error: profileError } = await db
       .from("profiles")
@@ -778,6 +780,7 @@ async function login() {
     if (profile.role === "garage") await loadGarageOwnerBookings();
 
   } catch (error) {
+    if (authenticatedUserId) await db.auth.signOut();
     message.innerText = "Login হয়নি: " + error.message;
   }
 }
