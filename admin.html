@@ -66,16 +66,45 @@ async function loadModule(key){
  document.getElementById("moduleTitle").textContent=cfg.title;
  panel.style.display="block";result.textContent="তথ্য আনা হচ্ছে...";
  panel.scrollIntoView({behavior:"smooth",block:"start"});
+ if(key==="products") result.innerHTML='<form id="productForm" style="display:grid;gap:8px;margin-bottom:16px"><b>নতুন পণ্য যোগ করুন</b><input name="name" placeholder="পণ্যের নাম" required><input name="category" placeholder="ক্যাটাগরি"><input name="price" type="number" min="0" step="0.01" placeholder="দাম" required><input name="stock" type="number" min="0" step="1" placeholder="স্টক" required><button>পণ্য যোগ করুন</button></form><div id="moduleRows">তথ্য আনা হচ্ছে...</div>';
+ else if(key==="commission") result.innerHTML='<form id="commissionForm" style="display:grid;gap:8px;margin-bottom:16px"><b>কমিশন সেট করুন</b><input name="role" placeholder="যেমন seller / garage" required><input name="rate" type="number" min="0" max="100" step="0.01" placeholder="কমিশন শতাংশ" required><label><input name="active" type="checkbox" checked> চালু</label><button>সংরক্ষণ</button></form><div id="moduleRows">তথ্য আনা হচ্ছে...</div>';
+ else if(key==="staff") result.innerHTML='<p>Staff Admin-এর User ID দিন। এই ফর্ম কেবল আগে থেকে staff_admin role পাওয়া ব্যবহারকারীর সীমিত অনুমতি সেট করবে। Super Admin পরিবর্তন করা যাবে না।</p><form id="staffForm" style="display:grid;gap:8px;margin-bottom:16px"><input name="uid" placeholder="Staff User UUID" required><label><input name="products" type="checkbox"> পণ্য পরিচালনা</label><label><input name="orders" type="checkbox"> অর্ডার পরিচালনা</label><label><input name="delivery" type="checkbox"> ডেলিভারি পরিচালনা</label><label><input name="active" type="checkbox" checked> Staff সক্রিয়</label><button>অনুমতি সংরক্ষণ</button></form><div id="moduleRows">তথ্য আনা হচ্ছে...</div>';
+ else result.innerHTML='<div id="moduleRows">তথ্য আনা হচ্ছে...</div>';
+ const rows=document.getElementById("moduleRows")||result;
  const {data,error}=await db.rpc(cfg.rpc);
- if(error){result.textContent="এই মডিউলের Database setup এখনো সম্পন্ন হয়নি। SQL setup চালানোর পর আবার চেষ্টা করুন। ("+error.message+")";return;}
- if(!data||!data.length){result.textContent="এখনো কোনো তথ্য নেই।";return;}
+ if(error){rows.textContent="তথ্য আনা যায়নি: "+error.message;return;}
+ if(!data||!data.length){rows.textContent="এখনো কোনো তথ্য নেই।";return;}
  const table=document.createElement("table"),head=document.createElement("tr");
  cfg.cols.forEach(c=>{const th=document.createElement("th");th.textContent=c;head.appendChild(th);});
  const thead=document.createElement("thead");thead.appendChild(head);table.appendChild(thead);
  const tbody=document.createElement("tbody");
- data.forEach(row=>{const tr=document.createElement("tr");cfg.cols.forEach(c=>{const td=document.createElement("td");td.textContent=row[c]===null||row[c]===undefined?"":String(row[c]);tr.appendChild(td);});tbody.appendChild(tr);});
- table.appendChild(tbody);result.replaceChildren(table);
+ data.forEach(row=>{
+  const tr=document.createElement("tr");
+  cfg.cols.forEach(c=>{const td=document.createElement("td");td.textContent=row[c]===null||row[c]===undefined?"":String(row[c]);tr.appendChild(td);});
+  const action=document.createElement("td");
+  if(key==="garage"&&row.status==="pending"){
+   ["approved","rejected"].forEach(st=>{const b=document.createElement("button");b.textContent=st;b.style.margin="2px";b.onclick=async()=>{const x=await db.rpc("admin_set_garage_status",{p_id:row.id,p_status:st});if(x.error)alert(x.error.message);else loadModule(key);};action.appendChild(b);});
+  }
+  if(key==="orders"&&!["delivered","cancelled"].includes(row.status)){
+   const sel=document.createElement("select");["pending","confirmed","processing","shipped","delivered","cancelled"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;o.selected=v===row.status;sel.appendChild(o);});
+   const b=document.createElement("button");b.textContent="Update";b.onclick=async()=>{const x=await db.rpc("admin_set_order_status",{p_id:row.id,p_status:sel.value});if(x.error)alert(x.error.message);else loadModule(key);};action.append(sel,b);
+  }
+  if(key==="payments"&&row.status==="pending"){
+   ["verified","rejected"].forEach(st=>{const b=document.createElement("button");b.textContent=st;b.style.margin="2px";b.onclick=async()=>{const x=await db.rpc("admin_set_payment_status",{p_id:row.id,p_status:st});if(x.error)alert(x.error.message);else loadModule(key);};action.appendChild(b);});
+  }
+  if(key==="delivery"){
+   const sel=document.createElement("select");["pending","assigned","picked_up","in_transit","delivered","failed"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;o.selected=v===row.status;sel.appendChild(o);});
+   const b=document.createElement("button");b.textContent="Update";b.onclick=async()=>{const note=prompt("Tracking note লিখুন",row.tracking_note||"");if(note===null)return;const x=await db.rpc("admin_set_delivery_status",{p_id:row.id,p_status:sel.value,p_note:note});if(x.error)alert(x.error.message);else loadModule(key);};action.append(sel,b);
+  }
+  tr.appendChild(action);tbody.appendChild(tr);
+ });
+ const actionHead=document.createElement("th");actionHead.textContent="Action";head.appendChild(actionHead);
+ table.appendChild(tbody);rows.replaceChildren(table);
+ if(key==="products") document.getElementById("productForm").onsubmit=async e=>{e.preventDefault();const d=new FormData(e.target);const x=await db.rpc("admin_add_product",{p_name:d.get("name"),p_category:d.get("category")||"",p_price:Number(d.get("price")),p_stock:Number(d.get("stock"))});if(x.error)alert(x.error.message);else{alert("পণ্য যোগ হয়েছে");loadModule(key);}};
+ if(key==="commission") document.getElementById("commissionForm").onsubmit=async e=>{e.preventDefault();const d=new FormData(e.target);const x=await db.rpc("admin_set_commission",{p_role:d.get("role"),p_rate:Number(d.get("rate")),p_active:d.has("active")});if(x.error)alert(x.error.message);else{alert("কমিশন সংরক্ষণ হয়েছে");loadModule(key);}};
+ if(key==="staff") document.getElementById("staffForm").onsubmit=async e=>{e.preventDefault();const d=new FormData(e.target);const x=await db.rpc("admin_set_staff_permissions",{p_user_id:d.get("uid"),p_products:d.has("products"),p_orders:d.has("orders"),p_delivery:d.has("delivery"),p_active:d.has("active")});if(x.error)alert(x.error.message);else{alert("Staff permission সংরক্ষণ হয়েছে");loadModule(key);}};
 }
+
 function showPending(name){
  const panel=document.getElementById("modulePanel");
  document.getElementById("moduleTitle").textContent=name+" মডিউল";
