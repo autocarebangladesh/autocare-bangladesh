@@ -578,7 +578,8 @@ async function submitClassifiedAd(){
  if(error){msg.textContent="বিজ্ঞাপন জমা হয়নি: "+error.message;return;}
  msg.textContent="বিজ্ঞাপন জমা হয়েছে। Super Admin অনুমোদনের পর প্রকাশ হবে।";
  document.getElementById("adImage").value="";
- loadClassifiedAds(document.getElementById("search").value);
+ await loadClassifiedAds(document.getElementById("search").value);
+ await loadMyClassifiedAds();
 }
 async function loadMyClassifiedAds(){
  const host=document.getElementById("myClassifiedAds");
