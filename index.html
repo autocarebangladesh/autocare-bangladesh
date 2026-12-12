@@ -732,14 +732,21 @@ async function login() {
 
     const { data: profile, error: profileError } = await db
       .from("profiles")
-      .select("role")
+      .select("role,archived_at")
       .eq("id", data.user.id)
       .maybeSingle();
 
     if (profileError) throw profileError;
 
     if (!profile) {
+      await db.auth.signOut();
       message.innerText = "আপনার Profile পাওয়া যায়নি।";
+      return;
+    }
+
+    if (profile.archived_at) {
+      await db.auth.signOut();
+      message.innerText = "আপনার অ্যাকাউন্ট বর্তমানে Archive করা আছে। Super Admin-এর সঙ্গে যোগাযোগ করুন।";
       return;
     }
 
