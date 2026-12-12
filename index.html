@@ -154,6 +154,7 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <input id="adDistrict" placeholder="জেলা">
 <input id="adPhone" inputmode="tel" placeholder="যোগাযোগের মোবাইল নম্বর">
 <textarea id="adDescription" placeholder="বিজ্ঞাপনের বিস্তারিত লিখুন" style="width:100%;min-height:90px;padding:12px;border:1px solid #bbb;border-radius:7px"></textarea>
+<label style="display:block;margin-top:10px">বিজ্ঞাপনের ছবি (ঐচ্ছিক)<input id="adImage" type="file" accept="image/*"></label>
 <button class="full" onclick="submitClassifiedAd()">বিজ্ঞাপন জমা দিন</button>
 <button class="full close" onclick="document.getElementById('adModal').style.display='none'">বন্ধ করুন</button>
 <p id="adMessage"></p></div></div>
@@ -532,13 +533,25 @@ function renderClassifiedAds(query=""){
 async function submitClassifiedAd(){
  const msg=document.getElementById("adMessage");
  const vals={name:document.getElementById("adName").value.trim(),category:document.getElementById("adCategory").value.trim(),price:Number(document.getElementById("adPrice").value),type:document.getElementById("adType").value,condition:document.getElementById("adCondition").value,district:document.getElementById("adDistrict").value.trim(),phone:document.getElementById("adPhone").value.trim(),description:document.getElementById("adDescription").value.trim()};
- if(!vals.name||!vals.category||!vals.price&&vals.price!==0||!vals.district||!vals.phone||!vals.description){msg.textContent="সব তথ্য পূরণ করুন।";return;}
+ const file=document.getElementById("adImage").files[0];
+ if(!vals.name||!vals.category||!Number.isFinite(vals.price)||vals.price<0||!vals.district||!vals.phone||!vals.description){msg.textContent="সব তথ্য পূরণ করুন।";return;}
+ if(file&&(!file.type.startsWith("image/")||file.size>5*1024*1024)){msg.textContent="ছবি JPG/PNG/WebP হতে হবে এবং ৫ MB-এর মধ্যে হতে হবে।";return;}
  const {data:{user},error:userError}=await db.auth.getUser();
  if(userError||!user){msg.textContent="আগে Customer / Seller / Garage Login করুন।";return;}
  msg.textContent="বিজ্ঞাপন জমা হচ্ছে...";
- const {data,error}=await db.rpc("acb_create_classified_ad",{p_name:vals.name,p_category:vals.category,p_price:vals.price,p_condition:vals.condition,p_district:vals.district,p_phone:vals.phone,p_description:vals.description,p_listing_type:vals.type});
+ let imageUrl="";
+ if(file){
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const path=user.id+"/classified-"+Date.now()+"-"+safeName;
+  const {error:uploadError}=await db.storage.from("product-images").upload(path,file,{upsert:false,contentType:file.type});
+  if(uploadError){msg.textContent="ছবি আপলোড হয়নি: "+uploadError.message;return;}
+  imageUrl=db.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+ }
+ const {error}=await db.rpc("acb_create_classified_ad_v2",{p_name:vals.name,p_category:vals.category,p_price:vals.price,p_condition:vals.condition,p_district:vals.district,p_phone:vals.phone,p_description:vals.description,p_listing_type:vals.type,p_image_url:imageUrl});
  if(error){msg.textContent="বিজ্ঞাপন জমা হয়নি: "+error.message;return;}
  msg.textContent="বিজ্ঞাপন জমা হয়েছে। Super Admin অনুমোদনের পর প্রকাশ হবে।";
+ document.getElementById("adImage").value="";
+ loadClassifiedAds(document.getElementById("search").value);
 }
 async function loadMyClassifiedAds(){
  const host=document.getElementById("myClassifiedAds");
