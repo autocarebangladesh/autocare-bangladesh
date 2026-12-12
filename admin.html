@@ -163,6 +163,33 @@ async function loadModule(key){
   const action=document.createElement("td");
   const archiveEntityMap={garage:"garages",products:"products",orders:"orders",payments:"payments",delivery:"delivery",commission:"commission",staff:"staff"};
   if(archiveEntityMap[key]){const id=key==="staff"?row.user_id:row.id;const archived=!!row.archived_at;const ab=document.createElement("button");ab.textContent=archived?"Restore":"Archive";ab.style.background=archived?"#087a55":"#b45309";ab.style.margin="2px";ab.onclick=()=>setArchiveRecord(archiveEntityMap[key],id,!archived,()=>loadModule(key));action.appendChild(ab);}
+  if(key==="products"&&!row.archived_at){
+   const edit=document.createElement("button");
+   edit.textContent="Edit পণ্য";
+   edit.style.margin="2px";
+   edit.style.background="#075985";
+   edit.onclick=async()=>{
+    const name=prompt("পণ্যের নাম",row.name||"");if(name===null)return;
+    const category=prompt("ক্যাটাগরি",row.category||"");if(category===null)return;
+    const price=prompt("দাম",String(row.price??0));if(price===null)return;
+    const stock=prompt("স্টক",String(row.stock??0));if(stock===null)return;
+    const description=prompt("বিবরণ",row.description||"");if(description===null)return;
+    const district=prompt("জেলা",row.district||"");if(district===null)return;
+    const phone=prompt("যোগাযোগ নম্বর",row.contact_phone||"");if(phone===null)return;
+    const imageUrl=prompt("ছবির URL (আগের ছবি রাখতে অপরিবর্তিত রাখুন)",row.image_url||"");if(imageUrl===null)return;
+    const p=Number(price),s=Number(stock);
+    if(!name.trim()||!category.trim()||!Number.isFinite(p)||p<0||!Number.isInteger(s)||s<0){alert("নাম, ক্যাটাগরি, দাম ও স্টক সঠিকভাবে দিন।");return;}
+    edit.disabled=true;edit.textContent="সংরক্ষণ হচ্ছে...";
+    const saved=await db.rpc("admin_update_marketplace_product",{
+     p_product_id:row.id,p_name:name,p_category:category,p_price:p,p_stock:s,
+     p_description:description,p_district:district,p_phone:phone,p_image_url:imageUrl
+    });
+    edit.disabled=false;edit.textContent="Edit পণ্য";
+    if(saved.error){alert("পণ্য আপডেট হয়নি: "+saved.error.message);return;}
+    alert("পণ্যের তথ্য আপডেট হয়েছে।");loadModule(key);
+   };
+   action.appendChild(edit);
+  }
   if(key==="products"&&row.seller_user_id){
    const approval=document.createElement("button");
    approval.textContent=row.active?"প্রকাশ বন্ধ করুন":"অনুমোদন ও প্রকাশ";
