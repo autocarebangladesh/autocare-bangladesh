@@ -360,8 +360,8 @@ async function loadSellerWorkspace(){
  host.textContent="Seller তথ্য লোড হচ্ছে...";
  const {data:{user},error:userError}=await db.auth.getUser();
  if(userError||!user){host.textContent="আগে Seller Login করুন।";return;}
- const {data:profile,error:profileError}=await db.from("profiles").select("role").eq("id",user.id).maybeSingle();
- if(profileError||!profile||profile.role!=="seller"){host.textContent="এই অংশটি শুধু অনুমোদিত Seller account-এর জন্য।";return;}
+ const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",user.id).maybeSingle();
+ if(profileError||!profile||profile.role!=="seller"||profile.archived_at){host.textContent="এই অংশটি শুধু সক্রিয় Seller account-এর জন্য।";return;}
  const [productsResult,ordersResult,deliveryResult]=await Promise.all([
   db.rpc("seller_list_my_products"),
   db.rpc("seller_list_my_order_items_v2"),
@@ -427,8 +427,8 @@ async function loadGarageOwnerBookings(){
  host.textContent="আপনার গ্যারেজের বুকিং আনা হচ্ছে...";
  const {data:{user},error:userError}=await db.auth.getUser();
  if(userError||!user){host.textContent="আগে Garage Login করুন।";return;}
- const {data:profile,error:profileError}=await db.from("profiles").select("role").eq("id",user.id).maybeSingle();
- if(profileError||!profile||profile.role!=="garage"){host.textContent="এই অংশটি শুধু অনুমোদিত Garage account-এর জন্য।";return;}
+ const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",user.id).maybeSingle();
+ if(profileError||!profile||profile.role!=="garage"||profile.archived_at){host.textContent="এই অংশটি শুধু সক্রিয় Garage account-এর জন্য।";return;}
  const {data,error}=await db.rpc("garage_list_my_bookings");
  if(error){host.textContent="বুকিং আনা যায়নি: "+error.message;return;}
  host.replaceChildren();
