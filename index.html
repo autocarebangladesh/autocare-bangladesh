@@ -66,6 +66,11 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <strong>Super Admin Login</strong>
 <span>সুপার অ্যাডমিন লগইন</span>
 </div>
+
+<div class="card" onclick="openLogin('staff_admin')">
+<strong>Staff Admin Login</strong>
+<span>স্টাফ অ্যাডমিন লগইন</span>
+</div>
 </div>
 <button class="full" style="margin-top:14px" onclick="openSellerRegister()">নতুন Seller আবেদন / Seller Registration</button>
 <button class="full" style="margin-top:8px;background:#16834a" onclick="openGarageRegister()">নতুন Garage আবেদন / Garage Registration</button>
@@ -708,6 +713,11 @@ async function login() {
     if (profile.role === "super_admin") {
       message.innerText = "Login সফল হয়েছে! Dashboard খুলছে...";
       window.location.href = "/admin.html";
+      return;
+    }
+    if (profile.role === "staff_admin") {
+      message.innerText = "Login সফল হয়েছে! Staff Dashboard খুলছে...";
+      window.location.href = "/staff.html";
       return;
     }
     message.innerText = "Login সফল হয়েছে! আপনার Role: " + profile.role;
