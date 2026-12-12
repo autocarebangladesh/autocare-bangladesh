@@ -16,11 +16,21 @@ BEGIN
 END;
 $$;
 
-DROP TRIGGER IF EXISTS acb_auth_user_customer_profile ON auth.users;
-CREATE TRIGGER acb_auth_user_customer_profile
-AFTER INSERT ON auth.users
-FOR EACH ROW
-EXECUTE FUNCTION public.acb_create_customer_profile();
+DO $trigger$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_trigger
+    WHERE tgname = 'acb_auth_user_customer_profile'
+      AND tgrelid = 'auth.users'::regclass
+      AND NOT tgisinternal
+  ) THEN
+    CREATE TRIGGER acb_auth_user_customer_profile
+    AFTER INSERT ON auth.users
+    FOR EACH ROW
+    EXECUTE FUNCTION public.acb_create_customer_profile();
+  END IF;
+END;
+$trigger$;
 
 -- 2) Backfill profiles for existing Auth users only when no profile exists.
 -- Existing roles, including super_admin, are never overwritten.
