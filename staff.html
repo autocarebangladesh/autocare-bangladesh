@@ -27,18 +27,18 @@ td select,td input{max-width:160px;padding:7px;border:1px solid #ccd4dd;border-r
 <section class="grid">
 <div class="tile" id="productsTile" style="display:none"><strong>📦 পণ্য পরিচালনা</strong><span>Seller-এর জমা দেওয়া পণ্য দেখুন ও প্রকাশ নিয়ন্ত্রণ করুন।</span><p><button onclick="openPanel('productsPanel')">খুলুন</button></p></div>
 <div class="tile" id="ordersTile" style="display:none"><strong>🧾 অর্ডার পরিচালনা</strong><span>অর্ডার Confirm, Processing বা Shipped করুন।</span><p><button onclick="openPanel('ordersPanel')">খুলুন</button></p></div>
-<div class="tile" id="deliveryTile" style="display:none"><strong>🚚 ডেলিভারি পরিচালনা</strong><span>ডেলিভারি পদ্ধতি ও চলমান Status আপডেট করুন।</span><p><button onclick="openPanel('deliveryPanel')">খুলুন</button></p></div>
+<div class="tile" id="deliveryTile" style="display:none"><strong>🚚 ডেলিভারি পরিচালনা</strong><span>ডেলিভারি পদ্ধতি ও চলমান Status আপডেট করুন।</span><p><button onclick="openPanel('deliveryPanel')">খুলুন</button></p></div><div class="tile" id="paymentsTile" style="display:none"><strong>💳 Payment যাচাই</strong><span>Customer-এর জমা দেওয়া পেমেন্ট যাচাই বা প্রত্যাখ্যান করুন।</span><p><button onclick="openPanel('paymentsPanel')">খুলুন</button></p></div>
 </section>
 <section class="panel" id="productsPanel"><h2>Seller-এর পণ্য</h2><div id="productsRows" class="note">তথ্য লোড হচ্ছে...</div></section>
 <section class="panel" id="ordersPanel"><h2>অর্ডার</h2><div id="ordersRows" class="note">তথ্য লোড হচ্ছে...</div></section>
-<section class="panel" id="deliveryPanel"><h2>ডেলিভারি</h2><div id="deliveryRows" class="note">তথ্য লোড হচ্ছে...</div></section>
+<section class="panel" id="deliveryPanel"><h2>ডেলিভারি</h2><div id="deliveryRows" class="note">তথ্য লোড হচ্ছে...</div></section><section class="panel" id="paymentsPanel"><h2>Payment যাচাই</h2><div id="paymentsRows" class="note">তথ্য লোড হচ্ছে...</div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL="https://onhxgrhehktthnzjorhs.supabase.co";
 const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJIUzI1NiIsInR5cCI6ImFub24iLCJpYXQiOjE3OTcwMjE5NDYsImV4cCI6MjExMjU5Nzk0Nn0.rLDUnF6C7bGaZ4-KEARYxstl8qNq3yNux16vNtU3pP0";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-let dataCache={products:[],orders:[],delivery:[]};
+let dataCache={products:[],orders:[],delivery:[],payments:[]};
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function openPanel(id){document.querySelectorAll(".panel").forEach(p=>p.style.display="none");document.getElementById(id).style.display="block";document.getElementById(id).scrollIntoView({behavior:"smooth",block:"start"});}
 async function logout(){await db.auth.signOut();location.replace("/");}
@@ -87,13 +87,31 @@ async function setDelivery(id){
  const {error}=await db.rpc("staff_set_delivery_details",{p_id:id,p_method:method,p_status:status,p_note:note});
  if(error){alert("আপডেট হয়নি: "+error.message);return;} await loadDelivery();
 }
+async function loadPayments(){
+ const box=document.getElementById("paymentsRows");box.textContent="Payment তথ্য লোড হচ্ছে...";
+ const {data,error}=await db.rpc("staff_list_payment_records");
+ if(error){document.getElementById("paymentsTile").style.display="none";box.textContent="এই মডিউলের অনুমতি নেই অথবা তথ্য পাওয়া যায়নি।";return false;}
+ dataCache.payments=data||[];document.getElementById("paymentsTile").style.display="block";
+ if(!dataCache.payments.length){box.textContent="কোনো Payment record নেই।";return true;}
+ box.innerHTML=table(["Payment ID","Order ID","পরিমাণ","পদ্ধতি","Reference","Status","Action"],dataCache.payments.map(p=>{
+  const actions=p.status==="pending"?'<button onclick="setPaymentStatus(\\''+p.id+'\\',\\'verified\\')">Verify</button> <button style="background:#b42318" onclick="setPaymentStatus(\\''+p.id+'\\',\\'rejected\\')">Reject</button>':esc(p.status);
+  return '<tr><td>'+esc(p.id)+'</td><td>'+esc(p.order_id)+'</td><td>৳'+esc(p.amount)+'</td><td>'+esc(p.method)+'</td><td>'+esc(p.reference||"—")+'</td><td>'+esc(p.status)+'</td><td>'+actions+'</td></tr>';
+ }).join(""));
+ return true;
+}
+async function setPaymentStatus(id,status){
+ if(!confirm(status==="verified"?"এই Payment যাচাই করে Verified করবেন?":"এই Payment প্রত্যাখ্যান করবেন?"))return;
+ const {error}=await db.rpc("staff_set_payment_status",{p_id:id,p_status:status});
+ if(error){alert("Payment Status পরিবর্তন হয়নি: "+error.message);return;}
+ await loadPayments();
+}
 async function init(){
  const {data:{session},error}=await db.auth.getSession();
  if(error||!session){location.replace("/");return;}
  const {data:profile,error:pe}=await db.from("profiles").select("role,archived_at").eq("id",session.user.id).maybeSingle();
  if(pe||!profile||profile.role!=="staff_admin"||profile.archived_at){await db.auth.signOut();location.replace("/");return;}
  document.getElementById("identity").textContent="লগইন: "+(session.user.email||"")+" | Role: Staff Admin";
- const results=await Promise.all([loadProducts(),loadOrders(),loadDelivery()]);
+ const results=await Promise.all([loadProducts(),loadOrders(),loadDelivery(),loadPayments()]);
  if(!results.some(Boolean))document.getElementById("message").textContent="আপনার কোনো মডিউলের অনুমতি সক্রিয় নেই। Super Admin-এর সঙ্গে যোগাযোগ করুন।";
  else document.getElementById("message").textContent="আপনার অনুমোদিত মডিউলগুলো চালু আছে।";
 }
