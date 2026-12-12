@@ -106,7 +106,17 @@ BEGIN
 END;
 $$;
 
--- 4) Super Admin seller approval also activates the Seller role.
+-- 4) Remove the legacy seller-status RPC before recreating it.
+-- Its old return type differs from the current void-returning version.
+DO $cleanup$
+BEGIN
+  IF to_regprocedure('public.admin_update_seller_status(uuid,text)') IS NOT NULL THEN
+    DROP FUNCTION public.admin_update_seller_status(uuid,text);
+  END IF;
+END;
+$cleanup$;
+
+-- 5) Super Admin seller approval also activates the Seller role.
 CREATE OR REPLACE FUNCTION public.admin_update_seller_status(
   p_seller_id uuid,
   p_status text
@@ -145,7 +155,7 @@ BEGIN
 END;
 $$;
 
--- 5) Garage applications are customer-only; approval activates Garage role.
+-- 6) Garage applications are customer-only; approval activates Garage role.
 CREATE OR REPLACE FUNCTION public.acb_submit_garage_application_v2(
   p_garage_name text,
   p_owner_name text,
@@ -237,7 +247,7 @@ BEGIN
 END;
 $$;
 
--- 6) Lock down RPC execution to signed-in users; functions enforce roles internally.
+-- 7) Lock down RPC execution to signed-in users; functions enforce roles internally.
 REVOKE ALL ON FUNCTION public.acb_create_customer_profile() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.acb_submit_seller_application_v2(text,text,text,text,text) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.admin_update_seller_status(uuid,text) FROM PUBLIC, anon;
