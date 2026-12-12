@@ -88,6 +88,7 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <input type="email" id="email" placeholder="আপনার Email">
 <input type="password" id="password" placeholder="Password">
 <button class="full" onclick="login()">Login</button>
+<button class="full" id="signupButton" onclick="registerCustomer()" style="background:#16834a;display:none">Customer Sign Up / নতুন অ্যাকাউন্ট</button>
 <button class="full" onclick="resetPassword()">Forgot Password?</button>
 <button class="full close" onclick="closeLogin()">বন্ধ করুন</button>
 <p id="message"></p>
@@ -126,6 +127,7 @@ function openLogin(role) {
   document.getElementById("loginModal").style.display = "flex";
   document.getElementById("loginTitle").innerText =
     role.replace("_", " ").toUpperCase() + " LOGIN";
+  document.getElementById("signupButton").style.display = role === "customer" ? "block" : "none";
   document.getElementById("message").innerText = "";
 }
 
@@ -186,6 +188,33 @@ async function login() {
 
   } catch (error) {
     message.innerText = "Login হয়নি: " + error.message;
+  }
+}
+
+async function registerCustomer() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const message = document.getElementById("message");
+  if (selectedRole !== "customer") {
+    message.innerText = "Customer Registration শুধু Customer Login থেকে করা যাবে।";
+    return;
+  }
+  if (!db) { message.innerText = "Supabase সংযোগ পাওয়া যাচ্ছে না।"; return; }
+  if (!email || !password) { message.innerText = "Email ও Password লিখুন।"; return; }
+  if (password.length < 8) { message.innerText = "Password কমপক্ষে ৮ অক্ষরের হতে হবে।"; return; }
+  message.innerText = "Customer account তৈরি হচ্ছে...";
+  try {
+    const { data, error } = await db.auth.signUp({
+      email,
+      password,
+      options: { data: { requested_role: "customer" } }
+    });
+    if (error) throw error;
+    message.innerText = data.session
+      ? "Registration সফল। এখন Customer Login করতে পারবেন।"
+      : "Registration অনুরোধ সফল। Email verification প্রয়োজন হলে Inbox দেখে নিশ্চিত করুন।";
+  } catch (error) {
+    message.innerText = "Registration হয়নি: " + error.message;
   }
 }
 
