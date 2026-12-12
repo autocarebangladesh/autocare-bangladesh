@@ -72,6 +72,20 @@ AS $$
   LIMIT 100;
 $$;
 
+CREATE OR REPLACE FUNCTION public.admin_list_classified_ads()
+RETURNS SETOF public.acb_products
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $
+BEGIN
+  PERFORM public.acb_require_super_admin();
+  RETURN QUERY SELECT p.* FROM public.acb_products p
+    WHERE p.active=false AND p.archived_at IS NULL AND p.contact_phone <> ''
+    ORDER BY p.created_at DESC;
+END;
+$;
+
 CREATE OR REPLACE FUNCTION public.admin_set_classified_status(p_id uuid,p_active boolean)
 RETURNS void
 LANGUAGE plpgsql
@@ -88,6 +102,8 @@ $$;
 REVOKE ALL ON FUNCTION public.acb_create_classified_ad(text,text,numeric,text,text,text,text,text) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.public_list_classified_ads() FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.admin_set_classified_status(uuid,boolean) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.admin_list_classified_ads() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.acb_create_classified_ad(text,text,numeric,text,text,text,text,text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.public_list_classified_ads() TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_set_classified_status(uuid,boolean) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_list_classified_ads() TO authenticated;
