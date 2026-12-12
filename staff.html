@@ -63,7 +63,7 @@ async function loadOrders(){
  if(error){document.getElementById("ordersTile").style.display="none";box.textContent="এই মডিউলের অনুমতি নেই অথবা তথ্য পাওয়া যায়নি।";return false;}
  dataCache.orders=data||[];document.getElementById("ordersTile").style.display="block";
  if(!dataCache.orders.length){box.textContent="কোনো অর্ডার নেই।";return true;}
- box.innerHTML=table(["Order ID","Customer","Phone","ঠিকানা","মোট","Status","Update"],dataCache.orders.map(o=>'<tr><td>'+esc(o.id)+'</td><td>'+esc(o.customer_name)+'</td><td>'+esc(o.customer_phone)+'</td><td>'+esc(o.delivery_address)+'</td><td>৳'+esc(o.total_amount)+'</td><td>'+esc(o.status)+'</td><td><select id="os_'+o.id+'"><option value="confirmed">Confirmed</option><option value="processing">Processing</option><option value="shipped">Shipped</option></select><button onclick="setOrderStatus(\''+o.id+'\')">Save</button></td></tr>').join(""));
+ box.innerHTML=table(["Order ID","Customer","Phone","ঠিকানা","মোট","Status","Update"],dataCache.orders.map(o=>'<tr><td>'+esc(o.id)+'</td><td>'+esc(o.customer_name)+'</td><td>'+esc(o.customer_phone)+'</td><td>'+esc(o.delivery_address)+'</td><td>৳'+esc(o.total_amount)+'</td><td>'+esc(o.status)+'</td><td><select id="os_'+o.id+'">'+["confirmed","processing","shipped"].map(s=>'<option value="'+s+'" '+(o.status===s?"selected":"")+'>'+s+'</option>').join("")+(["confirmed","processing","shipped"].includes(o.status)?"":'<option value="'+esc(o.status)+'" selected disabled>'+esc(o.status)+' (বর্তমান)</option>')+'</select><button onclick="setOrderStatus(\\''+o.id+'\\')">Save</button></td></tr>').join(""));
  return true;
 }
 async function setOrderStatus(id){
