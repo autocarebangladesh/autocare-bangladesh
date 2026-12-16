@@ -7,6 +7,12 @@ on:
     paths:
       - "android/**"
       - ".github/workflows/android-debug-apk.yml"
+  push:
+    branches:
+      - "feature/android-app-wrapper"
+    paths:
+      - "android/**"
+      - ".github/workflows/android-debug-apk.yml"
 
 permissions:
   contents: read
