@@ -231,7 +231,7 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <div class="modal" id="loginModal">
 <div class="modal-box">
 <h2 id="loginTitle">Login</h2>
-<div id="emailLoginFields"><input type="email" id="email" placeholder="আপনার Email">
+<div id="emailLoginFields"><input type="text" id="email" inputmode="tel" autocomplete="username" placeholder="মোবাইল নম্বর (পুরোনো অ্যাকাউন্টে Email)">
 <input type="password" id="password" placeholder="Password">
 <button class="full" onclick="login()">Login</button>
 <button class="full" onclick="resetPassword()">Forgot Password?</button></div>
@@ -244,7 +244,7 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <div class="modal-box">
 <h2>Seller Registration</h2>
 <p style="font-size:13px;color:#555">নতুন Seller অ্যাকাউন্ট তৈরি করুন অথবা আগে তৈরি করা Seller আবেদন অ্যাকাউন্ট দিয়ে আবেদন করুন।</p>
-<input type="email" id="sellerEmail" placeholder="Email">
+<input type="text" id="sellerEmail" inputmode="tel" autocomplete="username" placeholder="অ্যাকাউন্টের মোবাইল নম্বর (পুরোনো Email অ্যাকাউন্টও চলবে)">
 <input type="password" id="sellerPassword" placeholder="Password">
 <input id="sellerShop" placeholder="দোকানের নাম">
 <input id="sellerOwner" placeholder="মালিকের নাম">
@@ -258,7 +258,7 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <div class="modal" id="garageModal"><div class="modal-box">
 <h2>Garage Registration</h2>
 <p style="font-size:13px;color:#555">নতুন Garage অ্যাকাউন্ট তৈরি করুন অথবা আগে তৈরি করা Garage আবেদন অ্যাকাউন্ট দিয়ে আবেদন করুন।</p>
-<input type="email" id="garageEmail" placeholder="Email">
+<input type="text" id="garageEmail" inputmode="tel" autocomplete="username" placeholder="অ্যাকাউন্টের মোবাইল নম্বর (পুরোনো Email অ্যাকাউন্টও চলবে)">
 <input type="password" id="garagePassword" placeholder="Password">
 <input id="garageName" placeholder="গ্যারেজের নাম">
 <input id="garageOwner" placeholder="মালিকের নাম">
@@ -826,25 +826,38 @@ function openLogin(role) {
 function closeLogin(){document.getElementById("loginModal").style.display="none";}
 function openGarageRegister(){document.getElementById("garageModal").style.display="flex";document.getElementById("garageMessage").innerText="";}
 function closeGarageRegister(){document.getElementById("garageModal").style.display="none";}
-async function authenticateApplicationAccount(email,password){
+function normalizeBdPhone(value){
+ const digits=String(value||"").trim().replace(/[০-৯]/g,ch=>String("০১২৩৪৫৬৭৮৯".indexOf(ch))).replace(/\D/g,"");
+ if(/^01[3-9]\d{8}$/.test(digits))return "+88"+digits;
+ if(/^8801[3-9]\d{8}$/.test(digits))return "+"+digits;
+ if(/^1[3-9]\d{8}$/.test(digits))return "+880"+digits;
+ throw new Error("সঠিক বাংলাদেশি মোবাইল নম্বর দিন। যেমন 01XXXXXXXXX");
+}
+async function authenticateApplicationAccount(accountId,password,fullName){
  if(!db)throw new Error("Supabase সংযোগ পাওয়া যাচ্ছে না।");
- const existing=await db.auth.signInWithPassword({email,password});
+ if(String(accountId).includes("@")){
+  const old=await db.auth.signInWithPassword({email:accountId,password});
+  if(old.error||!old.data?.session)throw new Error("পুরোনো Email অ্যাকাউন্টে প্রবেশ করা যায়নি। Email ও Password যাচাই করুন।");
+  return old.data;
+ }
+ const phone=normalizeBdPhone(accountId);
+ const existing=await db.auth.signInWithPassword({phone,password});
  if(!existing.error&&existing.data?.session)return existing.data;
- const created=await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin}});
- if(created.error)throw new Error("অ্যাকাউন্ট তৈরি/প্রবেশ করা যায়নি। Email ও Password যাচাই করুন। "+created.error.message);
- if(!created.data?.session)throw new Error("অ্যাকাউন্ট তৈরি হয়েছে। Email verification চালু থাকলে ইমেইল যাচাই করে একই ফর্মে আবার আবেদন জমা দিন।");
+ const created=await db.auth.signUp({phone,password,options:{data:{full_name:fullName||"",phone}}});
+ if(created.error)throw new Error("মোবাইল অ্যাকাউন্ট তৈরি/প্রবেশ করা যায়নি। নম্বরটি আগে নিবন্ধিত হলে সঠিক Password দিন। "+created.error.message);
+ if(!created.data?.session)throw new Error("Supabase-এ Phone confirmation বন্ধ করতে হবে। Auth > Providers > Phone চালু করুন এবং Confirm phone বন্ধ করুন।");
  return created.data;
 }
 async function submitGarageApplication(){
- const email=document.getElementById("garageEmail").value.trim(),password=document.getElementById("garagePassword").value;
+ const accountId=document.getElementById("garageEmail").value.trim(),password=document.getElementById("garagePassword").value;
  const garage=document.getElementById("garageName").value.trim(),owner=document.getElementById("garageOwner").value.trim();
  const phone=document.getElementById("garagePhone").value.trim(),district=document.getElementById("garageDistrict").value.trim(),address=document.getElementById("garageAddress").value.trim();
  const message=document.getElementById("garageMessage");
- if(!email||!password||password.length<6||!garage||!owner||!phone||!district||!address){message.innerText="সব তথ্য পূরণ করুন। Password কমপক্ষে ৬ অক্ষরের হতে হবে।";return;}
+ if(!accountId||!password||password.length<6||!garage||!owner||!phone||!district||!address){message.innerText="সব তথ্য পূরণ করুন। Password কমপক্ষে ৬ অক্ষরের হতে হবে।";return;}
  if(!db){message.innerText="Supabase সংযোগ পাওয়া যাচ্ছে না।";return;}
  message.innerText="Garage অ্যাকাউন্ট তৈরি/যাচাই হচ্ছে...";
  let authData;
- try{authData=await authenticateApplicationAccount(email,password);}
+ try{authData=await authenticateApplicationAccount(accountId,password,owner);}
  catch(error){message.innerText=error.message;return;}
  const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",authData.user.id).maybeSingle();
  if(profileError||!profile||profile.role!=="customer"||profile.archived_at){await db.auth.signOut();message.innerText="নতুন/সক্রিয় আবেদন অ্যাকাউন্ট যাচাই করা যায়নি। Admin-এর সঙ্গে যোগাযোগ করুন।";return;}
@@ -857,7 +870,7 @@ async function submitGarageApplication(){
 function openSellerRegister(){document.getElementById("sellerModal").style.display="flex";document.getElementById("sellerMessage").innerText="";}
 function closeSellerRegister(){document.getElementById("sellerModal").style.display="none";}
 async function submitSellerApplication(){
- const email=document.getElementById("sellerEmail").value.trim();
+ const accountId=document.getElementById("sellerEmail").value.trim();
  const password=document.getElementById("sellerPassword").value;
  const message=document.getElementById("sellerMessage");
  const shop=document.getElementById("sellerShop").value.trim();
@@ -869,7 +882,7 @@ async function submitSellerApplication(){
  if(!db){message.innerText="Supabase সংযোগ পাওয়া যাচ্ছে না।";return;}
  message.innerText="Seller অ্যাকাউন্ট তৈরি/যাচাই হচ্ছে...";
  let authData;
- try{authData=await authenticateApplicationAccount(email,password);}
+ try{authData=await authenticateApplicationAccount(accountId,password,owner);}
  catch(error){message.innerText=error.message;return;}
  const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",authData.user.id).maybeSingle();
  if(profileError||!profile||profile.role!=="customer"||profile.archived_at){await db.auth.signOut();message.innerText="নতুন/সক্রিয় আবেদন অ্যাকাউন্ট যাচাই করা যায়নি। Admin-এর সঙ্গে যোগাযোগ করুন।";return;}
@@ -880,7 +893,7 @@ async function submitSellerApplication(){
 }
 
 async function login() {
-  const email = document.getElementById("email").value.trim();
+  const loginId = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
   const message = document.getElementById("message");
 
@@ -889,8 +902,8 @@ async function login() {
     return;
   }
 
-  if (!email || !password) {
-    message.innerText = "Email ও Password লিখুন।";
+  if (!loginId || !password) {
+    message.innerText = "মোবাইল নম্বর ও Password লিখুন।";
     return;
   }
 
@@ -898,10 +911,10 @@ async function login() {
 
   let authenticatedUserId = null;
   try {
-    const { data, error } = await db.auth.signInWithPassword({
-      email: email,
-      password: password
-    });
+    const credentials = loginId.includes("@")
+      ? { email: loginId, password }
+      : { phone: normalizeBdPhone(loginId), password };
+    const { data, error } = await db.auth.signInWithPassword(credentials);
 
     if (error) throw error;
     authenticatedUserId = data.user.id;
@@ -964,9 +977,9 @@ async function resetPassword() {
 
   const email = document.getElementById("email").value.trim();
 
-  if (!email) {
+  if (!email.includes("@")) {
     document.getElementById("message").innerText =
-      "আগে আপনার Email লিখুন।";
+      "Password reset করতে পুরোনো Email অ্যাকাউন্টের Email লিখুন। মোবাইল অ্যাকাউন্টের Password reset ব্যবস্থা পরবর্তী ধাপে যোগ করতে হবে।";
     return;
   }
 
