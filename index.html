@@ -152,7 +152,7 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <div id="classifiedAds" class="product-grid"><div class="product-empty">বিজ্ঞাপন লোড হচ্ছে...</div></div>
 <div class="modal" id="adModal"><div class="modal-box" style="max-height:90vh;overflow:auto">
 <h2>নতুন বিজ্ঞাপন দিন</h2>
-<p style="font-size:13px;color:#555">Customer, Seller বা Garage অ্যাকাউন্টে লগইন থাকতে হবে। বিজ্ঞাপন Admin অনুমোদনের পর প্রকাশ হবে।</p>
+<p style="font-size:13px;color:#555">Seller বা Garage অ্যাকাউন্টে লগইন থাকতে হবে। বিজ্ঞাপন Admin অনুমোদনের পর প্রকাশ হবে।</p>
 <input id="adName" placeholder="পণ্য / সেবার নাম">
 <input id="adCategory" placeholder="ক্যাটাগরি (যেমন বাইক পার্টস, ইঞ্জিন অয়েল)">
 <input id="adPrice" type="number" min="0" placeholder="দাম (৳)">
@@ -680,9 +680,9 @@ async function submitClassifiedAd(){
  if(!vals.name||!vals.category||!Number.isFinite(vals.price)||vals.price<0||!vals.district||!vals.phone||!vals.description){msg.textContent="সব তথ্য পূরণ করুন।";return;}
  if(file&&(!file.type.startsWith("image/")||file.size>5*1024*1024)){msg.textContent="ছবি JPG/PNG/WebP হতে হবে এবং ৫ MB-এর মধ্যে হতে হবে।";return;}
  const {data:{user},error:userError}=await db.auth.getUser();
- if(userError||!user){msg.textContent="আগে Customer / Seller / Garage Login করুন।";return;}
+ if(userError||!user){msg.textContent="আগে Seller অথবা Garage Login করুন।";return;}
  const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",user.id).maybeSingle();
- if(profileError||!profile||profile.archived_at||!["customer","seller","garage"].includes(profile.role)){msg.textContent="বিজ্ঞাপন দিতে সক্রিয় Customer, Seller অথবা Garage অ্যাকাউন্ট প্রয়োজন।";return;}
+ if(profileError||!profile||profile.archived_at||!["seller","garage"].includes(profile.role)){msg.textContent="বিজ্ঞাপন দিতে সক্রিয় Seller অথবা Garage অ্যাকাউন্ট প্রয়োজন।";return;}
  msg.textContent="বিজ্ঞাপন জমা হচ্ছে...";
  let imageUrl="";
  if(file){
@@ -705,7 +705,7 @@ async function loadMyClassifiedAds(){
  const {data:{user},error:userError}=await db.auth.getUser();
  if(userError||!user){host.textContent="আগে Login করুন।";return;}
  const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",user.id).maybeSingle();
- if(profileError||!profile||profile.archived_at||!["customer","seller","garage"].includes(profile.role)){host.textContent="সক্রিয় Customer, Seller অথবা Garage অ্যাকাউন্ট প্রয়োজন।";return;}
+ if(profileError||!profile||profile.archived_at||!["seller","garage"].includes(profile.role)){host.textContent="সক্রিয় Customer, Seller অথবা Garage অ্যাকাউন্ট প্রয়োজন।";return;}
  const {data,error}=await db.rpc("acb_list_my_classified_ads");
  if(error){host.textContent="বিজ্ঞাপন আনা যায়নি: "+error.message;return;}
  host.replaceChildren();
