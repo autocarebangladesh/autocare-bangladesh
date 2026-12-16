@@ -28,7 +28,7 @@ class MainActivity : Activity() {
     private var uploadCallback: ValueCallback<Array<Uri>>? = null
 
     // Production AutoCare Bangladesh website.
-    private val homeUrl = "https://autocare-bangladesh.vercel.app/"
+    private val homeUrl = "https://autocarebangladesh.vercel.app/"
 
     // Google's official test IDs. Replace with the owner's AdMob IDs before release.
     private val admobAppId = "ca-app-pub-3940256099942544~3347511713"
@@ -86,7 +86,7 @@ class MainActivity : Activity() {
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val url = request.url
-                return if (url.scheme == "https" && url.host == "autocare-bangladesh.vercel.app") {
+                return if (url.scheme == "https" && url.host == "autocarebangladesh.vercel.app") {
                     false
                 } else {
                     startActivity(Intent(Intent.ACTION_VIEW, url))
