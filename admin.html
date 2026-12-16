@@ -343,7 +343,7 @@ async function loadProfile(){
  const {data:profile,error:profileError}=await db.from("profiles").select("id,role").eq("id",user.id).maybeSingle();
  if(profileError){result.textContent="Profile তথ্য আনা যায়নি: "+profileError.message;return;}
  const table=document.createElement("table");
- [["নাম",user.user_metadata?.full_name||user.user_metadata?.name||"নাম যোগ করা হয়নি"],["ইমেইল",user.email||""],["User ID",user.id],["Role",profile?.role||"অজানা"],["অ্যাকাউন্ট তৈরি",user.created_at?new Date(user.created_at).toLocaleString("bn-BD"):""]].forEach(([k,v])=>{const tr=document.createElement("tr"),a=document.createElement("th"),b=document.createElement("td");a.textContent=k;b.textContent=v;tr.append(a,b);table.appendChild(tr);});
+ [["নাম",user.user_metadata?.full_name||user.user_metadata?.name||"নাম যোগ করা হয়নি"],["মোবাইল",user.phone||"—"],["User ID",user.id],["Role",profile?.role||"অজানা"],["অ্যাকাউন্ট তৈরি",user.created_at?new Date(user.created_at).toLocaleString("bn-BD"):""]].forEach(([k,v])=>{const tr=document.createElement("tr"),a=document.createElement("th"),b=document.createElement("td");a.textContent=k;b.textContent=v;tr.append(a,b);table.appendChild(tr);});
  result.replaceChildren(table);
 }
 
