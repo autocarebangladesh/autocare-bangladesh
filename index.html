@@ -118,6 +118,8 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <section id="sellerDashboardSection" style="display:none;background:#edf5ff;padding:16px;border-radius:12px;margin:20px 0">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
 <h2 style="margin:0 0 8px;text-align:left">🏬 Seller Dashboard</h2>
+<div style="display:flex;align-items:center;gap:8px;position:relative;flex-shrink:0">
+<b id="sellerHeaderUserName" style="font-size:13px;color:#245b91;max-width:125px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></b>
 <div style="position:relative">
 <button type="button" aria-label="Seller menu" onclick="toggleSellerThreeDotMenu()" style="font-size:25px;line-height:1;padding:6px 14px;background:#245b91">⋮</button>
 <div id="sellerThreeDotMenu" style="display:none;position:absolute;right:0;top:42px;z-index:20;min-width:220px;background:#fff;border:1px solid #cbdced;border-radius:10px;box-shadow:0 6px 20px #102b4630;padding:8px">
@@ -129,6 +131,8 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <button class="full" style="margin:2px 0;text-align:left" onclick="sellerMenuGo('delivery')">🚚 ডেলিভারি</button>
 <button class="full" style="margin:2px 0;text-align:left;background:#16834a" onclick="openSellerProductForm()">＋ নতুন পণ্য যোগ</button>
 <div style="height:1px;background:#e3e9ef;margin:8px 0"></div>
+<button class="full" style="margin:2px 0;text-align:left" onclick="openAccountProfile()">👤 Profile</button>
+<button class="full" style="margin:2px 0;text-align:left" onclick="openAccountSettings()">⚙️ Settings</button>
 <button class="full" style="margin:2px 0;text-align:left;background:#a33b3b" onclick="logoutCurrentAccount()">↪ Logout</button>
 </div></div>
 <p style="font-size:14px;text-align:center">তিন ডট মেনু থেকে নিজের দোকান, পণ্য, পোস্ট, অর্ডার ও ডেলিভারির তথ্য দেখুন।</p>
@@ -853,9 +857,12 @@ async function refreshAccountBar(user=null){
  }
  const labels={seller:"Seller Dashboard",garage:"Garage Dashboard"};
  const meta=user.user_metadata||{};
- document.getElementById("accountUserName").textContent=meta.full_name||meta.name||user.phone||"ব্যবহারকারী";
+ const displayName=meta.full_name||meta.name||user.phone||"ব্যবহারকারী";
+ document.getElementById("accountUserName").textContent=displayName;
  document.getElementById("accountRoleLabel").textContent=labels[profile.role]+" · "+(user.phone||"");
- bar.style.display="flex";applyRoleSections(profile.role);
+ const sellerName=document.getElementById("sellerHeaderUserName");
+ if(sellerName)sellerName.textContent=profile.role==="seller"?displayName:"";
+ bar.style.display="none";applyRoleSections(profile.role);
 }
 function toggleAccountThreeDotMenu(){
  const menu=document.getElementById("accountThreeDotMenu");
