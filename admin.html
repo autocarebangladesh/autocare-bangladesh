@@ -15,7 +15,7 @@ button{border:0;border-radius:7px;padding:11px 15px;background:#0875c9;color:whi
 .welcome{background:white;padding:18px;border-radius:12px;margin-bottom:16px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .tile{background:white;border-radius:10px;padding:17px;border:1px solid #e0e6ed;min-height:105px}
-.tile strong{display:block;font-size:17px;color:#123b60;margin-bottom:8px}.tile span{font-size:13px;color:#5a6877}.tile button{margin-top:12px;width:100%}.panel{display:none;background:#fff;border:1px solid #dce4ed;border-radius:10px;padding:16px;margin-top:16px;overflow-wrap:anywhere}.panel h3{margin-top:0}.panel table{width:100%;border-collapse:collapse}.panel th,.panel td{text-align:left;padding:9px;border-bottom:1px solid #e5eaf0;font-size:13px}
+.tile strong{display:block;font-size:17px;color:#123b60;margin-bottom:8px}.tile span{font-size:13px;color:#5a6877}.tile button{margin-top:12px;width:100%}.panel{display:none;background:#fff;border:1px solid #dce4ed;border-radius:10px;padding:16px;margin-top:16px;overflow-wrap:anywhere}.panel h3{margin-top:0}.table-scroll{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}.panel table{width:100%;min-width:900px;border-collapse:collapse}.panel th,.panel td{text-align:left;padding:9px;border-bottom:1px solid #e5eaf0;font-size:13px;vertical-align:top}.panel td:last-child,.panel th:first-child{white-space:nowrap}
 .status{margin-top:14px;padding:12px;background:#fff8e7;border-radius:8px;font-size:13px;line-height:1.5}
 #message{font-size:14px;line-height:1.5;margin-top:12px}
 @media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}}
@@ -141,13 +141,14 @@ async function loadModule(key){
  if(error){rows.textContent="তথ্য আনা যায়নি: "+error.message;return;}
  if(!data||!data.length){rows.textContent="এখনো কোনো তথ্য নেই।";return;}
  const table=document.createElement("table"),head=document.createElement("tr");
+ const actionHead=document.createElement("th");actionHead.textContent="Action";head.appendChild(actionHead);
  cfg.cols.forEach(c=>{const th=document.createElement("th");th.textContent=c;head.appendChild(th);});
  const thead=document.createElement("thead");thead.appendChild(head);table.appendChild(thead);
  const tbody=document.createElement("tbody");
  data.forEach(row=>{
   const tr=document.createElement("tr");
-  cfg.cols.forEach(c=>{const td=document.createElement("td");if((key==="products"||key==="classified")&&c==="image_url"&&row[c]){const img=document.createElement("img");img.src=row[c];img.alt=row.name||"Product";img.style.cssText="width:58px;height:58px;object-fit:contain";td.appendChild(img);}else{td.textContent=row[c]===null||row[c]===undefined?"":String(row[c]);}tr.appendChild(td);});
   const action=document.createElement("td");
+  cfg.cols.forEach(c=>{const td=document.createElement("td");if((key==="products"||key==="classified")&&c==="image_url"&&row[c]){const img=document.createElement("img");img.src=row[c];img.alt=row.name||"Product";img.style.cssText="width:58px;height:58px;object-fit:contain";td.appendChild(img);}else{td.textContent=row[c]===null||row[c]===undefined?"":String(row[c]);}tr.appendChild(td);});
   const archiveEntityMap={garage:"garages",products:"products",orders:"orders",payments:"payments",delivery:"delivery",commission:"commission",staff:"staff"};
   if(archiveEntityMap[key]){const id=key==="staff"?row.user_id:row.id;const archived=!!row.archived_at;const ab=document.createElement("button");ab.textContent=archived?"Restore":"Archive";ab.style.background=archived?"#087a55":"#b45309";ab.style.margin="2px";ab.onclick=()=>setArchiveRecord(archiveEntityMap[key],id,!archived,()=>loadModule(key));action.appendChild(ab);}
   if((key==="products"||key==="classified")&&!row.archived_at){
@@ -253,8 +254,7 @@ async function loadModule(key){
   }
   tr.appendChild(action);tbody.appendChild(tr);
  });
- const actionHead=document.createElement("th");actionHead.textContent="Action";head.appendChild(actionHead);
- table.appendChild(tbody);rows.replaceChildren(table);
+ table.appendChild(tbody);const scroll=document.createElement("div");scroll.className="table-scroll";scroll.appendChild(table);rows.replaceChildren(scroll);
 }
 
 function showPending(name){
