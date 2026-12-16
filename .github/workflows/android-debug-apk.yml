@@ -1,3 +1,4 @@
+# Builds the AutoCare Bangladesh Android debug APK for device testing.
 name: Build AutoCare Android APK
 
 on:
