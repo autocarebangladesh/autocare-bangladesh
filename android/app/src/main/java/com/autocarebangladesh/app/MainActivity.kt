@@ -28,11 +28,11 @@ class MainActivity : Activity() {
     private var uploadCallback: ValueCallback<Array<Uri>>? = null
 
     // Production AutoCare Bangladesh website.
-    private val homeUrl = "https://autocarebangladesh.vercel.app/"
+    private val homeUrl = "https://autocare-bangladesh.vercel.app/"
 
-    // Google's official test IDs. Replace with the owner's AdMob IDs before release.
-    private val admobAppId = "ca-app-pub-3940256099942544~3347511713"
-    private val bannerAdUnitId = "ca-app-pub-3940256099942544/9214589741"
+    // Owner's AdMob production IDs.
+    private val admobAppId = "ca-app-pub-9125528994169790~7960209357"
+    private val bannerAdUnitId = "ca-app-pub-9125528994169790/3565814561"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -86,7 +86,7 @@ class MainActivity : Activity() {
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val url = request.url
-                return if (url.scheme == "https" && url.host == "autocarebangladesh.vercel.app") {
+                return if (url.scheme == "https" && url.host == "autocare-bangladesh.vercel.app") {
                     false
                 } else {
                     startActivity(Intent(Intent.ACTION_VIEW, url))
