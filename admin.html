@@ -45,7 +45,7 @@ button{border:0;border-radius:7px;padding:11px 15px;background:#0875c9;color:whi
 </section>
 <section id="modulePanel" class="panel"><h3 id="moduleTitle">মডিউল</h3><div id="moduleResult"></div></section>
 <section id="reportPanel" class="panel"><h3>Marketplace Reports & Analytics</h3><p>রিপোর্টে ডাটাবেজে থাকা বর্তমান তথ্যের সারাংশ দেখানো হবে।</p><button type="button" onclick="loadAdminReports()">রিফ্রেশ রিপোর্ট</button><div id="reportResult" style="margin-top:14px">রিপোর্ট দেখতে বাটনে চাপ দিন।</div></section>
-<section id="archivePanel" class="panel"><h3>Archive / Restore Management</h3><p>তথ্য স্থায়ীভাবে মুছে ফেলা হয় না। Archive করলে তালিকা থেকে সরবে; প্রয়োজন হলে Restore করা যাবে।</p><div style="display:grid;gap:8px;max-width:420px;margin-bottom:12px"><label>বিভাগ<select id="archiveEntity"><option value="customers">Customer</option><option value="sellers">Seller</option><option value="garages">Garage</option><option value="garage_bookings">Garage Bookings</option><option value="products">Product</option><option value="orders">Order</option><option value="payments">Payment</option><option value="delivery">Delivery</option><option value="commission">Commission</option><option value="staff">Staff Admin</option></select></label><label><input id="includeArchived" type="checkbox" checked> Archived তথ্যও দেখান</label><button type="button" onclick="loadArchiveRecords()">তালিকা দেখুন</button></div><div id="archiveRows">বিভাগ নির্বাচন করে তালিকা দেখুন।</div></section>
+<section id="archivePanel" class="panel"><h3>Archive / Restore Management</h3><p>তথ্য স্থায়ীভাবে মুছে ফেলা হয় না। Archive করলে তালিকা থেকে সরবে; প্রয়োজন হলে Restore করা যাবে।</p><div style="display:grid;gap:8px;max-width:420px;margin-bottom:12px"><label>বিভাগ<select id="archiveEntity"><option value="customers">Customer</option><option value="sellers">Seller</option><option value="garage_bookings">Garage Bookings</option><option value="garages">Garage</option><option value="garage_bookings">Garage Bookings</option><option value="products">Product</option><option value="orders">Order</option><option value="payments">Payment</option><option value="delivery">Delivery</option><option value="commission">Commission</option><option value="staff">Staff Admin</option></select></label><label><input id="includeArchived" type="checkbox" checked> Archived তথ্যও দেখান</label><button type="button" onclick="loadArchiveRecords()">তালিকা দেখুন</button></div><div id="archiveRows">বিভাগ নির্বাচন করে তালিকা দেখুন।</div></section>
 <section id="profilePanel" class="panel"><h3>Super Admin Profile</h3><div id="profileResult">তথ্য আনার জন্য বাটনে চাপ দিন।</div></section>
 <section id="customerPanel" class="panel"><h3>Customer List</h3><div id="customerResult">তথ্য আনার জন্য বাটনে চাপ দিন।</div></section>
 <section id="sellerPanel" class="panel"><h3>Seller List ও Approval</h3><div id="sellerResult">তথ্য আনার জন্য বাটনে চাপ দিন।</div></section>
@@ -65,6 +65,7 @@ async function verifyAdmin(){
  document.getElementById("message").textContent="Super Admin পরিচয় যাচাই সফল হয়েছে।";
 }
 const MODULES={
+ vehicle_catalog:{title:"Vehicle Brand & Model",rpc:"admin_get_vehicle_catalog",cols:[]},
  classified:{title:"বিজ্ঞাপন যাচাই ও অনুমোদন",rpc:"admin_list_classified_ads",cols:["name","category","price","image_url","description","condition_label","district","contact_phone","listing_type","created_at"]},
  garage:{title:"Garage আবেদন",rpc:"admin_list_garage_applications",cols:["garage_name","owner_name","phone","district","status"]},
  garage_bookings:{title:"Garage Service Bookings",rpc:"admin_list_garage_bookings",cols:["id","garage_name","garage_district","service_type","vehicle_info","customer_phone","requested_date","status","customer_note","admin_note","created_at"]},
@@ -400,9 +401,10 @@ async function loadArchiveRecords(){
  const entity=document.getElementById("archiveEntity").value;
  const include=document.getElementById("includeArchived").checked;
  const box=document.getElementById("archiveRows");box.textContent="তথ্য আনা হচ্ছে...";
- const {data,error}=await db.rpc("admin_list_archive_records",{p_entity:entity,p_include_archived:include});
- if(error){box.textContent="তথ্য আনা যায়নি: "+error.message;return;}
- if(!data||!data.length){box.textContent="এই বিভাগে কোনো তথ্য নেই।";return;}
+ try{
+  const {data,error}=await db.rpc("admin_list_archive_records",{p_entity:entity,p_include_archived:include});
+  if(error){box.textContent="তথ্য আনা যায়নি: "+error.message;return;}
+  if(!data||!data.length){box.textContent="এই বিভাগে কোনো তথ্য নেই। বিভাগ বদলে আবার দেখুন।";return;}
  const table=document.createElement("table"),head=document.createElement("tr");
  ["নাম / পরিচয়","বিস্তারিত","Status","Action"].forEach(t=>{const th=document.createElement("th");th.textContent=t;head.appendChild(th);});
  table.appendChild(head);const body=document.createElement("tbody");
@@ -410,7 +412,8 @@ async function loadArchiveRecords(){
  [item.label,item.details,item.record_status+(item.archived_at?" (Archived)":"")].forEach(v=>{const td=document.createElement("td");td.textContent=v||"";tr.appendChild(td);});
  const td=document.createElement("td"),btn=document.createElement("button");btn.textContent=item.archived_at?"Restore":"Archive";btn.style.background=item.archived_at?"#087a55":"#b45309";
  btn.onclick=()=>setArchiveRecord(entity,item.record_id,!item.archived_at,loadArchiveRecords);td.appendChild(btn);tr.appendChild(td);body.appendChild(tr);});
- table.appendChild(body);box.replaceChildren(table);
+ table.appendChild(body);const scroll=document.createElement("div");scroll.className="table-scroll";scroll.appendChild(table);box.replaceChildren(scroll);
+ }catch(e){box.textContent="Archive / Restore চালু করা যায়নি: "+(e?.message||String(e));}
 }
 
 async function loadAdminReports(){
