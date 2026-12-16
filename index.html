@@ -102,6 +102,40 @@ footer{background:#102b46}
 @media(min-width:650px){#categoryButtons{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:420px){#categoryButtons{gap:9px}#categoryButtons .category{min-height:76px;padding:11px 9px;font-size:13px;gap:8px}}
 
+
+/* Homepage visual refresh - mobile first */
+.acb-showcase{position:relative;isolation:isolate;max-width:1160px;min-height:230px;margin:18px auto 14px;padding:34px 38px;border-radius:22px;overflow:hidden;color:#fff;background:#0b2948 url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1800&q=88') center 54%/cover no-repeat;box-shadow:0 14px 32px #102b4626}
+.acb-showcase-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#061a31f5 0%,#0a2c4be8 43%,#0a2c4b30 100%)}
+.acb-showcase-content{position:relative;z-index:1;max-width:570px}
+.acb-showcase-tag{display:inline-block;font-size:10px;letter-spacing:1.8px;font-weight:800;color:#b9dcff}
+.acb-showcase h2{color:#fff;text-align:left;font-size:clamp(27px,4vw,43px);line-height:1.12;margin:10px 0}
+.acb-showcase h2 em{font-style:normal;color:#ff5259}
+.acb-showcase p{margin:0 0 17px;color:#e3edf8;font-size:14px;line-height:1.6}
+.acb-showcase button{background:#e52532;color:white;border-radius:9px;padding:12px 21px;font-weight:800;box-shadow:0 5px 14px #0003}
+.acb-showcase button span{font-size:19px;margin-left:8px}
+.acb-quick-categories{max-width:1160px;margin:0 auto 18px;padding:0 18px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.acb-quick-categories button{min-width:0;min-height:91px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(145deg,#fff,#f1f6fc);color:#173b60;border:1px solid #dbe5ef;border-radius:14px;box-shadow:0 5px 15px #17395c0b;padding:9px 4px;transition:transform .18s,box-shadow .18s}
+.acb-quick-categories button:hover{transform:translateY(-3px);box-shadow:0 9px 20px #17395c18}
+.acb-quick-categories button span{font-size:25px;line-height:1.2}
+.acb-quick-categories button b{font-size:14px}
+.acb-quick-categories button small{font-size:10px;color:#687b8e}
+.acb-search-note{font-size:11px;color:#718196;margin:5px 3px 15px}
+.acb-search-note span{font-size:15px;color:#145b96;margin-right:4px}
+#publicProducts{scroll-margin-top:15px}
+@media(max-width:600px){
+ .acb-showcase{margin:10px 10px 12px;padding:23px 18px;min-height:205px;border-radius:16px;background-position:58% center}
+ .acb-showcase-shade{background:linear-gradient(90deg,#061a31f5 0%,#0a2c4be8 58%,#0a2c4b75 100%)}
+ .acb-showcase h2{font-size:27px;margin:8px 0}
+ .acb-showcase p{font-size:12px;max-width:270px;margin-bottom:13px}
+ .acb-showcase-tag{font-size:9px;letter-spacing:1.1px}
+ .acb-quick-categories{padding:0 10px;gap:7px;margin-bottom:13px}
+ .acb-quick-categories button{min-height:78px;border-radius:11px}
+ .acb-quick-categories button span{font-size:21px}
+ .acb-quick-categories button b{font-size:12px}
+ .acb-quick-categories button small{font-size:9px}
+}
+@media(max-width:360px){.acb-showcase{padding:20px 14px}.acb-quick-categories{gap:5px}.acb-quick-categories button{padding:7px 2px}}
+
 </style>
 </head>
 <body>
@@ -121,6 +155,21 @@ footer{background:#102b46}
 </div>
 <button id="installAppBtn" type="button" style="display:none;margin-top:14px;background:#16834a">অ্যাপ ইনস্টল করুন</button>
 </header>
+<section class="acb-showcase" aria-label="AutoCare Bangladesh পরিচিতি">
+ <div class="acb-showcase-content">
+  <span class="acb-showcase-tag">YOUR TRUSTED AUTOMOTIVE PARTNER</span>
+  <h2>গাড়ি-বাইকের যত্নে<br><em>সবকিছু এক জায়গায়</em></h2>
+  <p>অরিজিনাল পার্টস খুঁজুন, পণ্য অর্ডার করুন, গ্যারেজ সার্ভিস বুক করুন।</p>
+  <button type="button" onclick="document.getElementById('publicProducts')?.scrollIntoView({behavior:'smooth',block:'start'})">পণ্য দেখুন <span>→</span></button>
+ </div>
+ <div class="acb-showcase-shade"></div>
+</section>
+<section class="acb-quick-categories" aria-label="প্রধান ক্যাটাগরি">
+ <button type="button" data-category="গাড়ির পার্টস"><span>🚘</span><b>Cars</b><small>গাড়ির পার্টস</small></button>
+ <button type="button" data-category="বাইক পার্টস"><span>🏍️</span><b>Bikes</b><small>বাইকের পার্টস</small></button>
+ <button type="button" data-category="গ্যারেজ সার্ভিস"><span>🔧</span><b>Garage</b><small>সার্ভিস বুকিং</small></button>
+ <button type="button" data-category="ইঞ্জিন অয়েল"><span>🛢️</span><b>Auto Parts</b><small>অয়েল ও এক্সেসরিজ</small></button>
+</section>
 <section id="accountBar" style="display:none;max-width:900px;margin:12px auto;padding:10px 16px;background:#eaf3fb;border:1px solid #cbdced;border-radius:10px;align-items:center;justify-content:space-between;gap:10px">
 <div><b id="accountUserName">ব্যবহারকারী</b><div id="accountRoleLabel" style="font-size:12px;color:#526579;margin-top:3px">অ্যাকাউন্ট</div></div>
 <div style="position:relative"><button type="button" aria-label="অ্যাকাউন্ট মেনু" onclick="toggleAccountThreeDotMenu()" style="font-size:25px;line-height:1;padding:5px 13px;background:#245b91">⋮</button>
@@ -136,6 +185,7 @@ footer{background:#102b46}
 <div class="container">
 
 <input class="search" id="search" placeholder="পণ্য বা সার্ভিস খুঁজুন...">
+<div class="acb-search-note"><span>⌕</span> পণ্য, গাড়ির পার্টস, ইঞ্জিন অয়েল ও সার্ভিস খুঁজুন</div>
 
 <h2>সাম্প্রতিক পণ্য</h2>
 <div class="product-toolbar">
