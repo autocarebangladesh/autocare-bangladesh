@@ -489,7 +489,7 @@ async function loadWebsiteImages(){
  title.textContent="Website Design & Images";
  result.innerHTML='<p>এখান থেকে ওয়েবসাইটের ব্যানার, লোগো ও ক্যাটাগরির ছবি পরিবর্তন করতে পারবেন। JPG, PNG বা WebP; সর্বোচ্চ ৫ MB। ছবি আপলোড করে সংরক্ষণ চাপুন।</p><div id="websiteAssetRows" style="display:grid;gap:14px"></div><p id="websiteAssetStatus" role="status" aria-live="polite"></p>';
  panel.style.display="block";panel.scrollIntoView({behavior:"smooth",block:"start"});
- const slots=[["hero","হোমপেজের বড় ব্যানার ছবি"],["logo","ওয়েবসাইটের লোগো"],["category-bike","বাইক পার্টস ক্যাটাগরি"],["category-car","কার পার্টস ক্যাটাগরি"],["category-oil","ইঞ্জিন অয়েল ক্যাটাগরি"],["category-tyre","টায়ার ক্যাটাগরি"],["category-garage","গ্যারেজ ক্যাটাগরি"],["category-other","অন্যান্য ক্যাটাগরি"]];
+ const slots=[["logo","ওয়েবসাইটের লোগো"],["category-bike","বাইক পার্টস ক্যাটাগরি"],["category-car","কার পার্টস ক্যাটাগরি"],["category-oil","ইঞ্জিন অয়েল ক্যাটাগরি"],["category-tyre","টায়ার ও ব্যাটারি ক্যাটাগরি"],["category-garage","গ্যারেজ সার্ভিস ক্যাটাগরি"],["category-other","টুলস ও এক্সেসরিজ ক্যাটাগরি"]];
  const host=document.getElementById("websiteAssetRows"),status=document.getElementById("websiteAssetStatus");
  const loaded=await db.from("site_assets").select("asset_key,image_url");
  if(loaded.error){status.textContent="ছবির তালিকা আনা যায়নি: "+loaded.error.message;return;}
