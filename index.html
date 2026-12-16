@@ -51,9 +51,16 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <p>বাংলাদেশের অটোমোটিভ মার্কেটপ্লেস</p>
 <button id="installAppBtn" type="button" style="display:none;margin-top:14px;background:#16834a">অ্যাপ ইনস্টল করুন</button>
 </header>
-<section id="accountBar" style="display:none;max-width:900px;margin:12px auto;padding:12px 16px;background:#eaf3fb;border:1px solid #cbdced;border-radius:10px;align-items:center;justify-content:space-between;gap:10px">
-<div><b id="accountRoleLabel">অ্যাকাউন্ট</b><div id="accountEmailLabel" style="font-size:12px;color:#526579;margin-top:4px"></div></div>
-<div style="display:flex;gap:7px;flex-wrap:wrap"><button type="button" onclick="logoutCurrentAccount()" style="background:#a33b3b">Logout</button></div>
+<section id="accountBar" style="display:none;max-width:900px;margin:12px auto;padding:10px 16px;background:#eaf3fb;border:1px solid #cbdced;border-radius:10px;align-items:center;justify-content:space-between;gap:10px">
+<div><b id="accountUserName">ব্যবহারকারী</b><div id="accountRoleLabel" style="font-size:12px;color:#526579;margin-top:3px">অ্যাকাউন্ট</div></div>
+<div style="position:relative"><button type="button" aria-label="অ্যাকাউন্ট মেনু" onclick="toggleAccountThreeDotMenu()" style="font-size:25px;line-height:1;padding:5px 13px;background:#245b91">⋮</button>
+<div id="accountThreeDotMenu" style="display:none;position:absolute;right:0;top:42px;z-index:100;min-width:205px;background:#fff;border:1px solid #cbdced;border-radius:10px;box-shadow:0 6px 20px #102b4630;padding:8px">
+<button class="full" style="margin:2px 0;text-align:left" onclick="openAccountProfile()">👤 Profile</button>
+<button class="full" style="margin:2px 0;text-align:left" onclick="accountMenuGo('orders')">🛒 My Orders</button>
+<button class="full" style="margin:2px 0;text-align:left" onclick="openAccountSettings()">⚙️ Settings</button>
+<div style="height:1px;background:#e3e9ef;margin:8px 0"></div>
+<button class="full" style="margin:2px 0;text-align:left;background:#a33b3b" onclick="logoutCurrentAccount()">↪ Logout</button>
+</div></div>
 </section>
 
 <div class="container">
@@ -845,9 +852,36 @@ async function refreshAccountBar(user=null){
   return;
  }
  const labels={seller:"Seller Dashboard",garage:"Garage Dashboard"};
- document.getElementById("accountRoleLabel").textContent=labels[profile.role];
- document.getElementById("accountEmailLabel").textContent=user.phone||"";
- bar.style.display=profile.role==="seller"?"none":"flex";applyRoleSections(profile.role);
+ const meta=user.user_metadata||{};
+ document.getElementById("accountUserName").textContent=meta.full_name||meta.name||user.phone||"ব্যবহারকারী";
+ document.getElementById("accountRoleLabel").textContent=labels[profile.role]+" · "+(user.phone||"");
+ bar.style.display="flex";applyRoleSections(profile.role);
+}
+function toggleAccountThreeDotMenu(){
+ const menu=document.getElementById("accountThreeDotMenu");
+ if(menu)menu.style.display=menu.style.display==="block"?"none":"block";
+}
+function closeAccountThreeDotMenu(){
+ const menu=document.getElementById("accountThreeDotMenu");
+ if(menu)menu.style.display="none";
+}
+function openAccountProfile(){
+ closeAccountThreeDotMenu();
+ const userName=document.getElementById("accountUserName")?.textContent||"ব্যবহারকারী";
+ const role=document.getElementById("accountRoleLabel")?.textContent||"";
+ alert("Profile\\nনাম: "+userName+"\\n"+role);
+}
+function accountMenuGo(section){
+ closeAccountThreeDotMenu();
+ if(section==="orders"){
+  const target=document.getElementById("sellerOrdersSection")||document.getElementById("garageOwnerBookings");
+  if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
+  else document.getElementById("sellerDashboardSection")?.scrollIntoView({behavior:"smooth",block:"start"});
+ }
+}
+function openAccountSettings(){
+ closeAccountThreeDotMenu();
+ alert("Account Settings\\nনিরাপত্তার জন্য Password পরিবর্তন/রিসেট করতে Admin-এর সহায়তা নিন।");
 }
 async function logoutCurrentAccount(){
  if(!db)return;
