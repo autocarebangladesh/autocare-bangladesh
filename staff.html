@@ -10,6 +10,7 @@
 header{background:#102b46;color:#fff;padding:18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 header h1{font-size:20px;margin:0}header p{font-size:13px;margin:5px 0 0}
 button,select,input{font:inherit}button{border:0;border-radius:7px;background:#0875c9;color:#fff;padding:10px 13px;cursor:pointer}
+.header-menu{position:relative}.header-menu>button{font-size:25px;background:#eaf2ff;color:#123b78;border:1px solid #cbdced;padding:4px 13px}.header-menu-list{display:none;position:absolute;right:0;top:45px;z-index:1000;width:235px;max-height:75vh;overflow:auto;background:#fff;color:#172b40;border:1px solid #cbdced;border-radius:10px;box-shadow:0 8px 24px #102b4630;padding:8px}.header-menu-list button{display:block;width:100%;text-align:left;margin:2px 0;background:#f3f7fc;color:#123b60}.header-menu-list .menu-logout{background:#a33b3b;color:#fff}
 .logout{background:#fff;color:#102b46}.wrap{max-width:1100px;margin:auto;padding:16px}
 .welcome,.tile,.panel{background:#fff;border:1px solid #e0e6ed;border-radius:11px;padding:16px;margin-bottom:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
@@ -21,7 +22,7 @@ td select,td input{max-width:160px;padding:7px;border:1px solid #ccd4dd;border-r
 @media(max-width:520px){.wrap{padding:10px}.welcome,.tile,.panel{padding:12px}}
 </style></head>
 <body>
-<header><div><h1>AutoCare Bangladesh</h1><p>Staff Admin Dashboard</p></div><button class="logout" onclick="logout()">Logout</button></header>
+<header><div><h1>AutoCare Bangladesh</h1><p>Staff Admin Dashboard</p></div><div class="header-menu"><button type="button" aria-label="Staff menu" onclick="toggleHeaderMenu()">⋮</button><div id="headerMenu" class="header-menu-list"><button onclick="headerGo('dashboard')">🏠 Staff Dashboard</button><button onclick="openPanel('productsPanel');toggleHeaderMenu()">📦 পণ্য পরিচালনা</button><button onclick="openPanel('ordersPanel');toggleHeaderMenu()">🧾 অর্ডার পরিচালনা</button><button onclick="openPanel('deliveryPanel');toggleHeaderMenu()">🚚 ডেলিভারি</button><button onclick="openPanel('paymentsPanel');toggleHeaderMenu()">💳 পেমেন্ট যাচাই</button><button class="menu-logout" onclick="logout()">↪ Logout</button></div></div></header>
 <main class="wrap">
 <section class="welcome"><b>Staff Admin</b><div id="identity" class="note">অ্যাকাউন্ট যাচাই হচ্ছে...</div><div id="message" class="msg"></div></section>
 <section class="grid">
@@ -35,6 +36,8 @@ td select,td input{max-width:160px;padding:7px;border:1px solid #ccd4dd;border-r
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+function toggleHeaderMenu(){const m=document.getElementById("headerMenu");if(m)m.style.display=m.style.display==="block"?"none":"block";}
+function headerGo(where){toggleHeaderMenu();if(where==="dashboard")document.querySelector(".wrap")?.scrollIntoView({behavior:"smooth",block:"start"});}
 const SUPABASE_URL="https://onhxgrhehktthnzjorhs.supabase.co";
 const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJIUzI1NiIsInR5cCI6ImFub24iLCJpYXQiOjE3OTcwMjE5NDYsImV4cCI6MjExMjU5Nzk0Nn0.rLDUnF6C7bGaZ4-KEARYxstl8qNq3yNux16vNtU3pP0";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{ auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage } });
