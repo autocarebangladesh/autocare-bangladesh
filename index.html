@@ -752,6 +752,45 @@ function openLogin(role) {
   document.getElementById("loginTitle").innerText=role.replace("_"," ").toUpperCase()+" LOGIN";
   document.getElementById("message").innerText="";
 }
+function closeLogin(){document.getElementById("loginModal").style.display="none";}
+function openGarageRegister(){document.getElementById("garageModal").style.display="flex";document.getElementById("garageMessage").innerText="";}
+function closeGarageRegister(){document.getElementById("garageModal").style.display="none";}
+async function submitGarageApplication(){
+ const email=document.getElementById("garageEmail").value.trim(),password=document.getElementById("garagePassword").value;
+ const garage=document.getElementById("garageName").value.trim(),owner=document.getElementById("garageOwner").value.trim();
+ const phone=document.getElementById("garagePhone").value.trim(),district=document.getElementById("garageDistrict").value.trim(),address=document.getElementById("garageAddress").value.trim();
+ const message=document.getElementById("garageMessage");
+ if(!email||!password||!garage||!owner||!phone||!district||!address){message.innerText="সব তথ্য পূরণ করুন।";return;}
+ message.innerText="লগইন ও আবেদন জমা হচ্ছে...";
+ const {data:loginData,error}=await db.auth.signInWithPassword({email,password});
+ if(error){message.innerText="লগইন হয়নি: "+error.message;return;}
+ const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",loginData.user.id).maybeSingle();
+ if(profileError||!profile||profile.role!=="customer"||profile.archived_at){await db.auth.signOut();message.innerText="সক্রিয় Customer অ্যাকাউন্ট দিয়ে আবেদন করুন। Archived বা অন্য Role-এর অ্যাকাউন্ট গ্রহণযোগ্য নয়।";return;}
+ const {error:applyError}=await db.rpc("acb_submit_garage_application_v2",{p_garage_name:garage,p_owner_name:owner,p_phone:phone,p_district:district,p_address:address});
+ if(applyError){message.innerText="আবেদন জমা হয়নি: "+applyError.message;return;}
+ message.innerText="গ্যারেজ আবেদন জমা হয়েছে। Admin অনুমোদনের অপেক্ষায় থাকুন। Status: pending";
+}
+function openSellerRegister(){document.getElementById("sellerModal").style.display="flex";document.getElementById("sellerMessage").innerText="";}
+function closeSellerRegister(){document.getElementById("sellerModal").style.display="none";}
+async function submitSellerApplication(){
+ const email=document.getElementById("sellerEmail").value.trim();
+ const password=document.getElementById("sellerPassword").value;
+ const message=document.getElementById("sellerMessage");
+ const shop=document.getElementById("sellerShop").value.trim();
+ const owner=document.getElementById("sellerOwner").value.trim();
+ const phone=document.getElementById("sellerPhone").value.trim();
+ const district=document.getElementById("sellerDistrict").value.trim();
+ const address=document.getElementById("sellerAddress").value.trim();
+ if(!email||!password||!shop||!owner||!phone||!district||!address){message.innerText="সব তথ্য পূরণ করুন।";return;}
+ message.innerText="লগইন ও আবেদন জমা হচ্ছে...";
+ const {data:loginData,error}=await db.auth.signInWithPassword({email,password});
+ if(error){message.innerText="লগইন হয়নি: "+error.message;return;}
+ const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",loginData.user.id).maybeSingle();
+ if(profileError||!profile||profile.role!=="customer"||profile.archived_at){await db.auth.signOut();message.innerText="সক্রিয় Customer অ্যাকাউন্ট দিয়ে আবেদন করুন। Archived বা অন্য Role-এর অ্যাকাউন্ট গ্রহণযোগ্য নয়।";return;}
+ const {error:applyError}=await db.rpc("acb_submit_seller_application_v2",{p_shop_name:shop,p_owner_name:owner,p_phone:phone,p_district:district,p_address:address});
+ if(applyError){message.innerText="আবেদন জমা হয়নি: "+applyError.message;return;}
+ message.innerText="আবেদন জমা হয়েছে। Admin অনুমোদনের অপেক্ষায় থাকুন। Status: pending";
+}
 async function login() {
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
