@@ -92,6 +92,16 @@ footer{background:#102b46}
 .product-stock-pill{display:inline-block;background:#e8f6ed;color:#187341;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:700}.product-stock-pill.out{background:#fff0f0;color:#a33}
 @media(min-width:700px){.acb-fitment{grid-template-columns:1fr 1fr;align-items:center;padding:22px 25px}.acb-fitment-fields{grid-template-columns:1fr 1fr}.acb-fitment-fields button{grid-column:auto}}
 
+
+/* Category section: placed in the main discovery area, not in the top header */
+#categoryButtons{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:16px 0 26px}
+#categoryButtons .category{position:relative;display:flex;align-items:center;gap:12px;min-height:88px;padding:15px;text-align:left;border:1px solid #dce6f0;border-radius:16px!important;background:linear-gradient(145deg,#fff,#f6f9fd);box-shadow:0 6px 18px #17395c0b;font-size:15px;transition:transform .18s,border-color .18s,box-shadow .18s}
+#categoryButtons .category:hover{transform:translateY(-3px);border-color:#8bb5df;background:#fff;box-shadow:0 10px 24px #17395c15}
+#categoryButtons .category::first-letter{font-size:27px}
+#categoryButtons .category-all{justify-content:center;text-align:center;background:#eaf3fc;border-color:#b8d0e7;color:#174b78}
+@media(min-width:650px){#categoryButtons{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){#categoryButtons{gap:9px}#categoryButtons .category{min-height:76px;padding:11px 9px;font-size:13px;gap:8px}}
+
 </style>
 </head>
 <body>
@@ -112,13 +122,6 @@ footer{background:#102b46}
 </div>
 <button id="installAppBtn" type="button" style="display:none;margin-top:14px;background:#16834a">অ্যাপ ইনস্টল করুন</button>
 </header>
-<nav aria-label="দ্রুত ক্যাটাগরি" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;max-width:1000px;margin:14px auto;padding:0 12px">
-<button type="button" onclick="document.querySelector('[data-category=&quot;গাড়ি ও বাইক&quot;]')?.click()" style="background:#edf4ff;color:#123b78;border:1px solid #cbdced;border-radius:12px;padding:12px 4px;font-weight:700"><span style="display:block;font-size:25px">🚘</span>গাড়ি</button>
-<button type="button" onclick="document.querySelector('[data-category=&quot;বাইক পার্টস&quot;]')?.click()" style="background:#edf4ff;color:#123b78;border:1px solid #cbdced;border-radius:12px;padding:12px 4px;font-weight:700"><span style="display:block;font-size:25px">🏍️</span>বাইক</button>
-<button type="button" onclick="document.querySelector('[data-category=&quot;গ্যারেজ সার্ভিস&quot;]')?.click()" style="background:#edf4ff;color:#123b78;border:1px solid #cbdced;border-radius:12px;padding:12px 4px;font-weight:700"><span style="display:block;font-size:25px">🏠</span>গ্যারেজ</button>
-<button type="button" onclick="document.querySelector('[data-category=&quot;গাড়ির পার্টস&quot;]')?.click()" style="background:#edf4ff;color:#123b78;border:1px solid #cbdced;border-radius:12px;padding:12px 4px;font-weight:700"><span style="display:block;font-size:25px">⚙️</span>পার্টস</button>
-</nav>
-
 <section class="acb-hero" aria-label="AutoCare পরিচিতি">
  <div class="acb-hero-inner"><div class="acb-hero-copy">
   <div class="eyebrow">AUTOCARE BANGLADESH</div>
