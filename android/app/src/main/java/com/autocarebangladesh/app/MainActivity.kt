@@ -16,7 +16,7 @@ class MainActivity : Activity() {
     private var uploadCallback: ValueCallback<Array<Uri>>? = null
 
     // Keep this URL aligned with the production AutoCare Bangladesh website.
-    private val homeUrl = "https://auto-care-bangladesh.vercel.app/"
+    private val homeUrl = "https://autocare-bangladesh.vercel.app/"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,7 +33,7 @@ class MainActivity : Activity() {
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val url = request.url
-                return if (url.scheme == "https" && (url.host == "auto-care-bangladesh.vercel.app" || url.host?.endsWith(".vercel.app") == true)) {
+                return if (url.scheme == "https" && url.host == "autocare-bangladesh.vercel.app") {
                     false
                 } else {
                     startActivity(Intent(Intent.ACTION_VIEW, url))
