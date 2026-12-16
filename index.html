@@ -755,6 +755,15 @@ function openLogin(role) {
 function closeLogin(){document.getElementById("loginModal").style.display="none";}
 function openGarageRegister(){document.getElementById("garageModal").style.display="flex";document.getElementById("garageMessage").innerText="";}
 function closeGarageRegister(){document.getElementById("garageModal").style.display="none";}
+async function authenticateApplicationAccount(email,password){
+ if(!db)throw new Error("Supabase সংযোগ পাওয়া যাচ্ছে না।");
+ const existing=await db.auth.signInWithPassword({email,password});
+ if(!existing.error&&existing.data?.session)return existing.data;
+ const created=await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin}});
+ if(created.error)throw new Error("অ্যাকাউন্ট তৈরি/প্রবেশ করা যায়নি। Email ও Password যাচাই করুন। "+created.error.message);
+ if(!created.data?.session)throw new Error("অ্যাকাউন্ট তৈরি হয়েছে। Email verification চালু থাকলে ইমেইল যাচাই করে একই ফর্মে আবার আবেদন জমা দিন।");
+ return created.data;
+}
 async function submitGarageApplication(){
  const email=document.getElementById("garageEmail").value.trim(),password=document.getElementById("garagePassword").value;
  const garage=document.getElementById("garageName").value.trim(),owner=document.getElementById("garageOwner").value.trim();
@@ -763,17 +772,9 @@ async function submitGarageApplication(){
  if(!email||!password||password.length<6||!garage||!owner||!phone||!district||!address){message.innerText="সব তথ্য পূরণ করুন। Password কমপক্ষে ৬ অক্ষরের হতে হবে।";return;}
  if(!db){message.innerText="Supabase সংযোগ পাওয়া যাচ্ছে না।";return;}
  message.innerText="Garage অ্যাকাউন্ট তৈরি/যাচাই হচ্ছে...";
- let authData=null,authError=null;
- const signup=await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin}});
- authData=signup.data;authError=signup.error;
- if(authError){
-  const already=authError.code==="user_already_exists"||/already registered|already exists/i.test(authError.message||"");
-  if(!already){message.innerText="অ্যাকাউন্ট তৈরি হয়নি: "+authError.message;return;}
-  const loginResult=await db.auth.signInWithPassword({email,password});
-  authData=loginResult.data;authError=loginResult.error;
- }
- if(authError){message.innerText="অ্যাকাউন্টে প্রবেশ হয়নি। Email/Password সঠিক কিনা দেখুন। "+authError.message;return;}
- if(!authData?.session){message.innerText="অ্যাকাউন্ট তৈরি হয়েছে। Email verification চালু থাকলে ইমেইল যাচাই করে এই ফর্মে আবার Email ও Password দিয়ে আবেদন জমা দিন।";return;}
+ let authData;
+ try{authData=await authenticateApplicationAccount(email,password);}
+ catch(error){message.innerText=error.message;return;}
  const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",authData.user.id).maybeSingle();
  if(profileError||!profile||profile.role!=="customer"||profile.archived_at){await db.auth.signOut();message.innerText="নতুন/সক্রিয় আবেদন অ্যাকাউন্ট যাচাই করা যায়নি। Admin-এর সঙ্গে যোগাযোগ করুন।";return;}
  message.innerText="Garage আবেদন জমা হচ্ছে...";
@@ -796,17 +797,9 @@ async function submitSellerApplication(){
  if(!email||!password||password.length<6||!shop||!owner||!phone||!district||!address){message.innerText="সব তথ্য পূরণ করুন। Password কমপক্ষে ৬ অক্ষরের হতে হবে।";return;}
  if(!db){message.innerText="Supabase সংযোগ পাওয়া যাচ্ছে না।";return;}
  message.innerText="Seller অ্যাকাউন্ট তৈরি/যাচাই হচ্ছে...";
- let authData=null,authError=null;
- const signup=await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin}});
- authData=signup.data;authError=signup.error;
- if(authError){
-  const already=authError.code==="user_already_exists"||/already registered|already exists/i.test(authError.message||"");
-  if(!already){message.innerText="অ্যাকাউন্ট তৈরি হয়নি: "+authError.message;return;}
-  const loginResult=await db.auth.signInWithPassword({email,password});
-  authData=loginResult.data;authError=loginResult.error;
- }
- if(authError){message.innerText="অ্যাকাউন্টে প্রবেশ হয়নি। Email/Password সঠিক কিনা দেখুন। "+authError.message;return;}
- if(!authData?.session){message.innerText="অ্যাকাউন্ট তৈরি হয়েছে। Email verification চালু থাকলে ইমেইল যাচাই করে এই ফর্মে আবার Email ও Password দিয়ে আবেদন জমা দিন।";return;}
+ let authData;
+ try{authData=await authenticateApplicationAccount(email,password);}
+ catch(error){message.innerText=error.message;return;}
  const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",authData.user.id).maybeSingle();
  if(profileError||!profile||profile.role!=="customer"||profile.archived_at){await db.auth.signOut();message.innerText="নতুন/সক্রিয় আবেদন অ্যাকাউন্ট যাচাই করা যায়নি। Admin-এর সঙ্গে যোগাযোগ করুন।";return;}
  message.innerText="Seller আবেদন জমা হচ্ছে...";
