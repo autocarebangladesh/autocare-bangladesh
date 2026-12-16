@@ -604,7 +604,7 @@ async function loadPublicProducts(){
  if(error){host.textContent="পণ্য লোড হয়নি। অনুগ্রহ করে পরে চেষ্টা করুন।";console.error(error);return;}
  publicProductCache=data||[];renderPublicProducts(document.getElementById("search").value);
 }
-document.getElementById("search").addEventListener("input",e=>{renderPublicProducts(e.target.value);renderClassifiedAds(e.target.value);});
+document.getElementById("search").addEventListener("input",e=>{selectedProductCategory="";document.querySelectorAll("#categoryButtons [data-category]").forEach(button=>{button.style.outline="none";button.setAttribute("aria-pressed","false");});renderPublicProducts(e.target.value);renderClassifiedAds(e.target.value);});
 
 window.addEventListener("load",async()=>{
  try{
