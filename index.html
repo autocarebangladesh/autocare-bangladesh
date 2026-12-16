@@ -119,8 +119,7 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <h2 style="margin:0 0 8px">🔧 গ্যারেজ সার্ভিস বুকিং</h2>
 <p style="font-size:14px;text-align:center">অনুমোদিত গ্যারেজ নির্বাচন করে সার্ভিসের অনুরোধ পাঠান।</p>
 <button class="full" onclick="openGarageBooking()">গ্যারেজ সার্ভিস বুক করুন</button>
-<button class="full" style="background:#16834a" onclick="loadMyGarageBookings()">আমার গ্যারেজ বুকিং দেখুন</button>
-<div id="myGarageBookings" style="margin-top:10px"></div>
+<p style="font-size:13px;color:#555">বুকিং জমা দেওয়ার পর পাওয়া Booking ID ও মোবাইল নম্বর দিয়ে নিচে বুকিং ট্র্যাক করুন।</p>
 </section>
 <div class="modal" id="sellerProductModal"><div class="modal-box" style="max-height:90vh;overflow:auto">
 <h2>নতুন পণ্য জমা দিন</h2>
@@ -475,27 +474,7 @@ async function loadGarageOwnerBookings(){
   host.appendChild(card);
  });
 }
-async function loadGarageFinance(){
- const host=document.getElementById("garageFinanceReport");host.textContent="আয়-ব্যয়ের হিসাব লোড হচ্ছে...";
- const {data:{user},error:userError}=await db.auth.getUser();
- if(userError||!user){host.textContent="আগে Garage Login করুন।";return;}
- const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",user.id).maybeSingle();
- if(profileError||!profile||profile.role!=="garage"||profile.archived_at){host.textContent="এই সুবিধাটি সক্রিয় Garage account-এর জন্য।";return;}
- const {data,error}=await db.rpc("garage_list_my_finance_entries");
- if(error){host.textContent="রিপোর্ট পাওয়া যায়নি। SQL migration চালু হয়েছে কি না যাচাই করুন: "+error.message;return;}
- if(!data||!data.length){host.textContent="এখনো কোনো হিসাব যোগ করা হয়নি।";return;}
- const t=data[0],summary=document.createElement("div");summary.style.cssText="background:white;border:1px solid #dce4ed;border-radius:8px;padding:12px;margin-bottom:10px";
- summary.textContent="মোট আয়: ৳"+Number(t.total_income).toLocaleString("en-BD")+" | মোট ব্যয়: ৳"+Number(t.total_expense).toLocaleString("en-BD")+" | নিট: ৳"+Number(t.net_amount).toLocaleString("en-BD");host.replaceChildren(summary);
- data.forEach(e=>{const card=document.createElement("article");card.style.cssText="background:white;border:1px solid #e0e6ed;border-radius:8px;padding:10px;margin:7px 0";const title=document.createElement("b");title.textContent=(e.entry_type==="income"?"আয়":"ব্যয়")+" — ৳"+Number(e.amount).toLocaleString("en-BD");const detail=document.createElement("p");detail.textContent=(e.entry_date||"")+" | "+(e.description||"বিবরণ নেই");card.append(title,detail);host.appendChild(card);});
-}
-async function addGarageFinanceEntry(){
- const type=document.getElementById("garageFinanceType").value,amount=Number(document.getElementById("garageFinanceAmount").value),description=document.getElementById("garageFinanceDescription").value.trim(),date=document.getElementById("garageFinanceDate").value||null;
- if(!Number.isFinite(amount)||amount<=0){alert("সঠিক টাকার পরিমাণ দিন।");return;}
- const {error}=await db.rpc("garage_add_my_finance_entry",{p_entry_type:type,p_amount:amount,p_description:description,p_entry_date:date});
- if(error){alert("হিসাব সংরক্ষণ হয়নি: "+error.message);return;}
- document.getElementById("garageFinanceAmount").value="";document.getElementById("garageFinanceDescription").value="";await loadGarageFinance();
-}
-async async function submitGarageBooking(){
+async function submitGarageBooking(){
  const msg=document.getElementById("garageBookingMessage");
  const garage=document.getElementById("bookingGarage").value;
  const service=document.getElementById("bookingService").value.trim();
