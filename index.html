@@ -150,7 +150,7 @@ footer{background:#102b46}
 .acb-quick-categories button{min-height:83px;border-radius:13px}
 .acb-quick-categories button span{font-size:25px}
 .acb-quick-categories button b{font-size:12px;text-align:center}
-@media(max-width:650px){.acb-showcase{min-height:270px;padding:24px 18px;margin:10px 10px 11px}.acb-showcase-content{max-width:100%}.acb-showcase h2{font-size:28px}.acb-showcase p{font-size:12px}.acb-hero-search-slot .search{height:50px;font-size:14px}.acb-quick-categories{grid-template-columns:repeat(3,minmax(0,1fr));padding:0 10px;gap:8px}.acb-quick-categories button{min-height:76px}.acb-quick-categories button b{font-size:11px}}
+@media(max-width:650px){.acb-home-search{width:calc(100% - 20px);margin:9px auto 11px}.acb-home-search .search{height:48px;font-size:14px}.acb-quick-categories{grid-template-columns:repeat(3,minmax(0,1fr));padding:0 10px;gap:8px}.acb-quick-categories button{min-height:76px}.acb-quick-categories button b{font-size:11px}}
 @media(max-width:360px){.acb-showcase{padding:20px 14px}.acb-quick-categories{gap:6px}}
 </style>
 </head>
@@ -171,15 +171,7 @@ footer{background:#102b46}
 </div>
 <button id="installAppBtn" type="button" style="display:none;margin-top:14px;background:#16834a">অ্যাপ ইনস্টল করুন</button>
 </header>
-<section class="acb-showcase" aria-label="AutoCare Bangladesh পরিচিতি">
- <div class="acb-showcase-content">
-  <span class="acb-showcase-tag">AUTOCARE BANGLADESH MARKETPLACE</span>
-  <h2>আপনার গাড়ি-বাইকের<br><em>সব সমাধান এক জায়গায়</em></h2>
-  <p>পার্টস কিনুন, ইঞ্জিন অয়েল খুঁজুন, গ্যারেজ সার্ভিস বুক করুন।</p>
-  <div id="acbHeroSearchSlot" class="acb-hero-search-slot"></div>
- </div>
- <div class="acb-showcase-shade"></div>
-</section>
+<div id="acbHeroSearchSlot" class="acb-hero-search-slot acb-home-search"></div>
 <section class="acb-quick-categories" aria-label="প্রধান ক্যাটাগরি">
  <button type="button" data-category="বাইক পার্টস"><span>🏍️</span><b>বাইক পার্টস</b></button>
  <button type="button" data-category="গাড়ির পার্টস"><span>🚘</span><b>কার পার্টস</b></button>
