@@ -1341,7 +1341,7 @@ async function acbLoadManagedSiteAssets(){
   if(hero&&assets.hero)hero.style.backgroundImage="url("+JSON.stringify(assets.hero)+")";
   const logo=document.querySelector('header h1 img');
   if(logo&&assets.logo)logo.src=assets.logo;
-  const map={"বাইক পার্টস":"category-bike","গাড়ির পার্টস":"category-car","ইঞ্জিন অয়েল":"category-oil","টায়ার ও ব্যাটারি":"category-tyre","গ্যারেজ":"category-garage","অন্যান্য":"category-other"};
+  const map={"বাইক পার্টস":"category-bike","গাড়ির পার্টস":"category-car","ইঞ্জিন অয়েল":"category-oil","টায়ার ও ব্যাটারি":"category-tyre","গ্যারেজ সার্ভিস":"category-garage","টুলস ও এক্সেসরিজ":"category-other"};
   document.querySelectorAll(".acb-quick-categories button[data-category]").forEach(button=>{
    const key=map[button.getAttribute("data-category")],url=assets[key],slot=button.querySelector("span");
    if(!url||!slot)return;
