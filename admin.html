@@ -149,9 +149,9 @@ async function loadModule(key){
  data.forEach(row=>{
   const tr=document.createElement("tr");
   const action=document.createElement("td");
-  cfg.cols.forEach(c=>{const td=document.createElement("td");if((key==="products"||key==="classified")&&c==="image_url"&&row[c]){const img=document.createElement("img");img.src=row[c];img.alt=row.name||"Product";img.style.cssText="width:58px;height:58px;object-fit:contain";td.appendChild(img);}else{td.textContent=row[c]===null||row[c]===undefined?"":String(row[c]);}tr.appendChild(td);});
+  cfg.cols.forEach(c=>{const td=document.createElement("td");if((key==="products"||key==="classified")&&c==="image_url"&&row[c]){const img=document.createElement("img");img.src=row[c];img.alt=row.name||"Product";img.style.cssText="width:96px;height:96px;object-fit:contain;object-position:center;background:#f3f6fa;border:1px solid #e2e8f0;border-radius:8px;padding:4px";img.loading="lazy";td.appendChild(img);}else{td.textContent=row[c]===null||row[c]===undefined?"":String(row[c]);}tr.appendChild(td);});
   const archiveEntityMap={garage:"garages",products:"products",orders:"orders",payments:"payments",delivery:"delivery",commission:"commission",staff:"staff"};
-  if(archiveEntityMap[key]){const id=key==="staff"?row.user_id:row.id;const archived=!!row.archived_at;const ab=document.createElement("button");ab.textContent=archived?"Restore":"Archive";ab.style.background=archived?"#087a55":"#b45309";ab.style.margin="2px";ab.onclick=()=>setArchiveRecord(archiveEntityMap[key],id,!archived,()=>loadModule(key));action.appendChild(ab);}
+  if(archiveEntityMap[key]){const id=key==="staff"?row.user_id:row.id;const archived=!!row.archived_at;const ab=document.createElement("button");ab.textContent=archived?"Restore":(key==="products"?"Delete (ফিরিয়ে আনা যাবে)":"Archive");ab.style.background=archived?"#087a55":"#b45309";ab.style.margin="2px";ab.onclick=()=>{if(!archived&&key==="products"&&!confirm("এই পণ্যটি ওয়েবসাইট থেকে সরিয়ে Archive করবেন? Archive / Restore থেকে পরে ফিরিয়ে আনতে পারবেন।"))return;setArchiveRecord(archiveEntityMap[key],id,!archived,()=>loadModule(key));};action.appendChild(ab);}
   if((key==="products"||key==="classified")&&!row.archived_at){
    const edit=document.createElement("button");
    edit.textContent=key==="classified"?"বিজ্ঞাপন Edit":"Edit পণ্য";
