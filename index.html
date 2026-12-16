@@ -237,7 +237,7 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <div class="modal" id="sellerModal">
 <div class="modal-box">
 <h2>Seller Registration</h2>
-<p style="font-size:13px;color:#555">আপনার Customer Email ও Password দিয়ে লগইন করে দোকানের তথ্য জমা দিন।</p>
+<p style="font-size:13px;color:#555">নতুন Seller অ্যাকাউন্ট তৈরি করুন অথবা আগে তৈরি করা Seller আবেদন অ্যাকাউন্ট দিয়ে আবেদন করুন।</p>
 <input type="email" id="sellerEmail" placeholder="Email">
 <input type="password" id="sellerPassword" placeholder="Password">
 <input id="sellerShop" placeholder="দোকানের নাম">
@@ -251,7 +251,7 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 </div></div>
 <div class="modal" id="garageModal"><div class="modal-box">
 <h2>Garage Registration</h2>
-<p style="font-size:13px;color:#555">আপনার Customer Email ও Password দিয়ে লগইন করে গ্যারেজের তথ্য জমা দিন।</p>
+<p style="font-size:13px;color:#555">নতুন Garage অ্যাকাউন্ট তৈরি করুন অথবা আগে তৈরি করা Garage আবেদন অ্যাকাউন্ট দিয়ে আবেদন করুন।</p>
 <input type="email" id="garageEmail" placeholder="Email">
 <input type="password" id="garagePassword" placeholder="Password">
 <input id="garageName" placeholder="গ্যারেজের নাম">
@@ -760,16 +760,28 @@ async function submitGarageApplication(){
  const garage=document.getElementById("garageName").value.trim(),owner=document.getElementById("garageOwner").value.trim();
  const phone=document.getElementById("garagePhone").value.trim(),district=document.getElementById("garageDistrict").value.trim(),address=document.getElementById("garageAddress").value.trim();
  const message=document.getElementById("garageMessage");
- if(!email||!password||!garage||!owner||!phone||!district||!address){message.innerText="সব তথ্য পূরণ করুন।";return;}
- message.innerText="লগইন ও আবেদন জমা হচ্ছে...";
- const {data:loginData,error}=await db.auth.signInWithPassword({email,password});
- if(error){message.innerText="লগইন হয়নি: "+error.message;return;}
- const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",loginData.user.id).maybeSingle();
- if(profileError||!profile||profile.role!=="customer"||profile.archived_at){await db.auth.signOut();message.innerText="সক্রিয় Customer অ্যাকাউন্ট দিয়ে আবেদন করুন। Archived বা অন্য Role-এর অ্যাকাউন্ট গ্রহণযোগ্য নয়।";return;}
+ if(!email||!password||password.length<6||!garage||!owner||!phone||!district||!address){message.innerText="সব তথ্য পূরণ করুন। Password কমপক্ষে ৬ অক্ষরের হতে হবে।";return;}
+ if(!db){message.innerText="Supabase সংযোগ পাওয়া যাচ্ছে না।";return;}
+ message.innerText="Garage অ্যাকাউন্ট তৈরি/যাচাই হচ্ছে...";
+ let authData=null,authError=null;
+ const signup=await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin}});
+ authData=signup.data;authError=signup.error;
+ if(authError){
+  const already=authError.code==="user_already_exists"||/already registered|already exists/i.test(authError.message||"");
+  if(!already){message.innerText="অ্যাকাউন্ট তৈরি হয়নি: "+authError.message;return;}
+  const loginResult=await db.auth.signInWithPassword({email,password});
+  authData=loginResult.data;authError=loginResult.error;
+ }
+ if(authError){message.innerText="অ্যাকাউন্টে প্রবেশ হয়নি। Email/Password সঠিক কিনা দেখুন। "+authError.message;return;}
+ if(!authData?.session){message.innerText="অ্যাকাউন্ট তৈরি হয়েছে। Email verification চালু থাকলে ইমেইল যাচাই করে এই ফর্মে আবার Email ও Password দিয়ে আবেদন জমা দিন।";return;}
+ const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",authData.user.id).maybeSingle();
+ if(profileError||!profile||profile.role!=="customer"||profile.archived_at){await db.auth.signOut();message.innerText="নতুন/সক্রিয় আবেদন অ্যাকাউন্ট যাচাই করা যায়নি। Admin-এর সঙ্গে যোগাযোগ করুন।";return;}
+ message.innerText="Garage আবেদন জমা হচ্ছে...";
  const {error:applyError}=await db.rpc("acb_submit_garage_application_v2",{p_garage_name:garage,p_owner_name:owner,p_phone:phone,p_district:district,p_address:address});
  if(applyError){message.innerText="আবেদন জমা হয়নি: "+applyError.message;return;}
- message.innerText="গ্যারেজ আবেদন জমা হয়েছে। Admin অনুমোদনের অপেক্ষায় থাকুন। Status: pending";
+ message.innerText="Garage আবেদন সফলভাবে জমা হয়েছে। Admin অনুমোদনের অপেক্ষায় থাকুন। Status: pending";
 }
+
 function openSellerRegister(){document.getElementById("sellerModal").style.display="flex";document.getElementById("sellerMessage").innerText="";}
 function closeSellerRegister(){document.getElementById("sellerModal").style.display="none";}
 async function submitSellerApplication(){
@@ -781,16 +793,28 @@ async function submitSellerApplication(){
  const phone=document.getElementById("sellerPhone").value.trim();
  const district=document.getElementById("sellerDistrict").value.trim();
  const address=document.getElementById("sellerAddress").value.trim();
- if(!email||!password||!shop||!owner||!phone||!district||!address){message.innerText="সব তথ্য পূরণ করুন।";return;}
- message.innerText="লগইন ও আবেদন জমা হচ্ছে...";
- const {data:loginData,error}=await db.auth.signInWithPassword({email,password});
- if(error){message.innerText="লগইন হয়নি: "+error.message;return;}
- const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",loginData.user.id).maybeSingle();
- if(profileError||!profile||profile.role!=="customer"||profile.archived_at){await db.auth.signOut();message.innerText="সক্রিয় Customer অ্যাকাউন্ট দিয়ে আবেদন করুন। Archived বা অন্য Role-এর অ্যাকাউন্ট গ্রহণযোগ্য নয়।";return;}
+ if(!email||!password||password.length<6||!shop||!owner||!phone||!district||!address){message.innerText="সব তথ্য পূরণ করুন। Password কমপক্ষে ৬ অক্ষরের হতে হবে।";return;}
+ if(!db){message.innerText="Supabase সংযোগ পাওয়া যাচ্ছে না।";return;}
+ message.innerText="Seller অ্যাকাউন্ট তৈরি/যাচাই হচ্ছে...";
+ let authData=null,authError=null;
+ const signup=await db.auth.signUp({email,password,options:{emailRedirectTo:location.origin}});
+ authData=signup.data;authError=signup.error;
+ if(authError){
+  const already=authError.code==="user_already_exists"||/already registered|already exists/i.test(authError.message||"");
+  if(!already){message.innerText="অ্যাকাউন্ট তৈরি হয়নি: "+authError.message;return;}
+  const loginResult=await db.auth.signInWithPassword({email,password});
+  authData=loginResult.data;authError=loginResult.error;
+ }
+ if(authError){message.innerText="অ্যাকাউন্টে প্রবেশ হয়নি। Email/Password সঠিক কিনা দেখুন। "+authError.message;return;}
+ if(!authData?.session){message.innerText="অ্যাকাউন্ট তৈরি হয়েছে। Email verification চালু থাকলে ইমেইল যাচাই করে এই ফর্মে আবার Email ও Password দিয়ে আবেদন জমা দিন।";return;}
+ const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",authData.user.id).maybeSingle();
+ if(profileError||!profile||profile.role!=="customer"||profile.archived_at){await db.auth.signOut();message.innerText="নতুন/সক্রিয় আবেদন অ্যাকাউন্ট যাচাই করা যায়নি। Admin-এর সঙ্গে যোগাযোগ করুন।";return;}
+ message.innerText="Seller আবেদন জমা হচ্ছে...";
  const {error:applyError}=await db.rpc("acb_submit_seller_application_v2",{p_shop_name:shop,p_owner_name:owner,p_phone:phone,p_district:district,p_address:address});
  if(applyError){message.innerText="আবেদন জমা হয়নি: "+applyError.message;return;}
- message.innerText="আবেদন জমা হয়েছে। Admin অনুমোদনের অপেক্ষায় থাকুন। Status: pending";
+ message.innerText="Seller আবেদন সফলভাবে জমা হয়েছে। Admin অনুমোদনের অপেক্ষায় থাকুন। Status: pending";
 }
+
 async function login() {
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
