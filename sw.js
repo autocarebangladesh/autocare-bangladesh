@@ -1,4 +1,4 @@
-const CACHE_NAME = "autocare-shell-v8";
+const CACHE_NAME = "autocare-shell-v9";
 const APP_SHELL = ["/", "/index.html", "/admin.html", "/staff.html", "/manifest.json", "/icon.svg"];
 
 self.addEventListener("install", event => {
