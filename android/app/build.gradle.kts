@@ -9,7 +9,7 @@ android {
 
     defaultConfig {
         applicationId = "com.autocarebangladesh.app"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 35
         versionCode = 1
         versionName = "1.0.0"
@@ -23,4 +23,9 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+}
+
+dependencies {
+    // Google Mobile Ads Next-Gen SDK (current recommended Android SDK).
+    implementation("com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.7.0")
 }
