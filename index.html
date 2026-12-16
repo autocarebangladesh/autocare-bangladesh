@@ -833,6 +833,10 @@ function normalizeBdPhone(value){
  if(/^1[3-9]\d{8}$/.test(digits))return "+880"+digits;
  throw new Error("সঠিক বাংলাদেশি মোবাইল নম্বর দিন। যেমন 01XXXXXXXXX");
 }
+function phoneToAuthEmail(phone){
+ const digits=String(phone||"").replace(/\\D/g,"");
+ return digits+"@autocare-bd.invalid";
+}
 async function authenticateApplicationAccount(accountId,password,fullName){
  if(!db)throw new Error("Supabase সংযোগ পাওয়া যাচ্ছে না।");
  if(String(accountId).includes("@")){
@@ -841,11 +845,12 @@ async function authenticateApplicationAccount(accountId,password,fullName){
   return old.data;
  }
  const phone=normalizeBdPhone(accountId);
- const existing=await db.auth.signInWithPassword({phone,password});
+ const authEmail=phoneToAuthEmail(phone);
+ const existing=await db.auth.signInWithPassword({email:authEmail,password});
  if(!existing.error&&existing.data?.session)return existing.data;
- const created=await db.auth.signUp({phone,password,options:{data:{full_name:fullName||"",phone}}});
+ const created=await db.auth.signUp({email:authEmail,password,options:{data:{full_name:fullName||"",phone}}});
  if(created.error)throw new Error("মোবাইল অ্যাকাউন্ট তৈরি/প্রবেশ করা যায়নি। নম্বরটি আগে নিবন্ধিত হলে সঠিক Password দিন। "+created.error.message);
- if(!created.data?.session)throw new Error("Supabase-এ Phone confirmation বন্ধ করতে হবে। Auth > Providers > Phone চালু করুন এবং Confirm phone বন্ধ করুন।");
+ if(!created.data?.session)throw new Error("Supabase Dashboard → Authentication → Sign In / Providers → Email → Confirm email OFF করে Save changes দিন।");
  return created.data;
 }
 async function submitGarageApplication(){
@@ -913,7 +918,7 @@ async function login() {
   try {
     const credentials = loginId.includes("@")
       ? { email: loginId, password }
-      : { phone: normalizeBdPhone(loginId), password };
+      : { email: phoneToAuthEmail(normalizeBdPhone(loginId)), password };
     const { data, error } = await db.auth.signInWithPassword(credentials);
 
     if (error) throw error;
