@@ -44,7 +44,7 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 </header>
 <section id="accountBar" style="display:none;max-width:900px;margin:12px auto;padding:12px 16px;background:#eaf3fb;border:1px solid #cbdced;border-radius:10px;align-items:center;justify-content:space-between;gap:10px">
 <div><b id="accountRoleLabel">অ্যাকাউন্ট</b><div id="accountEmailLabel" style="font-size:12px;color:#526579;margin-top:4px"></div></div>
-<div style="display:flex;gap:7px;flex-wrap:wrap"><button type="button" onclick="editMyCustomerProfile()" style="background:#075985">প্রোফাইল Edit</button><button type="button" onclick="logoutCurrentAccount()" style="background:#a33b3b">Logout</button></div>
+<div style="display:flex;gap:7px;flex-wrap:wrap"><button type="button" onclick="logoutCurrentAccount()" style="background:#a33b3b">Logout</button></div>
 </section>
 
 <div class="container">
@@ -54,11 +54,6 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <h2>আপনার অ্যাকাউন্ট নির্বাচন করুন</h2>
 
 <div class="grid">
-<div class="card" onclick="openLogin('customer')">
-<strong>Customer Login</strong>
-<span>ক্রেতা লগইন</span>
-</div>
-
 <div class="card" onclick="openLogin('seller')">
 <strong>Seller Login</strong>
 <span>বিক্রেতা লগইন</span>
@@ -189,18 +184,20 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <p><b>মোট: <span id="cartTotal">৳ 0</span></b></p>
 <button class="full" onclick="openOrderForm()">অর্ডার সম্পন্ন করুন</button>
 </section>
-<section id="orderHistoryPanel" style="background:white;border:1px solid #dce4ed;border-radius:10px;padding:15px;margin-top:18px">
-<h2 style="margin-top:0">📋 আমার অর্ডার</h2>
-<p style="font-size:13px;color:#555">Customer Login করে নিজের অর্ডার, পেমেন্ট ও ডেলিভারির অবস্থা দেখতে পারবেন।</p>
-<button class="full" onclick="loadCustomerOrderHistory()">আমার অর্ডার দেখুন</button>
-<div id="customerOrderHistory" style="margin-top:12px">অর্ডার দেখতে বাটনে চাপ দিন।</div>
+<section id="orderTrackPanel" style="background:white;border:1px solid #dce4ed;border-radius:10px;padding:15px;margin-top:18px">
+<h2 style="margin-top:0">📦 অর্ডার ট্র্যাক করুন</h2>
+<p style="font-size:13px;color:#555">অর্ডার নম্বর ও অর্ডারের সময় দেওয়া মোবাইল নম্বর দিয়ে অর্ডারের অবস্থা দেখুন।</p>
+<input id="trackOrderId" placeholder="Order ID লিখুন">
+<input id="trackOrderPhone" inputmode="tel" placeholder="মোবাইল নম্বর লিখুন">
+<button class="full" onclick="trackGuestOrder()">অর্ডার ট্র্যাক করুন</button>
+<div id="guestOrderTrackResult" style="margin-top:12px"></div>
 </section>
 
 </div>
 
 <div class="modal" id="orderModal"><div class="modal-box">
 <h2>অর্ডার তথ্য</h2>
-<p style="font-size:13px;color:#555">অর্ডার দিতে Customer হিসেবে লগইন থাকতে হবে।</p>
+<p style="font-size:13px;color:#555">অ্যাকাউন্ট ছাড়াই অর্ডার করতে আপনার নাম, মোবাইল নম্বর ও ডেলিভারি ঠিকানা দিন।</p>
 <input id="orderCustomerName" placeholder="আপনার নাম">
 <input id="orderPhone" inputmode="tel" placeholder="মোবাইল নম্বর">
 <input id="orderAddress" placeholder="সম্পূর্ণ ডেলিভারি ঠিকানা">
@@ -223,16 +220,7 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <h2 id="loginTitle">Login</h2>
 <div id="emailLoginFields"><input type="email" id="email" placeholder="আপনার Email">
 <input type="password" id="password" placeholder="Password">
-<div id="customerSignupFields" style="display:none;background:#f1f6fb;padding:10px;border-radius:8px;margin-top:8px">
-<b>Customer তথ্য</b>
-<input id="customerSignupName" placeholder="আপনার পূর্ণ নাম">
-<input id="customerSignupPhone" inputmode="tel" placeholder="মোবাইল নম্বর">
-<input id="customerSignupDistrict" placeholder="জেলা (ঐচ্ছিক)">
-<input id="customerSignupAddress" placeholder="ঠিকানা (ঐচ্ছিক)">
-</div>
 <button class="full" onclick="login()">Login</button>
-<button class="full" id="signupButton" onclick="toggleCustomerSignup()" style="background:#16834a;display:none">Customer Sign Up / নতুন অ্যাকাউন্ট</button>
-<button class="full" id="createCustomerButton" onclick="registerCustomer()" style="background:#16834a;display:none">নতুন Customer Account তৈরি করুন</button>
 <button class="full" onclick="resetPassword()">Forgot Password?</button></div>
 <button class="full close" onclick="closeLogin()">বন্ধ করুন</button>
 <p id="message"></p>
@@ -499,7 +487,7 @@ async function addGarageFinanceEntry(){
  if(error){alert("হিসাব সংরক্ষণ হয়নি: "+error.message);return;}
  document.getElementById("garageFinanceAmount").value="";document.getElementById("garageFinanceDescription").value="";await loadGarageFinance();
 }
-async function submitGarageBooking(){
+async async function submitGarageBooking(){
  const msg=document.getElementById("garageBookingMessage");
  const garage=document.getElementById("bookingGarage").value;
  const service=document.getElementById("bookingService").value.trim();
@@ -508,12 +496,10 @@ async function submitGarageBooking(){
  const date=document.getElementById("bookingDate").value||null;
  const note=document.getElementById("bookingNote").value.trim();
  if(!garage||!service||!phone){msg.textContent="গ্যারেজ, সার্ভিস ও মোবাইল নম্বর দিন।";return;}
- const {data:{user},error:userError}=await db.auth.getUser();
- if(userError||!user){msg.textContent="আগে Customer Login করুন।";return;}
  msg.textContent="বুকিং পাঠানো হচ্ছে...";
- const {data,error}=await db.rpc("submit_garage_booking",{p_garage_id:garage,p_service_type:service,p_vehicle_info:vehicle,p_phone:phone,p_requested_date:date,p_note:note});
- if(error){msg.textContent="বুকিং হয়নি: "+error.message;return;}
- msg.textContent="বুকিং অনুরোধ পাঠানো হয়েছে। Admin/গ্যারেজের আপডেটের অপেক্ষা করুন।";
+ const {data,error}=await callGuestApi("booking",{garage_id:garage,service_type:service,vehicle_info:vehicle,phone,requested_date:date,note});
+ if(error){msg.textContent="বুকিং হয়নি: "+error;return;}
+ msg.textContent="বুকিং অনুরোধ পাঠানো হয়েছে। Booking ID: "+data+"। Admin/গ্যারেজের আপডেটের অপেক্ষা করুন।";
 }
 async function loadMyGarageBookings(){
  const host=document.getElementById("myGarageBookings");host.textContent="বুকিং লোড হচ্ছে...";
@@ -715,12 +701,12 @@ async function refreshAccountBar(user=null){
  if(!user){bar.style.display="none";return;}
  const {data:profile,error}=await db.from("profiles").select("role,archived_at").eq("id",user.id).maybeSingle();
  if(error){bar.style.display="none";document.getElementById("accountRoleLabel").textContent="অ্যাকাউন্ট যাচাই করা যাচ্ছে না";return;}
- if(!profile||profile.archived_at||!["customer","seller","garage"].includes(profile.role)){
+ if(!profile||profile.archived_at||!["seller","garage"].includes(profile.role)){
   await db.auth.signOut();
   bar.style.display="none";
   return;
  }
- const labels={customer:"Customer অ্যাকাউন্ট",seller:"Seller Dashboard",garage:"Garage Dashboard"};
+ const labels={seller:"Seller Dashboard",garage:"Garage Dashboard"};
  document.getElementById("accountRoleLabel").textContent=labels[profile.role];
  document.getElementById("accountEmailLabel").textContent=user.email||"";
  bar.style.display="flex";
@@ -738,9 +724,6 @@ function openLogin(role) {
   document.getElementById("loginTitle").innerText =
     role.replace("_", " ").toUpperCase() + " LOGIN";
   document.getElementById("emailLoginFields").style.display = "block";
-  document.getElementById("signupButton").style.display = role === "customer" ? "block" : "none";
-  document.getElementById("createCustomerButton").style.display = "none";
-  document.getElementById("customerSignupFields").style.display = "none";
   document.getElementById("message").innerText = "";
 }
 
@@ -782,6 +765,15 @@ async function submitSellerApplication(){
  if(applyError){message.innerText="আবেদন জমা হয়নি: "+applyError.message;return;}
  message.innerText="আবেদন জমা হয়েছে। Admin অনুমোদনের অপেক্ষায় থাকুন। Status: pending";
 }
+async function callGuestApi(action,payload){
+ const response=await fetch(SUPABASE_URL+"/functions/v1/acb-guest-commerce",{
+  method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY},
+  body:JSON.stringify({action,...payload})
+ });
+ let body={};try{body=await response.json();}catch{}
+ if(!response.ok)throw new Error(body.error||"অনুরোধ সম্পন্ন হয়নি।");
+ return body.data;
+}
 async function placeCustomerOrder(){
  const message=document.getElementById("orderMessage");
  const customerName=document.getElementById("orderCustomerName").value.trim();
@@ -789,39 +781,61 @@ async function placeCustomerOrder(){
  const address=document.getElementById("orderAddress").value.trim();
  const note=document.getElementById("orderNote").value.trim();
  if(!customerName||!phone||!address){message.textContent="নাম, মোবাইল নম্বর ও ঠিকানা লিখুন।";return;}
- if(!db){message.textContent="ডাটাবেজ সংযোগ পাওয়া যাচ্ছে না।";return;}
+ if(!db||!customerCart.length){message.textContent="কার্টে পণ্য নেই বা সার্ভার সংযোগ পাওয়া যাচ্ছে না।";return;}
  message.textContent="অর্ডার জমা হচ্ছে...";
- const {data:{user},error:userError}=await db.auth.getUser();
- if(userError||!user){message.textContent="আগে Customer Login করুন, তারপর আবার অর্ডার সম্পন্ন করুন।";return;}
- const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",user.id).maybeSingle();
- if(profileError||!profile||profile.role!=="customer"||profile.archived_at){message.textContent="অর্ডার দিতে সক্রিয় Customer অ্যাকাউন্টে লগইন করুন।";return;}
  const items=customerCart.map(x=>({product_id:x.product_id,quantity:x.quantity}));
  const orderTotal=customerCart.reduce((sum,item)=>{const p=publicProductCache.find(v=>v.id===item.product_id);return sum+(p?Number(p.price)*item.quantity:0);},0);
- const {data,error}=await db.rpc("submit_customer_order",{p_customer_name:customerName,p_phone:phone,p_address:address,p_note:note,p_items:items});
- if(error){message.textContent="অর্ডার জমা হয়নি: "+error.message;return;}
- customerCart=[];renderCart();document.getElementById("orderModal").style.display="none";
- window.lastSubmittedOrderId=data;
- document.getElementById("paymentOrderInfo").textContent="Order ID: "+data+" | মোট: ৳ "+orderTotal.toLocaleString("en-BD");
- document.getElementById("paymentAmount").value=orderTotal.toFixed(2);
- document.getElementById("paymentReference").value="";
- document.getElementById("paymentMessage").textContent="";
- document.getElementById("paymentModal").style.display="flex";
- await loadPublicProducts();
+ try{
+  const orderId=await callGuestApi("order",{customer_name:customerName,phone,address,note,items});
+  customerCart=[];renderCart();document.getElementById("orderModal").style.display="none";
+  window.lastSubmittedOrderId=orderId;window.lastSubmittedOrderPhone=phone;
+  document.getElementById("paymentOrderInfo").textContent="Order ID: "+orderId+" | মোট: ৳ "+orderTotal.toLocaleString("en-BD");
+  document.getElementById("paymentAmount").value=orderTotal.toFixed(2);
+  document.getElementById("paymentReference").value="";
+  document.getElementById("paymentMessage").textContent="";
+  document.getElementById("paymentModal").style.display="flex";
+  document.getElementById("trackOrderId").value=orderId;
+  document.getElementById("trackOrderPhone").value=phone;
+  await loadPublicProducts();
+ }catch(error){message.textContent="অর্ডার জমা হয়নি: "+error.message;}
 }
 async function submitOrderPayment(){
  const msg=document.getElementById("paymentMessage");
  const orderId=window.lastSubmittedOrderId;
+ const phone=window.lastSubmittedOrderPhone;
  const amount=Number(document.getElementById("paymentAmount").value);
  const method=document.getElementById("paymentMethod").value;
  const reference=document.getElementById("paymentReference").value.trim();
- if(!orderId){msg.textContent="অর্ডার পাওয়া যায়নি।";return;}
+ if(!orderId||!phone){msg.textContent="অর্ডার বা মোবাইল নম্বর পাওয়া যায়নি।";return;}
  if(!Number.isFinite(amount)||amount<=0){msg.textContent="সঠিক পরিমাণ লিখুন।";return;}
  msg.textContent="তথ্য জমা হচ্ছে...";
- const {error}=await db.rpc("submit_order_payment",{p_order_id:orderId,p_amount:amount,p_method:method,p_reference:reference});
- if(error){msg.textContent="জমা হয়নি: "+error.message;return;}
- msg.textContent="পেমেন্ট তথ্য জমা হয়েছে। Admin যাচাই করার পর Status আপডেট হবে।";
- window.lastSubmittedOrderId=null;
- await loadCustomerOrderHistory();
+ try{
+  await callGuestApi("payment",{order_id:orderId,phone,amount,method,reference});
+  msg.textContent="পেমেন্ট তথ্য জমা হয়েছে। Admin যাচাই করার পর Status আপডেট হবে।";
+  window.lastSubmittedOrderId=null;window.lastSubmittedOrderPhone=null;
+  document.getElementById("trackOrderId").value=orderId;document.getElementById("trackOrderPhone").value=phone;
+ }catch(error){msg.textContent="জমা হয়নি: "+error.message;}
+}
+async function trackGuestOrder(){
+ const host=document.getElementById("guestOrderTrackResult");
+ const orderId=document.getElementById("trackOrderId").value.trim();
+ const phone=document.getElementById("trackOrderPhone").value.trim();
+ if(!orderId||!phone){host.textContent="Order ID ও মোবাইল নম্বর লিখুন।";return;}
+ host.textContent="অর্ডার খোঁজা হচ্ছে...";
+ try{
+  const order=await callGuestApi("track",{order_id:orderId,phone});
+  host.replaceChildren();
+  const labels={pending:"অপেক্ষমাণ",confirmed:"নিশ্চিত",processing:"প্রস্তুত করা হচ্ছে",shipped:"পাঠানো হয়েছে",delivered:"ডেলিভারি সম্পন্ন",cancelled:"বাতিল"};
+  const paymentLabels={pending:"যাচাইয়ের অপেক্ষায়",verified:"যাচাই সম্পন্ন",paid:"পরিশোধিত",failed:"ব্যর্থ",rejected:"বাতিল"};
+  const deliveryLabels={pending:"ডেলিভারি অপেক্ষমাণ",assigned:"ডেলিভারি বরাদ্দ হয়েছে",picked_up:"পণ্য সংগ্রহ করা হয়েছে",in_transit:"পথে আছে",delivered:"পৌঁছে দেওয়া হয়েছে",failed:"ডেলিভারি ব্যর্থ"};
+  const title=document.createElement("b");title.textContent="অর্ডার #"+String(order.order_id).toUpperCase();
+  const amount=document.createElement("p");amount.textContent="মোট: ৳ "+Number(order.total_amount||0).toLocaleString("en-BD");
+  const status=document.createElement("p");status.textContent="অর্ডার: "+(labels[order.order_status]||order.order_status);
+  const payment=document.createElement("p");payment.textContent="পেমেন্ট: "+(paymentLabels[order.payment_status]||order.payment_status||"তথ্য জমা হয়নি");
+  const delivery=document.createElement("p");delivery.textContent="ডেলিভারি: "+(deliveryLabels[order.delivery_status]||order.delivery_status||"আপডেট অপেক্ষমাণ");
+  host.append(title,amount,status,payment,delivery);
+  (order.items||[]).forEach(item=>{const row=document.createElement("p");row.textContent=item.product_name+" × "+item.quantity+" — ৳ "+Number(item.line_total||0).toLocaleString("en-BD");host.appendChild(row);});
+ }catch(error){host.textContent=error.message;}
 }
 function closeLogin() {
   document.getElementById("loginModal").style.display = "none";
