@@ -109,11 +109,21 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <div id="myClassifiedAds" style="margin-top:12px"></div>
 </section>
 <section id="sellerDashboardSection" style="display:none;background:#edf5ff;padding:16px;border-radius:12px;margin:20px 0">
-<h2 style="margin:0 0 8px">🏬 Seller Dashboard</h2>
-<p style="font-size:14px;text-align:center">আপনার নিজের পণ্য ও আপনার পণ্যের অর্ডার দেখুন।</p>
-<button class="full" style="background:#16834a" onclick="openSellerProductForm()">＋ নতুন পণ্য জমা দিন</button>
-<button class="full" style="background:#245b91" onclick="loadSellerWorkspace()">Seller Dashboard খুলুন</button>
-<button class="full" style="background:#345a8a" onclick="loadMyClassifiedAds()">আমার পোস্ট / বিজ্ঞাপন দেখুন</button>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+<h2 style="margin:0 0 8px;text-align:left">🏬 Seller Dashboard</h2>
+<div style="position:relative">
+<button type="button" aria-label="Seller menu" onclick="toggleSellerThreeDotMenu()" style="font-size:25px;line-height:1;padding:6px 14px;background:#245b91">⋮</button>
+<div id="sellerThreeDotMenu" style="display:none;position:absolute;right:0;top:42px;z-index:20;min-width:220px;background:#fff;border:1px solid #cbdced;border-radius:10px;box-shadow:0 6px 20px #102b4630;padding:8px">
+<button class="full" style="margin:2px 0;text-align:left" onclick="sellerMenuGo('shop')">🏪 আমার দোকান ও ঠিকানা</button>
+<button class="full" style="margin:2px 0;text-align:left" onclick="sellerMenuGo('products')">📦 আমার পণ্য</button>
+<button class="full" style="margin:2px 0;text-align:left" onclick="sellerMenuGo('posts')">📝 আমার পোস্ট / বিজ্ঞাপন</button>
+<button class="full" style="margin:2px 0;text-align:left" onclick="sellerMenuGo('orders')">🛒 আমার অর্ডার</button>
+<button class="full" style="margin:2px 0;text-align:left" onclick="sellerMenuGo('sales')">💰 বিক্রি ও কমিশন</button>
+<button class="full" style="margin:2px 0;text-align:left" onclick="sellerMenuGo('delivery')">🚚 ডেলিভারি</button>
+<button class="full" style="margin:2px 0;text-align:left;background:#16834a" onclick="openSellerProductForm()">＋ নতুন পণ্য যোগ</button>
+</div></div></div>
+<p style="font-size:14px;text-align:center">তিন ডট মেনু থেকে নিজের দোকান, পণ্য, পোস্ট, অর্ডার ও ডেলিভারির তথ্য দেখুন।</p>
+<button class="full" style="background:#245b91" onclick="loadSellerWorkspace()">ড্যাশবোর্ড রিফ্রেশ করুন</button>
 <div id="sellerWorkspace" style="margin-top:12px"></div>
 </section>
 <section id="garageDashboardSection" style="display:none;background:#fff8e8;padding:16px;border-radius:12px;margin:20px 0">
@@ -437,6 +447,18 @@ async function submitSellerProduct(){
  document.getElementById("sellerProductImage").value="";
  loadSellerWorkspace();
 }
+function toggleSellerThreeDotMenu(){
+ const menu=document.getElementById("sellerThreeDotMenu");
+ if(menu)menu.style.display=menu.style.display==="block"?"none":"block";
+}
+function sellerMenuGo(section){
+ const menu=document.getElementById("sellerThreeDotMenu");if(menu)menu.style.display="none";
+ if(section==="posts"){loadMyClassifiedAds();setTimeout(()=>document.getElementById("myClassifiedAds")?.scrollIntoView({behavior:"smooth",block:"start"}),250);return;}
+ const ids={shop:"sellerShopInfo",products:"sellerProductsSection",orders:"sellerOrdersSection",sales:"sellerSalesSection",delivery:"sellerDeliverySection"};
+ const target=document.getElementById(ids[section]);
+ if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
+ else {loadSellerWorkspace();setTimeout(()=>document.getElementById(ids[section])?.scrollIntoView({behavior:"smooth",block:"start"}),500);}
+}
 async function loadSellerWorkspace(){
  const host=document.getElementById("sellerWorkspace");
  host.textContent="Seller তথ্য লোড হচ্ছে...";
@@ -454,7 +476,7 @@ async function loadSellerWorkspace(){
  if(productsResult.error){host.textContent="পণ্য আনা যায়নি: "+productsResult.error.message;return;}
  host.replaceChildren();
  const shopBox=document.createElement("div");
- shopBox.style.cssText="background:#fff;border:1px solid #cbdced;border-radius:9px;padding:12px;margin:8px 0 16px";
+ shopBox.id="sellerShopInfo";shopBox.style.cssText="background:#fff;border:1px solid #cbdced;border-radius:9px;padding:12px;margin:8px 0 16px";
  const shopTitle=document.createElement("b");shopTitle.textContent="আমার দোকানের তথ্য";shopBox.appendChild(shopTitle);
  if(shopResult.error){const e=document.createElement("p");e.textContent="দোকানের তথ্য আনা যায়নি: "+shopResult.error.message;shopBox.appendChild(e);}
  else if(shopResult.data&&shopResult.data.length){
@@ -475,7 +497,7 @@ async function loadSellerWorkspace(){
   detail.textContent="মোট অর্ডার: "+s.order_count+" | মোট বিক্রি: ৳"+Number(s.total_sales).toLocaleString("en-BD")+" | Delivered: ৳"+Number(s.delivered_sales).toLocaleString("en-BD")+" | চলমান: ৳"+Number(s.pending_sales).toLocaleString("en-BD")+" | বকেয়া কমিশন: ৳"+Number(s.pending_commission).toLocaleString("en-BD")+" | পরিশোধিত কমিশন: ৳"+Number(s.paid_commission).toLocaleString("en-BD");
   box.appendChild(detail);host.appendChild(box);
  }
- const productTitle=document.createElement("h3");productTitle.textContent="আমার পণ্য";
+ const productTitle=document.createElement("h3");productTitle.id="sellerProductsSection";productTitle.textContent="আমার পণ্য";
  host.appendChild(productTitle);
  if(!productsResult.data||!productsResult.data.length){
   const empty=document.createElement("p");empty.textContent="আপনার কোনো পণ্য/বিজ্ঞাপন নেই। নতুন বিজ্ঞাপন জমা দিয়ে Admin অনুমোদনের অপেক্ষা করুন।";host.appendChild(empty);
@@ -492,7 +514,7 @@ async function loadSellerWorkspace(){
    card.append(title,detail,status,priceInput,stockInput,save);host.appendChild(card);
   });
  }
- const orderTitle=document.createElement("h3");orderTitle.textContent="আমার পণ্যের অর্ডার";host.appendChild(orderTitle);
+ const orderTitle=document.createElement("h3");orderTitle.id="sellerOrdersSection";orderTitle.textContent="আমার পণ্যের অর্ডার";host.appendChild(orderTitle);
  if(ordersResult.error){const err=document.createElement("p");err.textContent="অর্ডার আনা যায়নি: "+ordersResult.error.message;host.appendChild(err);}
  else if(!ordersResult.data||!ordersResult.data.length){const empty=document.createElement("p");empty.textContent="আপনার পণ্যের কোনো অনলাইন অর্ডার নেই।";host.appendChild(empty);}
  else ordersResult.data.forEach(o=>{
@@ -513,7 +535,7 @@ async function loadSellerWorkspace(){
   }
   const date=document.createElement("small");date.textContent="তারিখ: "+new Date(o.order_created_at).toLocaleString("bn-BD");card.appendChild(date);host.appendChild(card);
  });
- const deliveryTitle=document.createElement("h3");deliveryTitle.textContent="আমার Seller Delivery";host.appendChild(deliveryTitle);
+ const deliveryTitle=document.createElement("h3");deliveryTitle.id="sellerDeliverySection";deliveryTitle.textContent="আমার Seller Delivery";host.appendChild(deliveryTitle);
  if(deliveryResult.error){const err=document.createElement("p");err.textContent="ডেলিভারি আনা যায়নি: "+deliveryResult.error.message;host.appendChild(err);return;}
  if(!deliveryResult.data||!deliveryResult.data.length){const empty=document.createElement("p");empty.textContent="আপনার জন্য Seller Delivery নির্ধারিত হয়নি।";host.appendChild(empty);return;}
  deliveryResult.data.forEach(d=>{
