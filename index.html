@@ -105,7 +105,7 @@ footer{background:#102b46}
 
 /* Homepage visual refresh - mobile first */
 .acb-showcase{position:relative;isolation:isolate;max-width:1160px;min-height:230px;margin:18px auto 14px;padding:34px 38px;border-radius:22px;overflow:hidden;color:#fff;background:#0b2948 url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1800&q=88') center 54%/cover no-repeat;box-shadow:0 14px 32px #102b4626}
-.acb-showcase-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#061a31f5 0%,#0a2c4be8 43%,#0a2c4b30 100%)}
+.acb-showcase-shade{position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,#061a31f5 0%,#0a2c4be8 43%,#0a2c4b30 100%)}
 .acb-showcase-content{position:relative;z-index:1;max-width:570px}
 .acb-showcase-tag{display:inline-block;font-size:10px;letter-spacing:1.8px;font-weight:800;color:#b9dcff}
 .acb-showcase h2{color:#fff;text-align:left;font-size:clamp(27px,4vw,43px);line-height:1.12;margin:10px 0}
@@ -136,7 +136,7 @@ footer{background:#102b46}
 }
 @media(max-width:360px){.acb-showcase{padding:20px 14px}.acb-quick-categories{gap:5px}.acb-quick-categories button{padding:7px 2px}}
 
-</style>
+\n/* Final polish: hero layering, compact discovery flow, consistent cards */\n.acb-showcase{isolation:isolate;position:relative;background-color:#0b2948;background-position:center 55%;}\n.acb-showcase-content{z-index:2;}\n.acb-showcase-shade{z-index:1;}\n.acb-quick-categories{position:relative;z-index:2;}\n.acb-quick-categories button{cursor:pointer;}\n.acb-quick-categories button:focus-visible,.acb-showcase button:focus-visible{outline:3px solid #f3b63f;outline-offset:3px;}\n@media(max-width:600px){.acb-showcase{min-height:220px;margin:10px 10px 12px}.acb-showcase-content{max-width:82%}.acb-quick-categories button{min-height:82px}}\n</style>
 </head>
 <body>
 
@@ -466,7 +466,7 @@ function setProductCategory(category){
  renderClassifiedAds(selectedProductCategory);
  document.getElementById("publicProducts").scrollIntoView({behavior:"smooth",block:"start"});
 }
-document.getElementById("categoryButtons").addEventListener("click",event=>{
+document.querySelector(".acb-quick-categories")?.addEventListener("click",event=>{\n const button=event.target.closest("button[data-category]");\n if(button)setProductCategory(button.dataset.category);\n});\ndocument.getElementById("categoryButtons").addEventListener("click",event=>{
  const button=event.target.closest("[data-category]");
  if(button)setProductCategory(button.dataset.category);
 });
