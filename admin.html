@@ -11,6 +11,7 @@
 header{background:#102b46;color:#fff;padding:18px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 header h1{font-size:21px;margin:0}header p{margin:5px 0 0;font-size:13px}
 button{border:0;border-radius:7px;padding:11px 15px;background:#0875c9;color:white;font-size:14px;cursor:pointer}
+.header-menu{position:relative}.header-menu>button{font-size:25px;background:#eaf2ff;color:#123b78;border:1px solid #cbdced;padding:4px 13px}.header-menu-list{display:none;position:absolute;right:0;top:45px;z-index:1000;width:245px;max-height:75vh;overflow:auto;background:#fff;color:#172b40;border:1px solid #cbdced;border-radius:10px;box-shadow:0 8px 24px #102b4630;padding:8px}.header-menu-list button{display:block;width:100%;text-align:left;margin:2px 0;background:#f3f7fc;color:#123b60}.header-menu-list .menu-logout{background:#a33b3b;color:#fff}
 .logout{background:#fff;color:#102b46}.wrap{max-width:1000px;margin:auto;padding:18px}
 .welcome{background:white;padding:18px;border-radius:12px;margin-bottom:16px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -22,7 +23,9 @@ button{border:0;border-radius:7px;padding:11px 15px;background:#0875c9;color:whi
 </style>
 </head>
 <body>
-<header><div><h1>AutoCare Bangladesh</h1><p>Super Admin Dashboard</p></div><button class="logout" onclick="logout()">Logout</button></header>
+<header><div><h1>AutoCare Bangladesh</h1><p>Super Admin Dashboard</p></div><div class="header-menu"><button type="button" aria-label="Admin menu" onclick="toggleHeaderMenu()">⋮</button><div id="headerMenu" class="header-menu-list">
+<button onclick="headerGo('dashboard')">🏠 Admin Dashboard</button><button onclick="loadProfile();toggleHeaderMenu()">👤 Profile</button><button onclick="loadCustomers();toggleHeaderMenu()">👥 Customer</button><button onclick="loadSellers();toggleHeaderMenu()">🏪 Seller</button><button onclick="loadModule('garage');toggleHeaderMenu()">🔧 Garage</button><button onclick="loadModule('garage_bookings');toggleHeaderMenu()">📅 Garage Bookings</button><button onclick="loadModule('classified');toggleHeaderMenu()">📢 Classified Ads</button><button onclick="loadModule('products');toggleHeaderMenu()">📦 Products</button><button onclick="loadModule('orders');toggleHeaderMenu()">🧾 Orders</button><button onclick="loadModule('payments');toggleHeaderMenu()">💳 Payments</button><button onclick="loadModule('delivery');toggleHeaderMenu()">🚚 Delivery</button><button onclick="loadModule('commission');toggleHeaderMenu()">💰 Commission</button><button onclick="loadModule('staff');toggleHeaderMenu()">🛡️ Staff Admin</button><button onclick="loadAdminReports();toggleHeaderMenu()">📊 Reports</button><button onclick="openArchiveManager();toggleHeaderMenu()">🗂️ Archive / Restore</button><button class="menu-logout" onclick="logout()">↪ Logout</button>
+</div></div></header>
 <main class="wrap">
 <section class="welcome"><h2 style="margin:0 0 7px">স্বাগতম, Super Admin</h2><div id="identity">আপনার অ্যাকাউন্ট যাচাই করা হচ্ছে...</div><div id="message"></div></section>
 <section class="grid">
@@ -54,6 +57,8 @@ button{border:0;border-radius:7px;padding:11px 15px;background:#0875c9;color:whi
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/vehicle-catalog.js"></script>
 <script>
+function toggleHeaderMenu(){const m=document.getElementById("headerMenu");if(m)m.style.display=m.style.display==="block"?"none":"block";}
+function headerGo(where){toggleHeaderMenu();if(where==="dashboard")document.querySelector(".wrap")?.scrollIntoView({behavior:"smooth",block:"start"});}
 const SUPABASE_URL="https://onhxgrhehktthnzjorhs.supabase.co";
 const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9uaHhncmhlaGt0dGhuempvcmhzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMjE5NDYsImV4cCI6MjExMjU5Nzk0Nn0.rLDUnF6C7bGaZ4-KEARYxstl8qNq3yNux16vNtU3pP0";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{ auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage } });
