@@ -110,7 +110,7 @@ async function init(){
  if(error||!session){location.replace("/");return;}
  const {data:profile,error:pe}=await db.from("profiles").select("role,archived_at").eq("id",session.user.id).maybeSingle();
  if(pe||!profile||profile.role!=="staff_admin"||profile.archived_at){await db.auth.signOut();location.replace("/");return;}
- document.getElementById("identity").textContent="লগইন: "+(session.user.phone||session.user.email||"")+" | Role: Staff Admin";
+ document.getElementById("identity").textContent="লগইন: "+(session.user.phone||session.user.user_metadata?.phone||session.user.email||"")+" | Role: Staff Admin";
  const results=await Promise.all([loadProducts(),loadOrders(),loadDelivery(),loadPayments()]);
  if(!results.some(Boolean))document.getElementById("message").textContent="আপনার কোনো মডিউলের অনুমতি সক্রিয় নেই। Super Admin-এর সঙ্গে যোগাযোগ করুন।";
  else document.getElementById("message").textContent="আপনার অনুমোদিত মডিউলগুলো চালু আছে।";
