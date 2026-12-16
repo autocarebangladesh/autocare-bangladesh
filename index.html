@@ -136,7 +136,23 @@ footer{background:#102b46}
 }
 @media(max-width:360px){.acb-showcase{padding:20px 14px}.acb-quick-categories{gap:5px}.acb-quick-categories button{padding:7px 2px}}
 
-\n/* Final polish: hero layering, compact discovery flow, consistent cards */\n.acb-showcase{isolation:isolate;position:relative;background-color:#0b2948;background-position:center 55%;}\n.acb-showcase-content{z-index:2;}\n.acb-showcase-shade{z-index:1;}\n.acb-quick-categories{position:relative;z-index:2;}\n.acb-quick-categories button{cursor:pointer;}\n.acb-quick-categories button:focus-visible,.acb-showcase button:focus-visible{outline:3px solid #f3b63f;outline-offset:3px;}\n@media(max-width:600px){.acb-showcase{min-height:220px;margin:10px 10px 12px}.acb-showcase-content{max-width:82%}.acb-quick-categories button{min-height:82px}}\n</style>
+\n/* Final polish: hero layering, compact discovery flow, consistent cards */\n.acb-showcase{isolation:isolate;position:relative;background-color:#0b2948;background-position:center 55%;}\n.acb-showcase-content{z-index:2;}\n.acb-showcase-shade{z-index:1;}\n.acb-quick-categories{position:relative;z-index:2;}\n.acb-quick-categories button{cursor:pointer;}\n.acb-quick-categories button:focus-visible,.acb-showcase button:focus-visible{outline:3px solid #f3b63f;outline-offset:3px;}\n@media(max-width:600px){.acb-showcase{min-height:220px;margin:10px 10px 12px}.acb-showcase-content{max-width:82%}.acb-quick-categories button{min-height:82px}}\n
+/* Marketplace homepage: integrated hero search and six real categories */
+.acb-showcase{margin:14px auto 12px;min-height:290px;padding:34px 38px}
+.acb-showcase-content{max-width:660px;width:100%}
+.acb-showcase h2{font-size:clamp(29px,4.2vw,44px);margin:10px 0}
+.acb-showcase p{margin-bottom:13px}
+.acb-hero-search-slot{width:min(100%,590px)}
+.acb-hero-search-slot .search{display:block;width:100%;height:54px;margin:0;padding:0 18px;border:2px solid #fff;border-radius:11px;background:#fff;color:#18334d;font-size:16px;box-shadow:0 8px 24px #00182d55}
+.acb-hero-search-slot .acb-search-note{color:#d8e9f8;margin:0 0 7px;font-size:12px}
+.acb-hero-search-slot .acb-search-note span{color:#fff}
+.acb-quick-categories{grid-template-columns:repeat(6,minmax(0,1fr));margin:0 auto 14px;gap:10px}
+.acb-quick-categories button{min-height:83px;border-radius:13px}
+.acb-quick-categories button span{font-size:25px}
+.acb-quick-categories button b{font-size:12px;text-align:center}
+@media(max-width:650px){.acb-showcase{min-height:270px;padding:24px 18px;margin:10px 10px 11px}.acb-showcase-content{max-width:100%}.acb-showcase h2{font-size:28px}.acb-showcase p{font-size:12px}.acb-hero-search-slot .search{height:50px;font-size:14px}.acb-quick-categories{grid-template-columns:repeat(3,minmax(0,1fr));padding:0 10px;gap:8px}.acb-quick-categories button{min-height:76px}.acb-quick-categories button b{font-size:11px}}
+@media(max-width:360px){.acb-showcase{padding:20px 14px}.acb-quick-categories{gap:6px}}
+</style>
 </head>
 <body>
 
@@ -157,18 +173,20 @@ footer{background:#102b46}
 </header>
 <section class="acb-showcase" aria-label="AutoCare Bangladesh পরিচিতি">
  <div class="acb-showcase-content">
-  <span class="acb-showcase-tag">YOUR TRUSTED AUTOMOTIVE PARTNER</span>
-  <h2>গাড়ি-বাইকের যত্নে<br><em>সবকিছু এক জায়গায়</em></h2>
-  <p>অরিজিনাল পার্টস খুঁজুন, পণ্য অর্ডার করুন, গ্যারেজ সার্ভিস বুক করুন।</p>
-  <button type="button" onclick="document.getElementById('publicProducts')?.scrollIntoView({behavior:'smooth',block:'start'})">পণ্য দেখুন <span>→</span></button>
+  <span class="acb-showcase-tag">AUTOCARE BANGLADESH MARKETPLACE</span>
+  <h2>আপনার গাড়ি-বাইকের<br><em>সব সমাধান এক জায়গায়</em></h2>
+  <p>পার্টস কিনুন, ইঞ্জিন অয়েল খুঁজুন, গ্যারেজ সার্ভিস বুক করুন।</p>
+  <div id="acbHeroSearchSlot" class="acb-hero-search-slot"></div>
  </div>
  <div class="acb-showcase-shade"></div>
 </section>
 <section class="acb-quick-categories" aria-label="প্রধান ক্যাটাগরি">
- <button type="button" data-category="গাড়ির পার্টস"><span>🚘</span><b>Cars</b><small>গাড়ির পার্টস</small></button>
- <button type="button" data-category="বাইক পার্টস"><span>🏍️</span><b>Bikes</b><small>বাইকের পার্টস</small></button>
- <button type="button" data-category="গ্যারেজ সার্ভিস"><span>🔧</span><b>Garage</b><small>সার্ভিস বুকিং</small></button>
- <button type="button" data-category="ইঞ্জিন অয়েল"><span>🛢️</span><b>Auto Parts</b><small>অয়েল ও এক্সেসরিজ</small></button>
+ <button type="button" data-category="বাইক পার্টস"><span>🏍️</span><b>বাইক পার্টস</b></button>
+ <button type="button" data-category="গাড়ির পার্টস"><span>🚘</span><b>কার পার্টস</b></button>
+ <button type="button" data-category="ইঞ্জিন অয়েল"><span>🛢️</span><b>ইঞ্জিন অয়েল</b></button>
+ <button type="button" data-category="টায়ার ও ব্যাটারি"><span>🛞</span><b>টায়ার</b></button>
+ <button type="button" data-category="গ্যারেজ সার্ভিস"><span>🔧</span><b>গ্যারেজ</b></button>
+ <button type="button" data-category="টুলস ও এক্সেসরিজ"><span>🧰</span><b>অন্যান্য</b></button>
 </section>
 <section id="accountBar" style="display:none;max-width:900px;margin:12px auto;padding:10px 16px;background:#eaf3fb;border:1px solid #cbdced;border-radius:10px;align-items:center;justify-content:space-between;gap:10px">
 <div><b id="accountUserName">ব্যবহারকারী</b><div id="accountRoleLabel" style="font-size:12px;color:#526579;margin-top:3px">অ্যাকাউন্ট</div></div>
@@ -184,8 +202,8 @@ footer{background:#102b46}
 
 <div class="container">
 
-<input class="search" id="search" placeholder="পণ্য বা সার্ভিস খুঁজুন...">
-<div class="acb-search-note"><span>⌕</span> পণ্য, গাড়ির পার্টস, ইঞ্জিন অয়েল ও সার্ভিস খুঁজুন</div>
+<div class="acb-search-note"><span>⌕</span> পণ্য, পার্টস বা গ্যারেজ খুঁজুন</div>
+<input class="search" id="search" placeholder="পণ্য, পার্টস বা গ্যারেজ খুঁজুন">
 
 <h2>সাম্প্রতিক পণ্য</h2>
 <div class="product-toolbar">
@@ -868,6 +886,14 @@ async function loadPublicProducts(){
  if(error){host.textContent="পণ্য লোড হয়নি। অনুগ্রহ করে পরে চেষ্টা করুন।";console.error(error);return;}
  publicProductCache=data||[];initFitmentFinder();restoreCustomerCart();customerCart=customerCart.filter(item=>publicProductCache.some(p=>p.id===item.product_id&&Number(p.stock)>0));customerCart.forEach(item=>{const p=publicProductCache.find(x=>x.id===item.product_id);if(p)item.quantity=Math.min(item.quantity,Number(p.stock));});saveCustomerCart();renderCart();renderPublicProducts(document.getElementById("search").value);
 }
+
+// Keep the original searchable product input and move it into the hero on page load.
+(function(){
+ const slot=document.getElementById("acbHeroSearchSlot");
+ const search=document.getElementById("search");
+ const note=document.querySelector(".container > .acb-search-note");
+ if(slot&&search){if(note)slot.appendChild(note);slot.appendChild(search);}
+})();
 document.getElementById("search").addEventListener("input",e=>{selectedProductCategory="";document.querySelectorAll("#categoryButtons [data-category]").forEach(button=>{button.style.outline="none";button.setAttribute("aria-pressed","false");});renderPublicProducts(e.target.value);renderClassifiedAds(e.target.value);});
 
 window.addEventListener("load",async()=>{
