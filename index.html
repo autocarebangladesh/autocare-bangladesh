@@ -507,6 +507,79 @@ async function trackGuestBooking(){
   host.append(title,details,status);
  }catch(error){host.textContent=error.message;}
 }
+async function callGuestApi(action,payload){
+ const response=await fetch(SUPABASE_URL+"/functions/v1/acb-guest-commerce",{
+  method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY},
+  body:JSON.stringify({action,...payload})
+ });
+ let body={};try{body=await response.json();}catch{}
+ if(!response.ok)throw new Error(body.error||"অনুরোধ সম্পন্ন হয়নি।");
+ return body.data;
+}
+async function placeCustomerOrder(){
+ const message=document.getElementById("orderMessage");
+ const customerName=document.getElementById("orderCustomerName").value.trim();
+ const phone=document.getElementById("orderPhone").value.trim();
+ const address=document.getElementById("orderAddress").value.trim();
+ const note=document.getElementById("orderNote").value.trim();
+ if(!customerName||!phone||!address){message.textContent="নাম, মোবাইল নম্বর ও ঠিকানা লিখুন।";return;}
+ if(!db||!customerCart.length){message.textContent="কার্টে পণ্য নেই বা সার্ভার সংযোগ পাওয়া যাচ্ছে না।";return;}
+ message.textContent="অর্ডার জমা হচ্ছে...";
+ const items=customerCart.map(x=>({product_id:x.product_id,quantity:x.quantity}));
+ try{
+  const orderData=await callGuestApi("order",{customer_name:customerName,phone,address,note,items});
+  const orderId=orderData.order_id;
+  const orderTotal=Number(orderData.total_amount||0);
+  customerCart=[];renderCart();document.getElementById("orderModal").style.display="none";
+  window.lastSubmittedOrderId=orderId;window.lastSubmittedOrderPhone=phone;
+  document.getElementById("paymentOrderInfo").textContent="Order ID: "+orderId+" | মোট: ৳ "+orderTotal.toLocaleString("en-BD");
+  document.getElementById("paymentAmount").value=orderTotal.toFixed(2);
+  document.getElementById("paymentReference").value="";
+  document.getElementById("paymentMessage").textContent="";
+  document.getElementById("paymentModal").style.display="flex";
+  document.getElementById("trackOrderId").value=orderId;
+  document.getElementById("trackOrderPhone").value=phone;
+  await loadPublicProducts();
+ }catch(error){message.textContent="অর্ডার জমা হয়নি: "+error.message;}
+}
+async function submitOrderPayment(){
+ const msg=document.getElementById("paymentMessage");
+ const orderId=window.lastSubmittedOrderId,phone=window.lastSubmittedOrderPhone;
+ const amount=Number(document.getElementById("paymentAmount").value);
+ const method=document.getElementById("paymentMethod").value;
+ const reference=document.getElementById("paymentReference").value.trim();
+ if(!orderId||!phone){msg.textContent="অর্ডার বা মোবাইল নম্বর পাওয়া যায়নি।";return;}
+ if(!Number.isFinite(amount)||amount<=0){msg.textContent="সঠিক পরিমাণ লিখুন।";return;}
+ msg.textContent="তথ্য জমা হচ্ছে...";
+ try{
+  await callGuestApi("payment",{order_id:orderId,phone,amount,method,reference});
+  msg.textContent="পেমেন্ট তথ্য জমা হয়েছে। Admin যাচাই করার পর Status আপডেট হবে।";
+  window.lastSubmittedOrderId=null;window.lastSubmittedOrderPhone=null;
+  document.getElementById("trackOrderId").value=orderId;
+  document.getElementById("trackOrderPhone").value=phone;
+ }catch(error){msg.textContent="জমা হয়নি: "+error.message;}
+}
+async function trackGuestOrder(){
+ const host=document.getElementById("guestOrderTrackResult");
+ const orderId=document.getElementById("trackOrderId").value.trim();
+ const phone=document.getElementById("trackOrderPhone").value.trim();
+ if(!orderId||!phone){host.textContent="Order ID ও মোবাইল নম্বর লিখুন।";return;}
+ host.textContent="অর্ডার খোঁজা হচ্ছে...";
+ try{
+  const order=await callGuestApi("track",{order_id:orderId,phone});
+  host.replaceChildren();
+  const labels={pending:"অপেক্ষমাণ",confirmed:"নিশ্চিত",processing:"প্রস্তুত করা হচ্ছে",shipped:"পাঠানো হয়েছে",delivered:"ডেলিভারি সম্পন্ন",cancelled:"বাতিল"};
+  const paymentLabels={pending:"যাচাইয়ের অপেক্ষায়",verified:"যাচাই সম্পন্ন",paid:"পরিশোধিত",failed:"ব্যর্থ",rejected:"বাতিল"};
+  const deliveryLabels={pending:"ডেলিভারি অপেক্ষমাণ",assigned:"ডেলিভারি বরাদ্দ হয়েছে",picked_up:"পণ্য সংগ্রহ করা হয়েছে",in_transit:"পথে আছে",delivered:"পৌঁছে দেওয়া হয়েছে",failed:"ডেলিভারি ব্যর্থ"};
+  const title=document.createElement("b");title.textContent="অর্ডার #"+String(order.order_id).toUpperCase();
+  const amount=document.createElement("p");amount.textContent="মোট: ৳ "+Number(order.total_amount||0).toLocaleString("en-BD");
+  const status=document.createElement("p");status.textContent="অর্ডার: "+(labels[order.order_status]||order.order_status);
+  const payment=document.createElement("p");payment.textContent="পেমেন্ট: "+(paymentLabels[order.payment_status]||order.payment_status||"তথ্য জমা হয়নি");
+  const delivery=document.createElement("p");delivery.textContent="ডেলিভারি: "+(deliveryLabels[order.delivery_status]||order.delivery_status||"আপডেট অপেক্ষমাণ");
+  host.append(title,amount,status,payment,delivery);
+  (order.items||[]).forEach(item=>{const row=document.createElement("p");row.textContent=item.product_name+" × "+item.quantity+" — ৳ "+Number(item.line_total||0).toLocaleString("en-BD");host.appendChild(row);});
+ }catch(error){host.textContent=error.message;}
+}
 function openOrderForm(){if(!customerCart.length){alert("আগে কার্টে পণ্য যোগ করুন।");return;}document.getElementById("orderModal").style.display="flex";document.getElementById("orderMessage").textContent="";}
 async function loadPublicProducts(){
  const host=document.getElementById("publicProducts");
