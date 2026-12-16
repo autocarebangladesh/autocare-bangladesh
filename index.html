@@ -111,6 +111,8 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <section id="sellerDashboardSection" style="display:none;background:#edf5ff;padding:16px;border-radius:12px;margin:20px 0">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
 <h2 style="margin:0 0 8px;text-align:left">🏬 Seller Dashboard</h2>
+<div style="display:flex;align-items:center;gap:7px">
+<button type="button" onclick="logoutCurrentAccount()" style="background:#a33b3b;padding:9px 12px">Logout</button>
 <div style="position:relative">
 <button type="button" aria-label="Seller menu" onclick="toggleSellerThreeDotMenu()" style="font-size:25px;line-height:1;padding:6px 14px;background:#245b91">⋮</button>
 <div id="sellerThreeDotMenu" style="display:none;position:absolute;right:0;top:42px;z-index:20;min-width:220px;background:#fff;border:1px solid #cbdced;border-radius:10px;box-shadow:0 6px 20px #102b4630;padding:8px">
@@ -845,7 +847,7 @@ async function refreshAccountBar(user=null){
  const labels={seller:"Seller Dashboard",garage:"Garage Dashboard"};
  document.getElementById("accountRoleLabel").textContent=labels[profile.role];
  document.getElementById("accountEmailLabel").textContent=user.phone||"";
- bar.style.display="flex";applyRoleSections(profile.role);
+ bar.style.display=profile.role==="seller"?"none":"flex";applyRoleSections(profile.role);
 }
 async function logoutCurrentAccount(){
  if(!db)return;
