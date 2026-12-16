@@ -878,7 +878,7 @@ async function submitSellerApplication(){
  const phone=document.getElementById("sellerPhone").value.trim();
  const district=document.getElementById("sellerDistrict").value.trim();
  const address=document.getElementById("sellerAddress").value.trim();
- if(!email||!password||password.length<6||!shop||!owner||!phone||!district||!address){message.innerText="সব তথ্য পূরণ করুন। Password কমপক্ষে ৬ অক্ষরের হতে হবে।";return;}
+ if(!accountId||!password||password.length<6||!shop||!owner||!phone||!district||!address){message.innerText="সব তথ্য পূরণ করুন। Password কমপক্ষে ৬ অক্ষরের হতে হবে।";return;}
  if(!db){message.innerText="Supabase সংযোগ পাওয়া যাচ্ছে না।";return;}
  message.innerText="Seller অ্যাকাউন্ট তৈরি/যাচাই হচ্ছে...";
  let authData;
