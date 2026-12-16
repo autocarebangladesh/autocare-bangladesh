@@ -192,6 +192,14 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <button class="full" onclick="trackGuestOrder()">অর্ডার ট্র্যাক করুন</button>
 <div id="guestOrderTrackResult" style="margin-top:12px"></div>
 </section>
+<section id="bookingTrackPanel" style="background:white;border:1px solid #dce4ed;border-radius:10px;padding:15px;margin-top:18px">
+<h2 style="margin-top:0">🔧 গ্যারেজ বুকিং ট্র্যাক করুন</h2>
+<p style="font-size:13px;color:#555">Booking ID ও বুকিংয়ের সময় দেওয়া মোবাইল নম্বর দিয়ে অবস্থা দেখুন।</p>
+<input id="trackBookingId" placeholder="Booking ID লিখুন">
+<input id="trackBookingPhone" inputmode="tel" placeholder="মোবাইল নম্বর লিখুন">
+<button class="full" onclick="trackGuestBooking()">বুকিং ট্র্যাক করুন</button>
+<div id="guestBookingTrackResult" style="margin-top:12px"></div>
+</section>
 
 </div>
 
@@ -497,61 +505,28 @@ async async function submitGarageBooking(){
  const note=document.getElementById("bookingNote").value.trim();
  if(!garage||!service||!phone){msg.textContent="গ্যারেজ, সার্ভিস ও মোবাইল নম্বর দিন।";return;}
  msg.textContent="বুকিং পাঠানো হচ্ছে...";
- const {data,error}=await callGuestApi("booking",{garage_id:garage,service_type:service,vehicle_info:vehicle,phone,requested_date:date,note});
- if(error){msg.textContent="বুকিং হয়নি: "+error;return;}
- msg.textContent="বুকিং অনুরোধ পাঠানো হয়েছে। Booking ID: "+data+"। Admin/গ্যারেজের আপডেটের অপেক্ষা করুন।";
+ try{
+  const bookingId=await callGuestApi("booking",{garage_id:garage,service_type:service,vehicle_info:vehicle,phone,requested_date:date,note});
+  msg.textContent="বুকিং অনুরোধ পাঠানো হয়েছে। Booking ID: "+bookingId+"।";
+  document.getElementById("trackBookingId").value=bookingId;
+  document.getElementById("trackBookingPhone").value=phone;
+  document.getElementById("garageBookingModal").style.display="none";
+ }catch(error){msg.textContent="বুকিং হয়নি: "+error.message;}
 }
-async function loadMyGarageBookings(){
- const host=document.getElementById("myGarageBookings");host.textContent="বুকিং লোড হচ্ছে...";
- const {data:{user},error:userError}=await db.auth.getUser();
- if(userError||!user){host.textContent="আগে Customer Login করুন।";return;}
- const {data,error}=await db.rpc("customer_list_my_garage_bookings");
- if(error){host.textContent="বুকিং দেখা যায়নি: "+error.message;return;}
- host.replaceChildren();
- if(!data||!data.length){host.textContent="আপনার কোনো গ্যারেজ বুকিং নেই।";return;}
- data.forEach(b=>{
-  const card=document.createElement("div");card.style.cssText="border:1px solid #ddd;border-radius:8px;padding:10px;margin:8px 0";
+async function trackGuestBooking(){
+ const host=document.getElementById("guestBookingTrackResult");
+ const bookingId=document.getElementById("trackBookingId").value.trim();
+ const phone=document.getElementById("trackBookingPhone").value.trim();
+ if(!bookingId||!phone){host.textContent="Booking ID ও মোবাইল নম্বর লিখুন।";return;}
+ host.textContent="বুকিং খোঁজা হচ্ছে...";
+ try{
+  const b=await callGuestApi("booking-track",{booking_id:bookingId,phone});
+  host.replaceChildren();
   const title=document.createElement("b");title.textContent=b.garage_name+" — "+b.service_type;
-  const detail=document.createElement("p");detail.textContent=[b.garage_district,b.vehicle_info,b.requested_date||"তারিখ নির্ধারিত নয়"].filter(Boolean).join(" • ");
-  const status=document.createElement("p");status.textContent="Status: "+b.status+(b.admin_note?" | "+b.admin_note:"");
-  card.append(title,detail,status);host.appendChild(card);
- });
-}
-async function loadCustomerOrderHistory(){
- const host=document.getElementById("customerOrderHistory");
- host.textContent="অর্ডার লোড হচ্ছে...";
- if(!db){host.textContent="সার্ভারের সঙ্গে সংযোগ পাওয়া যাচ্ছে না।";return;}
- const {data:{user},error:userError}=await db.auth.getUser();
- if(userError||!user){host.textContent="আগে Customer Login করুন।";return;}
- const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",user.id).maybeSingle();
- if(profileError||!profile||profile.role!=="customer"||profile.archived_at){host.textContent="এই সুবিধা সক্রিয় Customer অ্যাকাউন্টের জন্য।";return;}
- const {data,error}=await db.rpc("customer_list_my_orders");
- if(error){host.textContent="অর্ডার দেখা যায়নি: "+error.message;return;}
- host.replaceChildren();
- if(!data||!data.length){host.textContent="আপনার এখনো কোনো অর্ডার নেই।";return;}
- const orderLabels={pending:"অপেক্ষমাণ",confirmed:"নিশ্চিত",processing:"প্রস্তুত করা হচ্ছে",shipped:"পাঠানো হয়েছে",delivered:"ডেলিভারি সম্পন্ন",cancelled:"বাতিল"};
- const deliveryLabels={pending:"ডেলিভারি অপেক্ষমাণ",assigned:"ডেলিভারি বরাদ্দ হয়েছে",picked_up:"পণ্য সংগ্রহ করা হয়েছে",in_transit:"পথে আছে",delivered:"পৌঁছে দেওয়া হয়েছে",failed:"ডেলিভারি ব্যর্থ"};
- const paymentLabels={pending:"যাচাইয়ের অপেক্ষায়",verified:"যাচাই সম্পন্ন",paid:"পরিশোধিত",failed:"ব্যর্থ",rejected:"বাতিল"};
- data.forEach(order=>{
-  const card=document.createElement("article");
-  card.style.cssText="border:1px solid #dce4ed;border-radius:10px;padding:14px;margin:10px 0;background:#fff";
-  const title=document.createElement("b");
-  title.textContent="অর্ডার #"+String(order.order_id||"").slice(0,8).toUpperCase();
-  const amount=document.createElement("p");
-  amount.style.cssText="font-size:18px;font-weight:bold;color:#0875c9;margin:9px 0";
-  amount.textContent="মোট: ৳ "+Number(order.total_amount||0).toLocaleString("en-BD");
-  const orderStatus=document.createElement("p");
-  orderStatus.textContent="অর্ডার: "+(orderLabels[order.order_status]||order.order_status||"অজানা");
-  const payment=document.createElement("p");
-  payment.textContent="পেমেন্ট: "+(paymentLabels[order.payment_status]||order.payment_status||"তথ্য জমা হয়নি");
-  const delivery=document.createElement("p");
-  delivery.textContent="ডেলিভারি: "+(deliveryLabels[order.delivery_status]||order.delivery_status||"ডেলিভারি তথ্য পাওয়া যায়নি");
-  const date=document.createElement("small");
-  date.style.color="#667085";
-  date.textContent="অর্ডারের তারিখ: "+(order.created_at?new Date(order.created_at).toLocaleString("bn-BD"):"—");
-  card.append(title,amount,orderStatus,payment,delivery,date);
-  host.appendChild(card);
- });
+  const details=document.createElement("p");details.textContent=[b.district,b.vehicle_info,b.requested_date||"তারিখ নির্ধারিত নয়"].filter(Boolean).join(" • ");
+  const status=document.createElement("p");status.textContent="Booking Status: "+b.status+(b.admin_note?" | "+b.admin_note:"");
+  host.append(title,details,status);
+ }catch(error){host.textContent=error.message;}
 }
 function openOrderForm(){if(!customerCart.length){alert("আগে কার্টে পণ্য যোগ করুন।");return;}document.getElementById("orderModal").style.display="flex";document.getElementById("orderMessage").textContent="";}
 async function loadPublicProducts(){
@@ -719,128 +694,12 @@ async function logoutCurrentAccount(){
  location.reload();
 }
 function openLogin(role) {
-  selectedRole = role;
-  document.getElementById("loginModal").style.display = "flex";
-  document.getElementById("loginTitle").innerText =
-    role.replace("_", " ").toUpperCase() + " LOGIN";
-  document.getElementById("emailLoginFields").style.display = "block";
-  document.getElementById("message").innerText = "";
+  if(role==="customer") return;
+  selectedRole=role;
+  document.getElementById("loginModal").style.display="flex";
+  document.getElementById("loginTitle").innerText=role.replace("_"," ").toUpperCase()+" LOGIN";
+  document.getElementById("message").innerText="";
 }
-
-function openGarageRegister(){document.getElementById("garageModal").style.display="flex";document.getElementById("garageMessage").innerText="";}
-function closeGarageRegister(){document.getElementById("garageModal").style.display="none";}
-async function submitGarageApplication(){
- const email=document.getElementById("garageEmail").value.trim(),password=document.getElementById("garagePassword").value;
- const garage=document.getElementById("garageName").value.trim(),owner=document.getElementById("garageOwner").value.trim();
- const phone=document.getElementById("garagePhone").value.trim(),district=document.getElementById("garageDistrict").value.trim(),address=document.getElementById("garageAddress").value.trim();
- const message=document.getElementById("garageMessage");
- if(!email||!password||!garage||!owner||!phone||!district||!address){message.innerText="সব তথ্য পূরণ করুন।";return;}
- message.innerText="লগইন ও আবেদন জমা হচ্ছে...";
- const {data:loginData,error}=await db.auth.signInWithPassword({email,password});
- if(error){message.innerText="লগইন হয়নি: "+error.message;return;}
- const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",loginData.user.id).maybeSingle();
- if(profileError||!profile||profile.role!=="customer"||profile.archived_at){await db.auth.signOut();message.innerText="সক্রিয় Customer অ্যাকাউন্ট দিয়ে আবেদন করুন। Archived বা অন্য Role-এর অ্যাকাউন্ট গ্রহণযোগ্য নয়।";return;}
- const {error:applyError}=await db.rpc("acb_submit_garage_application_v2",{p_garage_name:garage,p_owner_name:owner,p_phone:phone,p_district:district,p_address:address});
- if(applyError){message.innerText="আবেদন জমা হয়নি: "+applyError.message;return;}
- message.innerText="গ্যারেজ আবেদন জমা হয়েছে। Admin অনুমোদনের অপেক্ষায় থাকুন। Status: pending";
-}
-function openSellerRegister(){document.getElementById("sellerModal").style.display="flex";document.getElementById("sellerMessage").innerText="";}
-function closeSellerRegister(){document.getElementById("sellerModal").style.display="none";}
-async function submitSellerApplication(){
- const email=document.getElementById("sellerEmail").value.trim();
- const password=document.getElementById("sellerPassword").value;
- const message=document.getElementById("sellerMessage");
- const shop=document.getElementById("sellerShop").value.trim();
- const owner=document.getElementById("sellerOwner").value.trim();
- const phone=document.getElementById("sellerPhone").value.trim();
- const district=document.getElementById("sellerDistrict").value.trim();
- const address=document.getElementById("sellerAddress").value.trim();
- if(!email||!password||!shop||!owner||!phone||!district||!address){message.innerText="সব তথ্য পূরণ করুন।";return;}
- message.innerText="লগইন ও আবেদন জমা হচ্ছে...";
- const {data:loginData,error}=await db.auth.signInWithPassword({email,password});
- if(error){message.innerText="লগইন হয়নি: "+error.message;return;}
- const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",loginData.user.id).maybeSingle();
- if(profileError||!profile||profile.role!=="customer"||profile.archived_at){await db.auth.signOut();message.innerText="সক্রিয় Customer অ্যাকাউন্ট দিয়ে আবেদন করুন। Archived বা অন্য Role-এর অ্যাকাউন্ট গ্রহণযোগ্য নয়।";return;}
- const {error:applyError}=await db.rpc("acb_submit_seller_application_v2",{p_shop_name:shop,p_owner_name:owner,p_phone:phone,p_district:district,p_address:address});
- if(applyError){message.innerText="আবেদন জমা হয়নি: "+applyError.message;return;}
- message.innerText="আবেদন জমা হয়েছে। Admin অনুমোদনের অপেক্ষায় থাকুন। Status: pending";
-}
-async function callGuestApi(action,payload){
- const response=await fetch(SUPABASE_URL+"/functions/v1/acb-guest-commerce",{
-  method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY},
-  body:JSON.stringify({action,...payload})
- });
- let body={};try{body=await response.json();}catch{}
- if(!response.ok)throw new Error(body.error||"অনুরোধ সম্পন্ন হয়নি।");
- return body.data;
-}
-async function placeCustomerOrder(){
- const message=document.getElementById("orderMessage");
- const customerName=document.getElementById("orderCustomerName").value.trim();
- const phone=document.getElementById("orderPhone").value.trim();
- const address=document.getElementById("orderAddress").value.trim();
- const note=document.getElementById("orderNote").value.trim();
- if(!customerName||!phone||!address){message.textContent="নাম, মোবাইল নম্বর ও ঠিকানা লিখুন।";return;}
- if(!db||!customerCart.length){message.textContent="কার্টে পণ্য নেই বা সার্ভার সংযোগ পাওয়া যাচ্ছে না।";return;}
- message.textContent="অর্ডার জমা হচ্ছে...";
- const items=customerCart.map(x=>({product_id:x.product_id,quantity:x.quantity}));
- const orderTotal=customerCart.reduce((sum,item)=>{const p=publicProductCache.find(v=>v.id===item.product_id);return sum+(p?Number(p.price)*item.quantity:0);},0);
- try{
-  const orderId=await callGuestApi("order",{customer_name:customerName,phone,address,note,items});
-  customerCart=[];renderCart();document.getElementById("orderModal").style.display="none";
-  window.lastSubmittedOrderId=orderId;window.lastSubmittedOrderPhone=phone;
-  document.getElementById("paymentOrderInfo").textContent="Order ID: "+orderId+" | মোট: ৳ "+orderTotal.toLocaleString("en-BD");
-  document.getElementById("paymentAmount").value=orderTotal.toFixed(2);
-  document.getElementById("paymentReference").value="";
-  document.getElementById("paymentMessage").textContent="";
-  document.getElementById("paymentModal").style.display="flex";
-  document.getElementById("trackOrderId").value=orderId;
-  document.getElementById("trackOrderPhone").value=phone;
-  await loadPublicProducts();
- }catch(error){message.textContent="অর্ডার জমা হয়নি: "+error.message;}
-}
-async function submitOrderPayment(){
- const msg=document.getElementById("paymentMessage");
- const orderId=window.lastSubmittedOrderId;
- const phone=window.lastSubmittedOrderPhone;
- const amount=Number(document.getElementById("paymentAmount").value);
- const method=document.getElementById("paymentMethod").value;
- const reference=document.getElementById("paymentReference").value.trim();
- if(!orderId||!phone){msg.textContent="অর্ডার বা মোবাইল নম্বর পাওয়া যায়নি।";return;}
- if(!Number.isFinite(amount)||amount<=0){msg.textContent="সঠিক পরিমাণ লিখুন।";return;}
- msg.textContent="তথ্য জমা হচ্ছে...";
- try{
-  await callGuestApi("payment",{order_id:orderId,phone,amount,method,reference});
-  msg.textContent="পেমেন্ট তথ্য জমা হয়েছে। Admin যাচাই করার পর Status আপডেট হবে।";
-  window.lastSubmittedOrderId=null;window.lastSubmittedOrderPhone=null;
-  document.getElementById("trackOrderId").value=orderId;document.getElementById("trackOrderPhone").value=phone;
- }catch(error){msg.textContent="জমা হয়নি: "+error.message;}
-}
-async function trackGuestOrder(){
- const host=document.getElementById("guestOrderTrackResult");
- const orderId=document.getElementById("trackOrderId").value.trim();
- const phone=document.getElementById("trackOrderPhone").value.trim();
- if(!orderId||!phone){host.textContent="Order ID ও মোবাইল নম্বর লিখুন।";return;}
- host.textContent="অর্ডার খোঁজা হচ্ছে...";
- try{
-  const order=await callGuestApi("track",{order_id:orderId,phone});
-  host.replaceChildren();
-  const labels={pending:"অপেক্ষমাণ",confirmed:"নিশ্চিত",processing:"প্রস্তুত করা হচ্ছে",shipped:"পাঠানো হয়েছে",delivered:"ডেলিভারি সম্পন্ন",cancelled:"বাতিল"};
-  const paymentLabels={pending:"যাচাইয়ের অপেক্ষায়",verified:"যাচাই সম্পন্ন",paid:"পরিশোধিত",failed:"ব্যর্থ",rejected:"বাতিল"};
-  const deliveryLabels={pending:"ডেলিভারি অপেক্ষমাণ",assigned:"ডেলিভারি বরাদ্দ হয়েছে",picked_up:"পণ্য সংগ্রহ করা হয়েছে",in_transit:"পথে আছে",delivered:"পৌঁছে দেওয়া হয়েছে",failed:"ডেলিভারি ব্যর্থ"};
-  const title=document.createElement("b");title.textContent="অর্ডার #"+String(order.order_id).toUpperCase();
-  const amount=document.createElement("p");amount.textContent="মোট: ৳ "+Number(order.total_amount||0).toLocaleString("en-BD");
-  const status=document.createElement("p");status.textContent="অর্ডার: "+(labels[order.order_status]||order.order_status);
-  const payment=document.createElement("p");payment.textContent="পেমেন্ট: "+(paymentLabels[order.payment_status]||order.payment_status||"তথ্য জমা হয়নি");
-  const delivery=document.createElement("p");delivery.textContent="ডেলিভারি: "+(deliveryLabels[order.delivery_status]||order.delivery_status||"আপডেট অপেক্ষমাণ");
-  host.append(title,amount,status,payment,delivery);
-  (order.items||[]).forEach(item=>{const row=document.createElement("p");row.textContent=item.product_name+" × "+item.quantity+" — ৳ "+Number(item.line_total||0).toLocaleString("en-BD");host.appendChild(row);});
- }catch(error){host.textContent=error.message;}
-}
-function closeLogin() {
-  document.getElementById("loginModal").style.display = "none";
-}
-
 async function login() {
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
@@ -894,7 +753,6 @@ async function login() {
       return;
     }
 
-    if (profile.role === "customer") await syncCustomerProfile(data.user);
 
     if (profile.role === "super_admin") {
       message.innerText = "Login সফল হয়েছে! Dashboard খুলছে...";
@@ -909,7 +767,6 @@ async function login() {
     message.innerText = "Login সফল হয়েছে! আপনার Role: " + profile.role;
     document.getElementById("loginModal").style.display = "none";
     await refreshAccountBar(data.user);
-    if (profile.role === "customer") await loadCustomerOrderHistory();
     if (profile.role === "seller") await loadSellerWorkspace();
     if (profile.role === "garage") await loadGarageOwnerBookings();
 
@@ -917,70 +774,6 @@ async function login() {
     if (authenticatedUserId) await db.auth.signOut();
     message.innerText = "Login হয়নি: " + error.message;
   }
-}
-
-function toggleCustomerSignup(){
-  document.getElementById("customerSignupFields").style.display="block";
-  document.getElementById("signupButton").style.display="none";
-  document.getElementById("createCustomerButton").style.display="block";
-  document.getElementById("message").innerText="নাম ও মোবাইল নম্বর দিয়ে নতুন Customer Account তৈরি করুন।";
-}
-async function editMyCustomerProfile(){
- const {data:{user},error:userError}=await db.auth.getUser();
- if(userError||!user){alert("আগে Login করুন।");return;}
- const {data:profile,error}=await db.from("profiles").select("role,full_name,phone,district,address,archived_at").eq("id",user.id).maybeSingle();
- if(error||!profile){alert("Profile তথ্য পাওয়া যায়নি: "+(error?.message||""));return;}
- if(profile.role!=="customer"||profile.archived_at){alert("এই সুবিধাটি সক্রিয় Customer অ্যাকাউন্টের জন্য।");return;}
- const fullName=prompt("আপনার পূর্ণ নাম",profile.full_name||user.user_metadata?.full_name||"");if(fullName===null)return;
- const phone=prompt("মোবাইল নম্বর",profile.phone||user.user_metadata?.phone||"");if(phone===null)return;
- const district=prompt("জেলা",profile.district||"");if(district===null)return;
- const address=prompt("সম্পূর্ণ ঠিকানা",profile.address||"");if(address===null)return;
- const saved=await db.rpc("acb_update_my_customer_profile",{p_full_name:fullName,p_phone:phone,p_district:district,p_address:address});
- if(saved.error){alert("Profile আপডেট হয়নি: "+saved.error.message);return;}
- alert("আপনার Customer Profile আপডেট হয়েছে।");
-}
-async function syncCustomerProfile(user){
-  const meta=user?.user_metadata||{};
-  const fullName=String(meta.full_name||"").trim();
-  const phone=String(meta.phone||"").trim();
-  if(!fullName||!phone)return;
-  const {error}=await db.rpc("acb_update_my_customer_profile",{
-    p_full_name:fullName,p_phone:phone,
-    p_district:String(meta.district||""),p_address:String(meta.address||"")
-  });
-  if(error)console.warn("Customer profile sync:",error.message);
-}
-async function registerCustomer(){
-  const email=document.getElementById("email").value.trim();
-  const password=document.getElementById("password").value;
-  const fullName=document.getElementById("customerSignupName").value.trim();
-  const phone=document.getElementById("customerSignupPhone").value.trim();
-  const district=document.getElementById("customerSignupDistrict").value.trim();
-  const address=document.getElementById("customerSignupAddress").value.trim();
-  const message=document.getElementById("message");
-  if(selectedRole!=="customer"){message.innerText="Customer Registration শুধু Customer Login থেকে করা যাবে।";return;}
-  if(!db){message.innerText="Supabase সংযোগ পাওয়া যাচ্ছে না।";return;}
-  if(!email||!password||!fullName||!phone){message.innerText="Email, Password, পূর্ণ নাম ও মোবাইল নম্বর পূরণ করুন।";return;}
-  if(password.length<8){message.innerText="Password কমপক্ষে ৮ অক্ষরের হতে হবে।";return;}
-  message.innerText="Customer account তৈরি হচ্ছে...";
-  try{
-    const {data,error}=await db.auth.signUp({
-      email,password,
-      options:{data:{requested_role:"customer",full_name:fullName,phone,district,address}}
-    });
-    if(error)throw error;
-    if(data.session&&data.user){
-      const saved=await db.rpc("acb_update_my_customer_profile",{
-        p_full_name:fullName,p_phone:phone,p_district:district,p_address:address
-      });
-      if(saved.error)throw saved.error;
-      message.innerText="Customer Registration সফল হয়েছে। Profile তথ্য সংরক্ষিত হয়েছে।";
-      document.getElementById("loginModal").style.display="none";
-      await refreshAccountBar(data.user);
-    }else{
-      message.innerText="Registration সফল। Email confirmation সম্পন্ন করে Login করুন। আপনার নাম ও মোবাইল নম্বর সংরক্ষিত থাকবে।";
-    }
-  }catch(error){message.innerText="Registration হয়নি: "+error.message;}
 }
 
 async function resetPassword() {
