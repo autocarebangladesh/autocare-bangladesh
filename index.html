@@ -107,9 +107,8 @@ footer{background:#102b46}
 <body>
 
 <header style="background:#fff;color:#123b60;text-align:center;padding:18px 14px;border-bottom:1px solid #d7e4f5;box-shadow:0 3px 14px #123b6012">
-<div style="display:flex;align-items:center;justify-content:center;gap:10px;position:relative;flex-wrap:wrap">
-<img src="/icon.svg" alt="AutoCare" style="width:54px;height:54px;object-fit:contain">
-<div style="text-align:left"><h1 style="margin:0;font-size:clamp(21px,4vw,30px);font-weight:800;color:#123b78">AutoCare <span style="color:#e32932">Bangladesh</span></h1><div style="font-size:13px;color:#123b60;margin-top:4px">বাংলাদেশের অটোমোটিভ মার্কেটপ্লেস</div></div>
+<div style="display:flex;align-items:center;justify-content:center;gap:8px;position:relative;flex-wrap:wrap">
+<div style="display:flex;align-items:center;gap:7px;text-align:left"><h1 style="display:flex;align-items:center;gap:7px;margin:0;font-size:clamp(21px,4vw,30px);font-weight:800;color:#123b78"><img src="/icon.svg" alt="" style="width:34px;height:34px;object-fit:contain;vertical-align:middle">AutoCare <span style="color:#e32932">Bangladesh</span></h1></div>
 <div id="sellerHeaderMenu" style="display:none;position:relative;flex-shrink:0">
 <button type="button" aria-label="Dashboard menu" onclick="toggleSellerThreeDotMenu()" style="font-size:26px;line-height:1;padding:6px 12px;background:#eaf2ff;color:#123b78;border:1px solid #cbdced;border-radius:10px">⋮</button>
 <div id="sellerThreeDotMenu" style="display:none;position:absolute;right:0;top:46px;z-index:1000;min-width:235px;background:#fff;border:1px solid #cbdced;border-radius:10px;box-shadow:0 6px 20px #102b4630;padding:8px;text-align:left">
@@ -122,20 +121,6 @@ footer{background:#102b46}
 </div>
 <button id="installAppBtn" type="button" style="display:none;margin-top:14px;background:#16834a">অ্যাপ ইনস্টল করুন</button>
 </header>
-<section class="acb-hero" aria-label="AutoCare পরিচিতি">
- <div class="acb-hero-inner"><div class="acb-hero-copy">
-  <div class="eyebrow">AUTOCARE BANGLADESH</div>
-  <h2>আপনার গাড়ির যত্ন, এখন এক জায়গায়</h2>
-  <p>গাড়ি ও বাইকের পার্টস, ইঞ্জিন অয়েল এবং নির্ভরযোগ্য গ্যারেজ সার্ভিস খুঁজুন সহজেই।</p>
-  <div class="acb-hero-actions"><button type="button" onclick="document.getElementById('search')?.focus();document.getElementById('search')?.scrollIntoView({behavior:'smooth',block:'center'})">পণ্য খুঁজুন</button><button type="button" class="secondary" onclick="document.querySelector('[data-category=&quot;গ্যারেজ সার্ভিস&quot;]')?.click()">গ্যারেজ সার্ভিস</button></div>
- </div></div>
-</section>
-<section class="acb-trust" aria-label="সেবা সুবিধা">
- <div class="acb-trust-item"><span style="font-size:25px">🛍️</span><div><b>বিভিন্ন পণ্যের সংগ্রহ</b><small>গাড়ি ও বাইকের প্রয়োজনীয় পণ্য</small></div></div>
- <div class="acb-trust-item"><span style="font-size:25px">🔧</span><div><b>গ্যারেজ সার্ভিস বুকিং</b><small>অনুমোদিত গ্যারেজে বুকিং অনুরোধ</small></div></div>
- <div class="acb-trust-item"><span style="font-size:25px">🇧🇩</span><div><b>সারা বাংলাদেশে</b><small>বাংলাদেশের ক্রেতা ও বিক্রেতাদের জন্য</small></div></div>
-</section>
-
 <section id="accountBar" style="display:none;max-width:900px;margin:12px auto;padding:10px 16px;background:#eaf3fb;border:1px solid #cbdced;border-radius:10px;align-items:center;justify-content:space-between;gap:10px">
 <div><b id="accountUserName">ব্যবহারকারী</b><div id="accountRoleLabel" style="font-size:12px;color:#526579;margin-top:3px">অ্যাকাউন্ট</div></div>
 <div style="position:relative"><button type="button" aria-label="অ্যাকাউন্ট মেনু" onclick="toggleAccountThreeDotMenu()" style="font-size:25px;line-height:1;padding:5px 13px;background:#245b91">⋮</button>
