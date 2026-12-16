@@ -318,7 +318,7 @@ function openProductDetails(productId){
  const title=document.createElement("h2");title.textContent=product.name||"পণ্যের বিস্তারিত";host.appendChild(title);
  const category=document.createElement("p");category.textContent="ক্যাটাগরি: "+(product.category||"অন্যান্য");host.appendChild(category);
  const price=document.createElement("p");price.style.cssText="font-size:22px;font-weight:700;color:#0875c9";price.textContent="মূল্য: ৳ "+Number(product.price||0).toLocaleString("en-BD");host.appendChild(price);
- const stock=document.createElement("p");stock.textContent=Number(product.stock)>0?"স্টকে আছে: "+product.stock:"বর্তমানে স্টক শেষ";host.appendChild(stock);
+ const stock=document.createElement("p");stock.textContent=Number(product.stock)>0?"স্টকে আছে: "+product.stock:"বর্তমানে স্টক শেষ";host.appendChild(stock);if(product.condition_label){const condition=document.createElement("p");condition.textContent="অবস্থা: "+product.condition_label;host.appendChild(condition);}if(product.district){const district=document.createElement("p");district.textContent="অবস্থান: "+product.district;host.appendChild(district);}if(product.description){const description=document.createElement("p");description.style.whiteSpace="pre-wrap";description.textContent=product.description;host.appendChild(description);}
  const add=document.createElement("button");add.className="full";add.disabled=Number(product.stock)<=0;add.textContent=Number(product.stock)>0?"কার্টে যোগ করুন":"স্টক নেই";add.onclick=()=>{addToCart(product.id);closeProductDetails();};host.appendChild(add);
  document.getElementById("productDetailsModal").style.display="flex";
 }
@@ -613,7 +613,7 @@ function openOrderForm(){if(!customerCart.length){alert("আগে কার্�
 async function loadPublicProducts(){
  const host=document.getElementById("publicProducts");
  if(!db){host.textContent="পণ্য দেখাতে সংযোগ পাওয়া যাচ্ছে না।";return;}
- const {data,error}=await db.rpc("public_list_marketplace_products");
+ const {data,error}=await db.rpc("public_list_marketplace_products_v2");
  if(error){host.textContent="পণ্য লোড হয়নি। অনুগ্রহ করে পরে চেষ্টা করুন।";console.error(error);return;}
  publicProductCache=data||[];renderPublicProducts(document.getElementById("search").value);
 }
