@@ -178,7 +178,7 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <p id="adMessage"></p></div></div>
 <div class="modal" id="productDetailsModal" onclick="if(event.target===this)closeProductDetails()"><div class="modal-box" style="max-height:90vh;overflow:auto"><button type="button" class="close" style="float:right" onclick="closeProductDetails()">বন্ধ করুন</button><div id="productDetailsContent"></div></div></div>
 <section id="cartPanel" style="background:white;border:1px solid #dce4ed;border-radius:10px;padding:15px;margin-top:18px">
-<h2 style="margin-top:0">🛒 আপনার কার্ট</h2><div id="cartItems">আপনার কার্ট খালি।</div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 style="margin-top:0">🛒 আপনার কার্ট</h2><button type="button" onclick="clearCustomerCart()" style="background:#a33;padding:8px 12px">কার্ট খালি করুন</button></div><div id="cartItems">আপনার কার্ট খালি।</div>
 <p><b>মোট: <span id="cartTotal">৳ 0</span></b></p>
 <button class="full" onclick="openOrderForm()">অর্ডার সম্পন্ন করুন</button>
 </section>
@@ -293,6 +293,21 @@ if (window.supabase && window.supabase.createClient) {
 
 let publicProductCache=[];
 let customerCart=[];
+const CUSTOMER_CART_KEY="acb_customer_cart_v1";
+function saveCustomerCart(){
+ try{localStorage.setItem(CUSTOMER_CART_KEY,JSON.stringify(customerCart));}catch(error){console.warn("Cart could not be saved locally",error);}
+}
+function restoreCustomerCart(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(CUSTOMER_CART_KEY)||"[]");
+  customerCart=Array.isArray(saved)?saved.filter(item=>item&&typeof item.product_id==="string"&&Number.isInteger(Number(item.quantity))&&Number(item.quantity)>0).map(item=>({product_id:item.product_id,quantity:Number(item.quantity)})):[];
+ }catch(error){customerCart=[];}
+}
+function clearCustomerCart(){
+ if(!customerCart.length)return;
+ if(!confirm("কার্টের সব পণ্য মুছে ফেলবেন?"))return;
+ customerCart=[];saveCustomerCart();renderCart();
+}
 let selectedProductCategory="";
 function setProductCategory(category){
  selectedProductCategory=category||"";
@@ -326,7 +341,7 @@ function closeProductDetails(){document.getElementById("productDetailsModal").st
 function renderPublicProducts(query=""){
  const host=document.getElementById("publicProducts");
  const q=query.trim().toLowerCase();
- const rows=publicProductCache.filter(p=>(!selectedProductCategory||String(p.category||"").toLowerCase().includes(selectedProductCategory.toLowerCase()))&&[p.name,p.category].some(v=>String(v||"").toLowerCase().includes(q)));
+ const rows=publicProductCache.filter(p=>(!selectedProductCategory||String(p.category||"").toLowerCase().includes(selectedProductCategory.toLowerCase()))&&[p.name,p.category,p.brand,p.model,p.district,p.description].some(v=>String(v||"").toLowerCase().includes(q)));
  host.replaceChildren();
  if(!rows.length){const empty=document.createElement("div");empty.className="product-empty";empty.textContent=q?"আপনার খোঁজের সঙ্গে মেলে এমন পণ্য নেই।":"এখনো কোনো পণ্য প্রকাশ করা হয়নি।";host.appendChild(empty);return;}
  rows.forEach(p=>{const card=document.createElement("article");card.className="product-card";if(p.image_url){const img=document.createElement("img");img.src=p.image_url;img.alt=p.name||"পণ্যের ছবি";img.loading="lazy";img.decoding="async";img.onerror=()=>{img.remove();};card.appendChild(img);}const info=document.createElement("div");info.className="product-info";const name=document.createElement("h3");name.textContent=p.name||"নামহীন পণ্য";name.style.cursor="pointer";name.title="পণ্যের বিস্তারিত দেখুন";name.onclick=()=>openProductDetails(p.id);const category=document.createElement("p");category.textContent=p.category||"অন্যান্য";const price=document.createElement("p");price.className="product-price";price.textContent="৳ "+Number(p.price||0).toLocaleString("en-BD");const stock=document.createElement("p");stock.textContent=Number(p.stock)>0?"স্টক: "+p.stock:"স্টক শেষ";const add=document.createElement("button");add.className="full";add.textContent=Number(p.stock)>0?"কার্টে যোগ করুন":"স্টক নেই";add.disabled=Number(p.stock)<=0;add.onclick=()=>addToCart(p.id);const details=document.createElement("button");details.className="full";details.style.background="#e8f2fb";details.style.color="#123b60";details.textContent="বিস্তারিত দেখুন";details.onclick=()=>openProductDetails(p.id);info.append(name,category,price,stock,details,add);card.appendChild(info);host.appendChild(card);});
@@ -336,12 +351,12 @@ function addToCart(productId){
  const found=customerCart.find(x=>x.product_id===productId);
  if(found){if(found.quantity>=Number(p.stock)){alert("স্টকের বেশি নেওয়া যাবে না।");return;}found.quantity++;}
  else customerCart.push({product_id:productId,quantity:1});
- renderCart();document.getElementById("cartPanel").scrollIntoView({behavior:"smooth",block:"center"});
+ saveCustomerCart();renderCart();document.getElementById("cartPanel").scrollIntoView({behavior:"smooth",block:"center"});
 }
 function renderCart(){
  const host=document.getElementById("cartItems");host.replaceChildren();let total=0;
  if(!customerCart.length){host.textContent="আপনার কার্ট খালি।";document.getElementById("cartTotal").textContent="৳ 0";return;}
- customerCart.forEach(item=>{const p=publicProductCache.find(x=>x.id===item.product_id);if(!p)return;const line=Number(p.price)*item.quantity;total+=line;const row=document.createElement("div");row.style.cssText="display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #e5eaf0;padding:9px 0";const label=document.createElement("span");label.textContent=p.name+" × "+item.quantity+" — ৳ "+line.toLocaleString("en-BD");const remove=document.createElement("button");remove.textContent="−";remove.style.cssText="padding:6px 12px;background:#777";remove.onclick=()=>{item.quantity--;if(item.quantity<=0)customerCart=customerCart.filter(x=>x!==item);renderCart();};row.append(label,remove);host.appendChild(row);});
+ customerCart.forEach(item=>{const p=publicProductCache.find(x=>x.id===item.product_id);if(!p)return;const line=Number(p.price)*item.quantity;total+=line;const row=document.createElement("div");row.style.cssText="display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #e5eaf0;padding:9px 0";const label=document.createElement("span");label.textContent=p.name+" × "+item.quantity+" — ৳ "+line.toLocaleString("en-BD");const remove=document.createElement("button");remove.textContent="−";remove.style.cssText="padding:6px 12px;background:#777";remove.onclick=()=>{item.quantity--;if(item.quantity<=0)customerCart=customerCart.filter(x=>x!==item);saveCustomerCart();renderCart();};row.append(label,remove);host.appendChild(row);});
  document.getElementById("cartTotal").textContent="৳ "+total.toLocaleString("en-BD");
 }
 async function openGarageBooking(){
@@ -615,7 +630,7 @@ async function loadPublicProducts(){
  if(!db){host.textContent="পণ্য দেখাতে সংযোগ পাওয়া যাচ্ছে না।";return;}
  const {data,error}=await db.rpc("public_list_marketplace_products_v2");
  if(error){host.textContent="পণ্য লোড হয়নি। অনুগ্রহ করে পরে চেষ্টা করুন।";console.error(error);return;}
- publicProductCache=data||[];renderPublicProducts(document.getElementById("search").value);
+ publicProductCache=data||[];restoreCustomerCart();customerCart=customerCart.filter(item=>publicProductCache.some(p=>p.id===item.product_id&&Number(p.stock)>0));customerCart.forEach(item=>{const p=publicProductCache.find(x=>x.id===item.product_id);if(p)item.quantity=Math.min(item.quantity,Number(p.stock));});saveCustomerCart();renderCart();renderPublicProducts(document.getElementById("search").value);
 }
 document.getElementById("search").addEventListener("input",e=>{selectedProductCategory="";document.querySelectorAll("#categoryButtons [data-category]").forEach(button=>{button.style.outline="none";button.setAttribute("aria-pressed","false");});renderPublicProducts(e.target.value);renderClassifiedAds(e.target.value);});
 
