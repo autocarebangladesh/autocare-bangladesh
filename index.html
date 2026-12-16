@@ -32,6 +32,14 @@ input{width:100%;padding:13px;margin:8px 0;border:1px solid #bbb;border-radius:7
 #message{font-size:14px;margin-top:12px;overflow-wrap:anywhere}
 footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:30px}
 @media(max-width:450px){.grid,.categories{grid-template-columns:1fr 1fr}}
+.account-menu{margin:20px 0;background:#fff;border:1px solid #d7e0e9;border-radius:12px;overflow:hidden}
+.account-menu summary{list-style:none;cursor:pointer;padding:16px;font-size:18px;font-weight:700;color:#123b60;text-align:center}
+.account-menu summary::-webkit-details-marker{display:none}
+.account-menu summary:after{content:"＋";float:right;color:#0875c9}
+.account-menu[open] summary:after{content:"−"}
+.account-menu-items{padding:0 14px 14px}
+.account-menu-items button{margin-top:8px;text-align:left}
+.account-menu-divider{height:1px;background:#e3e9ef;margin:12px 0}
 .product-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.product-card{background:#fff;border:1px solid #e0e6ed;border-radius:10px;overflow:hidden;min-width:0;box-shadow:0 2px 8px #102b4610}.product-card img{display:block;width:100%;height:190px;object-fit:contain;object-position:center;background:#f5f7fa;padding:8px}.product-info{padding:11px}.product-info h3{font-size:15px;line-height:1.4;margin:0 0 7px;overflow-wrap:anywhere}.product-info p{font-size:13px;margin:5px 0;color:#566}.product-price{font-weight:bold;color:#0875c9}.product-empty{grid-column:1/-1;background:#fff;padding:16px;border-radius:8px;text-align:center;color:#566}@media(min-width:650px){.product-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.product-card img{height:220px}}
 </style>
 </head>
@@ -51,31 +59,21 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 
 <input class="search" id="search" placeholder="পণ্য বা সার্ভিস খুঁজুন...">
 
-<h2>আপনার অ্যাকাউন্ট নির্বাচন করুন</h2>
+<h2>সাম্প্রতিক পণ্য</h2>
+<div id="publicProducts" class="product-grid"><div class="product-empty">পণ্য লোড হচ্ছে...</div></div>
 
-<div class="grid">
-<div class="card" onclick="openLogin('seller')">
-<strong>Seller Login</strong>
-<span>বিক্রেতা লগইন</span>
+<details class="account-menu" id="accountMenu">
+<summary>👤 আপনার অ্যাকাউন্ট ও লগইন</summary>
+<div class="account-menu-items">
+<button class="full" type="button" onclick="openLogin('seller')">১. Seller Login — বিক্রেতা লগইন</button>
+<button class="full" type="button" onclick="openLogin('garage')">২. Garage Login — গ্যারেজ লগইন</button>
+<button class="full" type="button" onclick="openLogin('super_admin')">৩. Super Admin Login</button>
+<button class="full" type="button" onclick="openLogin('staff_admin')">৪. Staff Admin Login</button>
+<div class="account-menu-divider"></div>
+<button class="full" type="button" onclick="openSellerRegister()">৫. নতুন Seller আবেদন / Registration</button>
+<button class="full" type="button" style="background:#16834a" onclick="openGarageRegister()">৬. নতুন Garage আবেদন / Registration</button>
 </div>
-
-<div class="card" onclick="openLogin('garage')">
-<strong>Garage Login</strong>
-<span>গ্যারেজ লগইন</span>
-</div>
-
-<div class="card" onclick="openLogin('super_admin')">
-<strong>Super Admin Login</strong>
-<span>সুপার অ্যাডমিন লগইন</span>
-</div>
-
-<div class="card" onclick="openLogin('staff_admin')">
-<strong>Staff Admin Login</strong>
-<span>স্টাফ অ্যাডমিন লগইন</span>
-</div>
-</div>
-<button class="full" style="margin-top:14px" onclick="openSellerRegister()">নতুন Seller আবেদন / Seller Registration</button>
-<button class="full" style="margin-top:8px;background:#16834a" onclick="openGarageRegister()">নতুন Garage আবেদন / Garage Registration</button>
+</details>
 
 <h2>আমাদের ক্যাটাগরি</h2>
 
@@ -176,8 +174,6 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <button class="full" onclick="submitClassifiedAd()">বিজ্ঞাপন জমা দিন</button>
 <button class="full close" onclick="document.getElementById('adModal').style.display='none'">বন্ধ করুন</button>
 <p id="adMessage"></p></div></div>
-<h2>সাম্প্রতিক পণ্য</h2>
-<div id="publicProducts" class="product-grid"><div class="product-empty">পণ্য লোড হচ্ছে...</div></div>
 <section id="cartPanel" style="background:white;border:1px solid #dce4ed;border-radius:10px;padding:15px;margin-top:18px">
 <h2 style="margin-top:0">🛒 আপনার কার্ট</h2><div id="cartItems">আপনার কার্ট খালি।</div>
 <p><b>মোট: <span id="cartTotal">৳ 0</span></b></p>
