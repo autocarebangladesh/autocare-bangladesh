@@ -834,7 +834,7 @@ function normalizeBdPhone(value){
  throw new Error("সঠিক বাংলাদেশি মোবাইল নম্বর দিন। যেমন 01XXXXXXXXX");
 }
 function phoneToAuthEmail(phone){
- const digits=String(phone||"").replace(/\\D/g,"");
+ const digits=String(phone||"").replace(/\D/g,"");
  return digits+"@autocare-bd.invalid";
 }
 async function authenticateApplicationAccount(accountId,password,fullName){
