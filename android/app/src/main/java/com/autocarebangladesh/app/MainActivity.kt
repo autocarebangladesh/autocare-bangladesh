@@ -32,7 +32,10 @@ class MainActivity : Activity() {
 
     // Owner's AdMob production IDs.
     private val admobAppId = "ca-app-pub-9125528994169790~7960209357"
-    private val bannerAdUnitId = "ca-app-pub-9125528994169790/3565814561"
+    private val bannerAdUnitIds = listOf(
+        "ca-app-pub-9125528994169790/3565814561",
+        "ca-app-pub-9125528994169790/3669756345"
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -129,21 +132,31 @@ class MainActivity : Activity() {
             )
         )
 
-        val request = BannerAdRequest.Builder(
-            bannerAdUnitId,
-            AdSize.getLargeAnchoredAdaptiveBannerAdSize(this, widthDp)
-        ).build()
-
-        banner.loadAd(request, object : AdLoadCallback<BannerAd> {
-            override fun onAdLoaded(ad: BannerAd) {
-                // The SDK owns and displays the loaded banner in this AdView.
-            }
-
-            override fun onAdFailedToLoad(adError: LoadAdError) {
-                // Hide the reserved space if no ad is available.
+        fun loadBannerFrom(index: Int) {
+            if (index >= bannerAdUnitIds.size) {
+                // Hide the reserved space if neither ad unit has an available ad.
                 banner.visibility = View.GONE
+                return
             }
-        })
+
+            val request = BannerAdRequest.Builder(
+                bannerAdUnitIds[index],
+                AdSize.getLargeAnchoredAdaptiveBannerAdSize(this, widthDp)
+            ).build()
+
+            banner.loadAd(request, object : AdLoadCallback<BannerAd> {
+                override fun onAdLoaded(ad: BannerAd) {
+                    // The SDK owns and displays the loaded banner in this AdView.
+                }
+
+                override fun onAdFailedToLoad(adError: LoadAdError) {
+                    // Try the second configured unit only if the first one fails.
+                    loadBannerFrom(index + 1)
+                }
+            })
+        }
+
+        loadBannerFrom(0)
     }
 
     @Deprecated("Deprecated by Android; retained for broad device compatibility")
