@@ -231,10 +231,10 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <div class="modal" id="loginModal">
 <div class="modal-box">
 <h2 id="loginTitle">Login</h2>
-<div id="emailLoginFields"><input type="text" id="email" inputmode="tel" autocomplete="username" placeholder="মোবাইল নম্বর (পুরোনো অ্যাকাউন্টে Email)">
+<div id="emailLoginFields"><input type="text" id="email" inputmode="tel" autocomplete="username" placeholder="মোবাইল নম্বর">
 <input type="password" id="password" placeholder="Password">
 <button class="full" onclick="login()">Login</button>
-<button class="full" onclick="resetPassword()">Forgot Password?</button></div>
+<button class="full" onclick="resetPassword()">পাসওয়ার্ড ভুলে গেছেন?</button></div>
 <button class="full close" onclick="closeLogin()">বন্ধ করুন</button>
 <p id="message"></p>
 </div>
@@ -244,7 +244,7 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <div class="modal-box">
 <h2>Seller Registration</h2>
 <p style="font-size:13px;color:#555">নতুন Seller অ্যাকাউন্ট তৈরি করুন অথবা আগে তৈরি করা Seller আবেদন অ্যাকাউন্ট দিয়ে আবেদন করুন।</p>
-<input type="text" id="sellerEmail" inputmode="tel" autocomplete="username" placeholder="অ্যাকাউন্টের মোবাইল নম্বর (পুরোনো Email অ্যাকাউন্টও চলবে)">
+<input type="text" id="sellerEmail" inputmode="tel" autocomplete="username" placeholder="আপনার মোবাইল নম্বর">
 <input type="password" id="sellerPassword" placeholder="Password">
 <input id="sellerShop" placeholder="দোকানের নাম">
 <input id="sellerOwner" placeholder="মালিকের নাম">
@@ -806,7 +806,7 @@ async function refreshAccountBar(user=null){
  }
  const labels={seller:"Seller Dashboard",garage:"Garage Dashboard"};
  document.getElementById("accountRoleLabel").textContent=labels[profile.role];
- document.getElementById("accountEmailLabel").textContent=user.email||"";
+ document.getElementById("accountEmailLabel").textContent=user.phone||"";
  bar.style.display="flex";applyRoleSections(profile.role);
 }
 async function logoutCurrentAccount(){
@@ -969,25 +969,17 @@ async function login() {
 }
 
 async function resetPassword() {
+  const message = document.getElementById("message");
   if (!db) {
-    document.getElementById("message").innerText =
-      "Supabase সংযোগ পাওয়া যাচ্ছে না।";
+    message.innerText = "Supabase সংযোগ পাওয়া যাচ্ছে না।";
     return;
   }
-
-  const email = document.getElementById("email").value.trim();
-
-  if (!email.includes("@")) {
-    document.getElementById("message").innerText =
-      "Password reset করতে পুরোনো Email অ্যাকাউন্টের Email লিখুন। মোবাইল অ্যাকাউন্টের Password reset ব্যবস্থা পরবর্তী ধাপে যোগ করতে হবে।";
+  const phoneInput = document.getElementById("email").value.trim();
+  if (!phoneInput) {
+    message.innerText = "আপনার নিবন্ধিত মোবাইল নম্বর লিখুন।";
     return;
   }
-
-  const { error } = await db.auth.resetPasswordForEmail(email);
-
-  document.getElementById("message").innerText = error
-    ? "Password Reset হয়নি: " + error.message
-    : "Password Reset লিংক আপনার Email-এ পাঠানো হয়েছে।";
+  message.innerText = "মোবাইল + Password অ্যাকাউন্টের জন্য OTP বা Email ছাড়া স্বয়ংক্রিয় Password reset নিরাপদ নয়। পরিচয় যাচাই করে Admin-এর মাধ্যমে Password পরিবর্তন করতে হবে।";
 }
 </script>
 
