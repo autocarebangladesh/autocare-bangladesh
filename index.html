@@ -46,9 +46,27 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 </head>
 <body>
 
-<header>
-<h1>AutoCare Bangladesh</h1>
-<p>বাংলাদেশের অটোমোটিভ মার্কেটপ্লেস</p>
+<header style="background:#102b46;color:white;text-align:center;padding:25px 15px">
+<div style="display:flex;align-items:center;justify-content:center;gap:8px;position:relative">
+<h1 style="margin:0;font-size:27px">AutoCare Bangladesh</h1>
+<div id="sellerHeaderMenu" style="display:none;position:relative;flex-shrink:0">
+<button type="button" aria-label="Seller Dashboard menu" onclick="toggleSellerThreeDotMenu()" style="font-size:25px;line-height:1;padding:3px 10px;background:#245b91">⋮</button>
+<div id="sellerThreeDotMenu" style="display:none;position:absolute;right:0;top:42px;z-index:1000;min-width:235px;background:#fff;border:1px solid #cbdced;border-radius:10px;box-shadow:0 6px 20px #102b4630;padding:8px;text-align:left">
+<button class="full" style="margin:2px 0;text-align:left;background:#245b91" onclick="sellerMenuGo('dashboard')">🏬 Seller Dashboard</button>
+<button class="full" style="margin:2px 0;text-align:left" onclick="sellerMenuGo('shop')">🏪 আমার দোকান ও ঠিকানা</button>
+<button class="full" style="margin:2px 0;text-align:left" onclick="sellerMenuGo('products')">📦 আমার পণ্য</button>
+<button class="full" style="margin:2px 0;text-align:left" onclick="sellerMenuGo('posts')">📝 আমার পোস্ট / বিজ্ঞাপন</button>
+<button class="full" style="margin:2px 0;text-align:left" onclick="sellerMenuGo('orders')">🛒 আমার অর্ডার</button>
+<button class="full" style="margin:2px 0;text-align:left" onclick="sellerMenuGo('sales')">💰 বিক্রি ও কমিশন</button>
+<button class="full" style="margin:2px 0;text-align:left" onclick="sellerMenuGo('delivery')">🚚 ডেলিভারি</button>
+<button class="full" style="margin:2px 0;text-align:left;background:#16834a" onclick="openSellerProductForm();toggleSellerThreeDotMenu()">＋ নতুন পণ্য যোগ</button>
+<div style="height:1px;background:#e3e9ef;margin:8px 0"></div>
+<button class="full" style="margin:2px 0;text-align:left" onclick="openAccountProfile()">👤 Profile</button>
+<button class="full" style="margin:2px 0;text-align:left" onclick="openAccountSettings()">⚙️ Settings</button>
+<button class="full" style="margin:2px 0;text-align:left;background:#a33b3b" onclick="logoutCurrentAccount()">↪ Logout</button>
+</div></div>
+</div>
+<p style="margin:8px 0 0">বাংলাদেশের অটোমোটিভ মার্কেটপ্লেস</p>
 <button id="installAppBtn" type="button" style="display:none;margin-top:14px;background:#16834a">অ্যাপ ইনস্টল করুন</button>
 </header>
 <section id="accountBar" style="display:none;max-width:900px;margin:12px auto;padding:10px 16px;background:#eaf3fb;border:1px solid #cbdced;border-radius:10px;align-items:center;justify-content:space-between;gap:10px">
@@ -116,25 +134,7 @@ footer{text-align:center;background:#102b46;color:white;padding:18px;margin-top:
 <div id="myClassifiedAds" style="margin-top:12px"></div>
 </section>
 <section id="sellerDashboardSection" style="display:none;background:#edf5ff;padding:16px;border-radius:12px;margin:20px 0">
-<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
 <h2 style="margin:0 0 8px;text-align:left">🏬 Seller Dashboard</h2>
-<div style="display:flex;align-items:center;gap:8px;position:relative;flex-shrink:0">
-<b id="sellerHeaderUserName" style="font-size:13px;color:#245b91;max-width:125px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></b>
-<div style="position:relative">
-<button type="button" aria-label="Seller menu" onclick="toggleSellerThreeDotMenu()" style="font-size:25px;line-height:1;padding:6px 14px;background:#245b91">⋮</button>
-<div id="sellerThreeDotMenu" style="display:none;position:absolute;right:0;top:42px;z-index:20;min-width:220px;background:#fff;border:1px solid #cbdced;border-radius:10px;box-shadow:0 6px 20px #102b4630;padding:8px">
-<button class="full" style="margin:2px 0;text-align:left" onclick="sellerMenuGo('shop')">🏪 আমার দোকান ও ঠিকানা</button>
-<button class="full" style="margin:2px 0;text-align:left" onclick="sellerMenuGo('products')">📦 আমার পণ্য</button>
-<button class="full" style="margin:2px 0;text-align:left" onclick="sellerMenuGo('posts')">📝 আমার পোস্ট / বিজ্ঞাপন</button>
-<button class="full" style="margin:2px 0;text-align:left" onclick="sellerMenuGo('orders')">🛒 আমার অর্ডার</button>
-<button class="full" style="margin:2px 0;text-align:left" onclick="sellerMenuGo('sales')">💰 বিক্রি ও কমিশন</button>
-<button class="full" style="margin:2px 0;text-align:left" onclick="sellerMenuGo('delivery')">🚚 ডেলিভারি</button>
-<button class="full" style="margin:2px 0;text-align:left;background:#16834a" onclick="openSellerProductForm()">＋ নতুন পণ্য যোগ</button>
-<div style="height:1px;background:#e3e9ef;margin:8px 0"></div>
-<button class="full" style="margin:2px 0;text-align:left" onclick="openAccountProfile()">👤 Profile</button>
-<button class="full" style="margin:2px 0;text-align:left" onclick="openAccountSettings()">⚙️ Settings</button>
-<button class="full" style="margin:2px 0;text-align:left;background:#a33b3b" onclick="logoutCurrentAccount()">↪ Logout</button>
-</div></div>
 <p style="font-size:14px;text-align:center">তিন ডট মেনু থেকে নিজের দোকান, পণ্য, পোস্ট, অর্ডার ও ডেলিভারির তথ্য দেখুন।</p>
 <button class="full" style="background:#245b91" onclick="loadSellerWorkspace()">ড্যাশবোর্ড রিফ্রেশ করুন</button>
 <div id="sellerWorkspace" style="margin-top:12px"></div>
@@ -466,6 +466,7 @@ function toggleSellerThreeDotMenu(){
 }
 function sellerMenuGo(section){
  const menu=document.getElementById("sellerThreeDotMenu");if(menu)menu.style.display="none";
+ if(section==="dashboard"){document.getElementById("sellerDashboardSection")?.scrollIntoView({behavior:"smooth",block:"start"});loadSellerWorkspace();return;}
  if(section==="posts"){loadMyClassifiedAds();setTimeout(()=>document.getElementById("myClassifiedAds")?.scrollIntoView({behavior:"smooth",block:"start"}),250);return;}
  const ids={shop:"sellerShopInfo",products:"sellerProductsSection",orders:"sellerOrdersSection",sales:"sellerSalesSection",delivery:"sellerDeliverySection"};
  const target=document.getElementById(ids[section]);
@@ -860,8 +861,8 @@ async function refreshAccountBar(user=null){
  const displayName=meta.full_name||meta.name||user.phone||"ব্যবহারকারী";
  document.getElementById("accountUserName").textContent=displayName;
  document.getElementById("accountRoleLabel").textContent=labels[profile.role]+" · "+(user.phone||"");
- const sellerName=document.getElementById("sellerHeaderUserName");
- if(sellerName)sellerName.textContent=profile.role==="seller"?displayName:"";
+ const sellerMenu=document.getElementById("sellerHeaderMenu");
+ if(sellerMenu)sellerMenu.style.display=profile.role==="seller"?"block":"none";
  bar.style.display="none";applyRoleSections(profile.role);
 }
 function toggleAccountThreeDotMenu(){
