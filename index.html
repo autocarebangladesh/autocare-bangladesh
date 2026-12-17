@@ -239,6 +239,10 @@ footer{background:#34204f!important;color:#fff!important}
 #cartPanel #cartTotal{color:#6d35c8}
 #cartPanel .full{background:#6d35c8}
 @media(max-width:420px){.acb-cart-row{gap:6px!important}.acb-cart-row button{padding:7px 10px!important}}
+/* Cart usability polish */
+#cartPanel #cartItemCount{font-weight:700;color:#6d35c8!important}
+#cartPanel .acb-cart-row button:disabled{opacity:.35;cursor:not-allowed}
+#cartPanel .acb-cart-row small{line-height:1.5}
 </style>
 </head>
 <body>
@@ -399,7 +403,7 @@ footer{background:#34204f!important;color:#fff!important}
 <div class="modal" id="productDetailsModal" onclick="if(event.target===this)closeProductDetails()"><div class="modal-box" style="max-height:90vh;overflow:auto"><button type="button" class="close" style="float:right" onclick="closeProductDetails()">বন্ধ করুন</button><div id="productDetailsContent"></div></div></div>
 <section id="cartPanel" style="background:white;border:1px solid #dce4ed;border-radius:10px;padding:15px;margin-top:18px">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 style="margin-top:0">🛒 আপনার কার্ট</h2><button type="button" onclick="clearCustomerCart()" style="background:#a33;padding:8px 12px">কার্ট খালি করুন</button></div><div id="cartItems">আপনার কার্ট খালি।</div>
-<p><b>মোট: <span id="cartTotal">৳ 0</span></b></p>
+<p style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span id="cartItemCount" style="color:#756d86;font-size:13px">০টি পণ্য</span><b>পণ্যের মোট: <span id="cartTotal">৳ 0</span></b></p><p style="font-size:11px;color:#756d86;margin:4px 0 10px">ডেলিভারি চার্জ ঠিকানা ও পণ্যের ভিত্তিতে অর্ডার নিশ্চিত করার সময় হিসাব হবে।</p>
 <button class="full" onclick="openOrderForm()">অর্ডার সম্পন্ন করুন</button>
 </section>
 <section id="customerSupportPanel" style="background:#f2f7fc;border:1px solid #dce4ed;border-radius:10px;padding:15px;margin-top:18px"><h2 style="margin-top:0">☎ Customer Support</h2><p>অর্ডার, ডেলিভারি, পেমেন্ট, Seller বা Garage নিয়ে সমস্যা হলে আমাদের জানান।</p><button class="full" onclick="openSupportForm()">অভিযোগ / সহায়তার অনুরোধ</button></section>
@@ -595,26 +599,27 @@ function addToCart(productId){
  saveCustomerCart();renderCart();document.getElementById("cartPanel").scrollIntoView({behavior:"smooth",block:"center"});
 }
 function renderCart(){
- const host=document.getElementById("cartItems");host.replaceChildren();let total=0;
- if(!customerCart.length){host.textContent="আপনার কার্ট খালি।";document.getElementById("cartTotal").textContent="৳ 0";return;}
+ const host=document.getElementById("cartItems");host.replaceChildren();let total=0,count=0;
+ const countNode=document.getElementById("cartItemCount");
+ if(!customerCart.length){host.textContent="আপনার কার্ট খালি। পছন্দের পণ্য থেকে কার্টে যোগ করুন।";document.getElementById("cartTotal").textContent="৳ 0";if(countNode)countNode.textContent="০টি পণ্য";return;}
  customerCart.forEach(item=>{
-  const p=publicProductCache.find(x=>x.id===item.product_id);if(!p)return;
-  const line=Number(p.price)*item.quantity;total+=line;
-  const row=document.createElement("div");row.className="acb-cart-row";
-  row.style.cssText="display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #eee7f5;padding:12px 2px";
+  const p=publicProductCache.find(x=>x.id===item.product_id);
+  const row=document.createElement("div");row.className="acb-cart-row";row.style.cssText="display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #eee7f5;padding:12px 2px";
   const label=document.createElement("div");label.style.cssText="min-width:0;flex:1";
-  const title=document.createElement("b");title.textContent=p.name||"পণ্য";
-  const amount=document.createElement("small");amount.style.cssText="display:block;color:#756d86;margin-top:4px";amount.textContent="৳ "+Number(p.price).toLocaleString("en-BD")+" × "+item.quantity+" = ৳ "+line.toLocaleString("en-BD");
+  const title=document.createElement("b");title.textContent=p?(p.name||"পণ্য"):"এই পণ্যটি আর পাওয়া যাচ্ছে না";
+  const amount=document.createElement("small");amount.style.cssText="display:block;color:#756d86;margin-top:4px";
+  if(p){const line=Number(p.price)*item.quantity;total+=line;count+=item.quantity;amount.textContent="৳ "+Number(p.price).toLocaleString("en-BD")+" × "+item.quantity+" = ৳ "+line.toLocaleString("en-BD");if(Number(p.stock)<item.quantity){amount.textContent+=" · স্টক এখন "+Number(p.stock);amount.style.color="#b42318";}}
+  else{amount.textContent="অর্ডারের আগে কার্ট থেকে সরিয়ে দিন";amount.style.color="#b42318";}
   label.append(title,amount);
   const controls=document.createElement("div");controls.style.cssText="display:flex;align-items:center;gap:6px;flex-shrink:0";
-  const minus=document.createElement("button");minus.type="button";minus.textContent="−";minus.setAttribute("aria-label","পরিমাণ কমান");minus.style.cssText="padding:7px 12px;background:#eee8f7;color:#4c2498";
-  minus.onclick=()=>{item.quantity--;if(item.quantity<=0)customerCart=customerCart.filter(x=>x!==item);saveCustomerCart();renderCart();};
+  const minus=document.createElement("button");minus.type="button";minus.textContent="−";minus.setAttribute("aria-label","পরিমাণ কমান");minus.style.cssText="padding:7px 12px;background:#eee8f7;color:#4c2498";minus.onclick=()=>{item.quantity--;if(item.quantity<=0)customerCart=customerCart.filter(x=>x!==item);saveCustomerCart();renderCart();};
   const qty=document.createElement("b");qty.textContent=String(item.quantity);
-  const plus=document.createElement("button");plus.type="button";plus.textContent="+";plus.setAttribute("aria-label","পরিমাণ বাড়ান");plus.style.cssText="padding:7px 12px;background:#6d35c8";
-  plus.disabled=item.quantity>=Number(p.stock);plus.onclick=()=>{if(item.quantity>=Number(p.stock))return;item.quantity++;saveCustomerCart();renderCart();};
-  controls.append(minus,qty,plus);row.append(label,controls);host.appendChild(row);
+  const plus=document.createElement("button");plus.type="button";plus.textContent="+";plus.setAttribute("aria-label","পরিমাণ বাড়ান");plus.style.cssText="padding:7px 12px;background:#6d35c8";plus.disabled=!p||item.quantity>=Number(p.stock);plus.onclick=()=>{if(!p||item.quantity>=Number(p.stock))return;item.quantity++;saveCustomerCart();renderCart();};
+  const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.title="কার্ট থেকে সরান";remove.style.cssText="padding:7px 10px;background:#fff0f0;color:#a33";remove.onclick=()=>{customerCart=customerCart.filter(x=>x!==item);saveCustomerCart();renderCart();};
+  controls.append(minus,qty,plus,remove);row.append(label,controls);host.appendChild(row);
  });
  document.getElementById("cartTotal").textContent="৳ "+total.toLocaleString("en-BD");
+ if(countNode)countNode.textContent=count.toLocaleString("bn-BD")+"টি পণ্য";
 }
 async function openGarageBooking(){
  const modal=document.getElementById("garageBookingModal"),sel=document.getElementById("bookingGarage"),msg=document.getElementById("garageBookingMessage");
