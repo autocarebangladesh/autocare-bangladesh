@@ -83,14 +83,11 @@ footer{background:#102b46}
 
 
 /* Customer-first discovery and comparison */
-.acb-fitment{display:grid;grid-template-columns:1fr;gap:14px;background:linear-gradient(120deg,#102f50,#1c5685);color:#fff;border-radius:17px;padding:19px;margin:20px 0;box-shadow:0 10px 26px #123b6018}
-.acb-fitment h2{color:#fff;text-align:left;margin:5px 0;font-size:21px}.acb-fitment p{color:#d9e9f7;margin:5px 0;font-size:13px;line-height:1.5}.acb-fitment-kicker{font-size:10px;letter-spacing:1.5px;color:#a9d4ff;font-weight:800}
-.acb-fitment-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}.acb-fitment-fields select{min-width:0;width:100%;padding:12px;border-radius:9px;border:1px solid #c8d8e8;background:#fff;color:#173b60}.acb-fitment-fields button{grid-column:1/-1;background:#fff;color:#17436a;font-weight:700}
 .acb-compare-tray{position:sticky;bottom:8px;z-index:30;background:#fff;border:1px solid #cbdced;box-shadow:0 8px 28px #102b4630;border-radius:13px;padding:11px;margin:12px 0;display:flex;align-items:center;gap:9px;flex-wrap:wrap}.acb-compare-tray[hidden],.acb-compare-modal[hidden]{display:none}.acb-compare-tray small{display:block;color:#66798c}.acb-compare-tray #compareNames{flex:1;min-width:90px;font-size:12px;color:#456}.acb-compare-tray button{padding:9px 11px}.acb-compare-clear{background:#e9eef4;color:#345}
 .acb-compare-modal{position:fixed;inset:0;z-index:10000;background:#071a2dcc;display:flex;align-items:center;justify-content:center;padding:12px}.acb-compare-box{background:#fff;border-radius:15px;padding:17px;width:100%;max-width:760px;max-height:85vh;overflow:auto}.acb-compare-close{float:right;background:#e9eef4;color:#234}.acb-compare-box h2{text-align:left;margin:12px 0}.acb-compare-table{width:100%;border-collapse:collapse;font-size:13px}.acb-compare-table th,.acb-compare-table td{padding:10px;border:1px solid #dce5ed;text-align:left;vertical-align:top}
 .product-compare-btn{background:#edf3fa!important;color:#234b70!important;border:1px solid #d5e1ec!important}
 .product-stock-pill{display:inline-block;background:#e8f6ed;color:#187341;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:700}.product-stock-pill.out{background:#fff0f0;color:#a33}
-@media(min-width:700px){.acb-fitment{grid-template-columns:1fr 1fr;align-items:center;padding:22px 25px}.acb-fitment-fields{grid-template-columns:1fr 1fr}.acb-fitment-fields button{grid-column:auto}}
+
 
 
 /* Category section: placed in the main discovery area, not in the top header */
@@ -229,7 +226,7 @@ footer{background:#102b46}
  <input id="maxProductPrice" type="number" min="0" placeholder="সর্বোচ্চ দাম (৳)" aria-label="সর্বোচ্চ দাম" oninput="renderPublicProducts(document.getElementById('search').value)">
  <label style="grid-column:1/-1;display:flex;align-items:center;gap:8px;background:#fff;padding:10px;border:1px solid #dbe4ed;border-radius:8px"><input id="inStockOnly" type="checkbox" style="width:auto;margin:0" onchange="renderPublicProducts(document.getElementById('search').value)"> শুধু স্টকে থাকা পণ্য</label>
 </div>
-<section class="acb-fitment" aria-label="গাড়ি অনুযায়ী পণ্য খুঁজুন"><div><span class="acb-fitment-kicker">SMART PARTS FINDER</span><h2>আপনার গাড়ির জন্য সঠিক পার্টস খুঁজুন</h2><p>পণ্যের Brand ও Model তথ্য দেওয়া থাকলে সেগুলো দিয়ে তালিকা ফিল্টার করুন।</p></div><div class="acb-fitment-fields"><select id="fitmentBrand" aria-label="গাড়ির Brand"><option value="">সব Brand</option></select><select id="fitmentModel" aria-label="গাড়ির Model" disabled><option value="">আগে Brand নির্বাচন করুন</option></select><button type="button" onclick="clearFitment()">সব পণ্য</button></div></section><div id="compareTray" class="acb-compare-tray" hidden><div><b>পণ্য তুলনা</b><small id="compareCount">০/৩টি নির্বাচন</small></div><div id="compareNames"></div><button type="button" onclick="showProductCompare()">তুলনা দেখুন</button><button type="button" class="acb-compare-clear" onclick="clearProductCompare()">মুছুন</button></div><div id="publicProducts" class="product-grid"><div class="product-empty">পণ্য লোড হচ্ছে...</div></div><div id="compareModal" class="acb-compare-modal" role="dialog" aria-modal="true" aria-label="পণ্য তুলনা" hidden><div class="acb-compare-box"><button type="button" class="acb-compare-close" onclick="closeProductCompare()">✕ বন্ধ</button><h2>পণ্যের তুলনা</h2><div id="compareTable"></div></div></div>
+<div id="compareTray" class="acb-compare-tray" hidden><div><b>পণ্য তুলনা</b><small id="compareCount">০/৩টি নির্বাচন</small></div><div id="compareNames"></div><button type="button" onclick="showProductCompare()">তুলনা দেখুন</button><button type="button" class="acb-compare-clear" onclick="clearProductCompare()">মুছুন</button></div><div id="publicProducts" class="product-grid"><div class="product-empty">পণ্য লোড হচ্ছে...</div></div><div id="compareModal" class="acb-compare-modal" role="dialog" aria-modal="true" aria-label="পণ্য তুলনা" hidden><div class="acb-compare-box"><button type="button" class="acb-compare-close" onclick="closeProductCompare()">✕ বন্ধ</button><h2>পণ্যের তুলনা</h2><div id="compareTable"></div></div></div>
 
 <details class="account-menu" id="accountMenu">
 <summary>👤 আপনার অ্যাকাউন্ট ও লগইন</summary>
@@ -450,7 +447,7 @@ let publicProductCache=[];
 let customerCart=[];
 let customerWishlist=[];
 let wishlistOnly=false;
-let selectedFitmentBrand="";let selectedFitmentModel="";let productCompareIds=[];
+let productCompareIds=[];
 const CUSTOMER_WISHLIST_KEY="acb_customer_wishlist_v1";
 function restoreCustomerWishlist(){try{const v=JSON.parse(localStorage.getItem(CUSTOMER_WISHLIST_KEY)||"[]");customerWishlist=Array.isArray(v)?v.filter(x=>typeof x==="string"):[];}catch(_){customerWishlist=[];}}
 function saveCustomerWishlist(){try{localStorage.setItem(CUSTOMER_WISHLIST_KEY,JSON.stringify(customerWishlist));}catch(error){console.warn("Wishlist could not be saved locally",error);}}
@@ -508,7 +505,7 @@ function renderPublicProducts(query=""){
  const q=query.trim().toLowerCase();
  const minRaw=document.getElementById("minProductPrice")?.value||"",maxRaw=document.getElementById("maxProductPrice")?.value||"";
  const min=minRaw===""?null:Number(minRaw),max=maxRaw===""?null:Number(maxRaw);
- let rows=publicProductCache.filter(p=>(!selectedProductCategory||String(p.category||"").toLowerCase().includes(selectedProductCategory.toLowerCase()))&&[p.name,p.category,p.brand,p.model,p.district,p.description].some(v=>String(v||"").toLowerCase().includes(q))&&(!wishlistOnly||customerWishlist.includes(p.id))&&(!selectedFitmentBrand||String(p.brand||"").toLowerCase()===selectedFitmentBrand.toLowerCase())&&(!selectedFitmentModel||String(p.model||"").toLowerCase()===selectedFitmentModel.toLowerCase())&&(min===null||Number(p.price)>=min)&&(max===null||Number(p.price)<=max)&&(!document.getElementById("inStockOnly")?.checked||Number(p.stock)>0));
+ let rows=publicProductCache.filter(p=>(!selectedProductCategory||String(p.category||"").toLowerCase().includes(selectedProductCategory.toLowerCase()))&&[p.name,p.category,p.brand,p.model,p.district,p.description].some(v=>String(v||"").toLowerCase().includes(q))&&(!wishlistOnly||customerWishlist.includes(p.id))&&(min===null||Number(p.price)>=min)&&(max===null||Number(p.price)<=max)&&(!document.getElementById("inStockOnly")?.checked||Number(p.stock)>0));
  const sort=document.getElementById("productSort")?.value||"newest";
  if(sort==="price_asc")rows.sort((a,b)=>Number(a.price)-Number(b.price));else if(sort==="price_desc")rows.sort((a,b)=>Number(b.price)-Number(a.price));else if(sort==="name")rows.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"bn"));
  host.replaceChildren();
@@ -847,23 +844,7 @@ async function trackGuestOrder(){
 }
 function openOrderForm(){if(!customerCart.length){alert("আগে কার্টে পণ্য যোগ করুন।");return;}document.getElementById("orderModal").style.display="flex";document.getElementById("orderMessage").textContent="";}
 
-function initFitmentFinder(){
- const brand=document.getElementById("fitmentBrand"),model=document.getElementById("fitmentModel");if(!brand||!model)return;
- const brands=[...new Set(publicProductCache.map(p=>String(p.brand||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn"));
- brand.replaceChildren(new Option("সব Brand",""));brands.forEach(v=>brand.add(new Option(v,v)));
- brand.value=selectedFitmentBrand;model.replaceChildren(new Option("সব Model",""));
- const models=[...new Set(publicProductCache.filter(p=>!selectedFitmentBrand||String(p.brand||"").toLowerCase()===selectedFitmentBrand.toLowerCase()).map(p=>String(p.model||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn"));
- models.forEach(v=>model.add(new Option(v,v)));model.disabled=!selectedFitmentBrand;model.value=selectedFitmentModel;
- brand.onchange=()=>{selectedFitmentBrand=brand.value;selectedFitmentModel="";initFitmentFinder();renderPublicProducts(document.getElementById("search").value);};
- model.onchange=()=>{selectedFitmentModel=model.value;renderPublicProducts(document.getElementById("search").value);};
-}
-function clearFitment(){selectedFitmentBrand="";selectedFitmentModel="";initFitmentFinder();renderPublicProducts(document.getElementById("search").value);}
-function toggleProductCompare(id){
- if(productCompareIds.includes(id))productCompareIds=productCompareIds.filter(x=>x!==id);
- else if(productCompareIds.length>=3){alert("একসঙ্গে সর্বোচ্চ ৩টি পণ্য তুলনা করতে পারবেন।");return;}
- else productCompareIds.push(id);
- updateCompareTray();renderPublicProducts(document.getElementById("search").value);
-}
+
 function updateCompareTray(){
  const tray=document.getElementById("compareTray"),items=productCompareIds.map(id=>publicProductCache.find(p=>p.id===id)).filter(Boolean);
  if(!tray)return;tray.hidden=!items.length;document.getElementById("compareCount").textContent=items.length+"/৩টি নির্বাচন";
@@ -887,7 +868,7 @@ async function loadPublicProducts(){
  if(!db){host.textContent="পণ্য দেখাতে সংযোগ পাওয়া যাচ্ছে না।";return;}
  const {data,error}=await db.rpc("public_list_marketplace_products_v2");
  if(error){host.textContent="পণ্য লোড হয়নি। অনুগ্রহ করে পরে চেষ্টা করুন।";console.error(error);return;}
- publicProductCache=data||[];initFitmentFinder();restoreCustomerCart();customerCart=customerCart.filter(item=>publicProductCache.some(p=>p.id===item.product_id&&Number(p.stock)>0));customerCart.forEach(item=>{const p=publicProductCache.find(x=>x.id===item.product_id);if(p)item.quantity=Math.min(item.quantity,Number(p.stock));});saveCustomerCart();renderCart();renderPublicProducts(document.getElementById("search").value);
+ publicProductCache=data||[];restoreCustomerCart();customerCart=customerCart.filter(item=>publicProductCache.some(p=>p.id===item.product_id&&Number(p.stock)>0));customerCart.forEach(item=>{const p=publicProductCache.find(x=>x.id===item.product_id);if(p)item.quantity=Math.min(item.quantity,Number(p.stock));});saveCustomerCart();renderCart();renderPublicProducts(document.getElementById("search").value);
 }
 
 // Keep the original searchable product input and move it into the hero on page load.
