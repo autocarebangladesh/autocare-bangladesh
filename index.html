@@ -1958,18 +1958,18 @@ function acbOpenPanel(id,action){
 <script id="acb-unified-account-controller">
 (function(){
  const panel=document.getElementById("acbUnifiedAccountPanel");
- const roleHost=document.getElementById("roleDashboardMenuItems");
  const guest=document.getElementById("acbUnifiedGuestActions");
  const common=document.getElementById("acbUnifiedCommonActions");
  const name=document.getElementById("acbUnifiedAccountName");
  const roleLabel=document.getElementById("acbUnifiedAccountRole");
  const oldRoleHost=document.querySelector("#sellerThreeDotMenu #roleDashboardMenuItems");
- if(oldRoleHost&&roleHost&&oldRoleHost!==roleHost) oldRoleHost.remove();
+ if(oldRoleHost) oldRoleHost.remove();
+ const roleHost=document.getElementById("roleDashboardMenuItems");
  document.getElementById("sellerHeaderMenu")?.setAttribute("hidden","");
  document.getElementById("accountBar")?.setAttribute("hidden","");
  window.openUnifiedAccountPanel=async function(){
   panel.hidden=false;
-  const userResult=window.db?await db.auth.getUser():{data:{user:null}};
+  const userResult=(typeof db!=="undefined"&&db)?await db.auth.getUser():{data:{user:null}};
   const user=userResult.data?.user||null;
   if(!user){name.textContent="স্বাগতম";roleLabel.textContent="লগইন করে আপনার অ্যাকাউন্ট পরিচালনা করুন";guest.hidden=false;roleHost.innerHTML="";common.hidden=true;return;}
   const {data:p}=await db.from("profiles").select("full_name,phone,role,archived_at").eq("id",user.id).maybeSingle();
