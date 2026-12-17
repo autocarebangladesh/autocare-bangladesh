@@ -1241,7 +1241,7 @@ async function loadSellerWorkspace(){
   db.rpc("seller_get_my_shop"),
   db.rpc("seller_list_my_products"),
   db.rpc("seller_list_my_order_items_v2"),
-  db.rpc("seller_list_my_delivery_jobs"),
+  db.rpc("seller_list_my_delivery_jobs_v2"),
   db.rpc("seller_get_my_sales_summary")
  ]);
  if(productsResult.error){host.textContent="পণ্য আনা যায়নি: "+productsResult.error.message;return;}
