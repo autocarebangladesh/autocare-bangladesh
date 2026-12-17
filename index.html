@@ -1731,5 +1731,26 @@ function acbOpenPanel(id,action){
  requestAnimationFrame(()=>panel.scrollIntoView({behavior:"smooth",block:"start"}));
 }
 </script>
+
+<script>
+(function(){
+ let rows=[],ready=false;
+ async function load(){if(ready)return;const {data,error}=await db.from("acb_product_suggestions").select("category,field_key,value,parent_value").eq("active",true);if(!error){rows=data||[];ready=true;}}
+ function options(cat,key,parent){return [...new Set(rows.filter(x=>x.category===cat&&x.field_key===key&&(!x.parent_value||!parent||x.parent_value.toLowerCase()===parent.toLowerCase())).map(x=>x.value))];}
+ function dl(input,id,values){if(!input)return;let list=document.getElementById(id);if(!list){list=document.createElement("datalist");list.id=id;input.insertAdjacentElement("afterend",list);input.setAttribute("list",id);}list.replaceChildren(...values.map(v=>{const o=document.createElement("option");o.value=v;return o;}));}
+ async function seller(){const cat=document.getElementById("sellerProductCategory"),brand=document.getElementById("sellerProductBrand");if(!cat||!brand)return;await load();const c=cat.value,b=brand.value;
+  const brands=options(c,"brand");brand.replaceChildren(new Option("ব্র্যান্ড নির্বাচন করুন",""),...brands.map(v=>new Option(v,v)));
+  const name=document.getElementById("sellerProductName"),sub=document.getElementById("sellerProductSubcategory");
+  dl(name,"acbSellerProductNames",options(c,"product",b));dl(sub,"acbSellerSubcategories",options(c,"subcategory",b));
+  dl(document.getElementById("sellerProductVehicleBrand"),"acbSellerVehicleBrands",options(c,"vehicle_brand"));
+  dl(document.getElementById("sellerProductVehicleModel"),"acbSellerVehicleModels",options(c,"vehicle_model",document.getElementById("sellerProductVehicleBrand")?.value||""));
+  dl(document.getElementById("sellerProductOilGrade"),"acbSellerOilGrades",options(c,"oil_grade",b));
+  dl(document.getElementById("sellerProductPackSize"),"acbSellerPackSizes",options(c,"pack_size",b));
+ }
+ document.addEventListener("change",e=>{if(["sellerProductCategory","sellerProductBrand","sellerProductVehicleBrand"].includes(e.target.id))seller();});
+ document.addEventListener("focusin",e=>{if(e.target.id==="sellerProductCategory")seller();});
+ document.addEventListener("DOMContentLoaded",()=>{seller();});
+})();
+</script>
 </body>
 </html>
