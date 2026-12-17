@@ -1092,11 +1092,19 @@ async function openAccountProfile(){
 function closeAccountProfile(){document.getElementById("accountProfileModal").style.display="none";}
 function accountMenuGo(section){
  closeAccountThreeDotMenu();
- if(section==="orders"){
-  const target=document.getElementById("sellerOrdersSection")||document.getElementById("garageOwnerBookings");
-  if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
-  else document.getElementById("sellerDashboardSection")?.scrollIntoView({behavior:"smooth",block:"start"});
+ if(section!=="orders")return;
+ const role=(document.getElementById("accountRoleLabel")?.textContent||"").toLowerCase();
+ let targetId="orderTrackPanel";
+ if(role.includes("seller")){
+  targetId="sellerDashboardSection";
+  const dashboard=document.getElementById(targetId);
+  if(dashboard){dashboard.style.display="block";loadSellerWorkspace();}
+ }else if(role.includes("garage")){
+  targetId="garageDashboardSection";
+  const dashboard=document.getElementById(targetId);
+  if(dashboard){dashboard.style.display="block";loadGarageOwnerBookings();}
  }
+ document.getElementById(targetId)?.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function openAccountSettings(){
  closeAccountThreeDotMenu();
