@@ -38,7 +38,7 @@ export async function onRequestPost({ request, env }) {
   const quantity = Number(input.quantity);
 
   if (!customerName || customerName.length > 100 ||
-      !/^\\+?[0-9\\- ]{8,20}$/.test(customerPhone) ||
+      !/^[+0-9 -]{8,20}$/.test(customerPhone) ||
       !deliveryAddress || deliveryAddress.length > 500 ||
       customerNote.length > 500 ||
       !productId || productId.length > 100 ||
