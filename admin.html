@@ -108,7 +108,7 @@ header p{color:#c6d9d9}
 </head>
 <body>
 <header><div><h1>AutoCare Bangladesh</h1><p>Super Admin Dashboard</p></div><div class="header-menu"><button type="button" aria-label="Admin menu" onclick="toggleHeaderMenu()">⋮</button><div id="headerMenu" class="header-menu-list">
-<button onclick="headerGo('dashboard')">🏠 Admin Dashboard</button><button onclick="loadProfile();toggleHeaderMenu()">👤 Profile</button><button onclick="loadCustomers();toggleHeaderMenu()">👥 Customer</button><button onclick="loadSellers();toggleHeaderMenu()">🏪 Seller</button><button onclick="loadModule('garage');toggleHeaderMenu()">🔧 Garage</button><button onclick="loadModule('garage_bookings');toggleHeaderMenu()">📅 Garage Bookings</button><button onclick="loadModule('classified');toggleHeaderMenu()">📢 Classified Ads</button><button onclick="loadModule('products');toggleHeaderMenu()">📦 Products</button><button onclick="loadModule('orders');toggleHeaderMenu()">🧾 Orders</button><button onclick="loadModule('payments');toggleHeaderMenu()">💳 Payments</button><button onclick="loadModule('delivery');toggleHeaderMenu()">🚚 Delivery</button><button onclick="loadModule('commission');toggleHeaderMenu()">💰 Commission</button><button onclick="loadModule('staff');toggleHeaderMenu()">🛡️ Staff Admin</button><button onclick="loadAdminReports();toggleHeaderMenu()">📊 Reports</button><button onclick="openArchiveManager();toggleHeaderMenu()">🗂️ Archive / Restore</button><button onclick="loadWebsiteImages();toggleHeaderMenu()">🖼️ Website Design & Images</button><button class="menu-logout" onclick="logout()">↪ Logout</button>
+<button onclick="headerGo('dashboard')">🏠 Admin Dashboard</button><button onclick="loadProfile();toggleHeaderMenu()">👤 Profile</button><button onclick="loadCustomers();toggleHeaderMenu()">👥 Customer</button><button onclick="loadSellers();toggleHeaderMenu()">🏪 Seller</button><button onclick="loadModule('garage');toggleHeaderMenu()">🔧 Garage</button><button onclick="loadModule('garage_bookings');toggleHeaderMenu()">📅 Garage Bookings</button><button onclick="loadModule('classified');toggleHeaderMenu()">📢 Classified Ads</button><button onclick="loadModule('reviews');toggleHeaderMenu()">⭐ Product Reviews</button><button onclick="loadModule('support');toggleHeaderMenu()">🎧 Customer Support</button><button onclick="loadModule('products');toggleHeaderMenu()">📦 Products</button><button onclick="loadModule('orders');toggleHeaderMenu()">🧾 Orders</button><button onclick="loadModule('payments');toggleHeaderMenu()">💳 Payments</button><button onclick="loadModule('delivery');toggleHeaderMenu()">🚚 Delivery</button><button onclick="loadModule('commission');toggleHeaderMenu()">💰 Commission</button><button onclick="loadModule('staff');toggleHeaderMenu()">🛡️ Staff Admin</button><button onclick="loadAdminReports();toggleHeaderMenu()">📊 Reports</button><button onclick="openArchiveManager();toggleHeaderMenu()">🗂️ Archive / Restore</button><button onclick="loadWebsiteImages();toggleHeaderMenu()">🖼️ Website Design & Images</button><button class="menu-logout" onclick="logout()">↪ Logout</button>
 </div></div></header>
 <main class="wrap">
 <section class="welcome"><h2 style="margin:0 0 7px">স্বাগতম, Super Admin</h2><div id="identity">আপনার অ্যাকাউন্ট যাচাই করা হচ্ছে...</div><div id="message"></div></section>
@@ -123,10 +123,13 @@ header p{color:#c6d9d9}
    <div class="cc-stat"><b id="ccSellers">—</b><span>Seller অ্যাকাউন্ট</span></div>
   </div>
  </div>
+ <div id="ccHealth" role="status" style="background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;border-radius:10px;padding:10px 12px;font-size:12px;display:none"></div>
  <div class="cc-toolbar"><div><h3>ব্যবসা পরিচালনা</h3><p>যে বিভাগে কাজ করবেন সেটি নির্বাচন করুন</p></div><button class="cc-refresh" type="button" onclick="loadControlSummary()">↻ তথ্য রিফ্রেশ</button></div>
  <div class="cc-actions">
   <button class="cc-action" type="button" onclick="loadModule('orders')"><span class="cc-icon">🧾</span><b>অর্ডার পরিচালনা</b><small>নতুন অর্ডার, স্ট্যাটাস ও পণ্যের বিবরণ</small><em>Order Center</em></button>
   <button class="cc-action" type="button" onclick="loadModule('classified')"><span class="cc-icon">🚘</span><b>গাড়ি-বাইক ও বিজ্ঞাপন</b><small>যানবাহন ও অন্যান্য বিজ্ঞাপন যাচাই</small><em>Approval</em></button>
+  <button class="cc-action" type="button" onclick="loadModule('reviews')"><span class="cc-icon">⭐</span><b>পণ্য রিভিউ</b><small>গ্রাহকের রিভিউ যাচাই ও প্রকাশ</small><em>Reviews</em></button>
+  <button class="cc-action" type="button" onclick="loadModule('support')"><span class="cc-icon">🎧</span><b>Customer Support</b><small>গ্রাহকের অভিযোগ ও সহায়তা অনুরোধ</small><em>Support Desk</em></button>
   <button class="cc-action" type="button" onclick="loadModule('products')"><span class="cc-icon">📦</span><b>পণ্য ব্যবস্থাপনা</b><small>পণ্য তালিকা, স্টক ও অনুমোদন</small><em>Products</em></button>
   <button class="cc-action" type="button" onclick="loadSellers()"><span class="cc-icon">🏪</span><b>Seller পরিচালনা</b><small>দোকান, আবেদন ও Seller অনুমোদন</small><em>Seller Center</em></button>
   <button class="cc-action" type="button" onclick="loadModule('delivery')"><span class="cc-icon">🚚</span><b>ডেলিভারি নিয়ন্ত্রণ</b><small>পার্সেল, ডেলিভারি পদ্ধতি ও ট্র্যাকিং</small><em>Delivery</em></button>
@@ -204,6 +207,8 @@ const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYm
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{ auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage } });
 
 async function loadControlSummary(){
+ const health=document.getElementById("ccHealth");if(health){health.style.display="none";health.textContent="";}
+ const errors=[];
  const targets=[
   ["ccOrders","admin_list_marketplace_orders"],
   ["ccApprovals","admin_list_classified_ads"],
@@ -216,8 +221,9 @@ async function loadControlSummary(){
    let rows=Array.isArray(data)?data:[];
    if(id==="ccApprovals")rows=rows.filter(x=>!x.status||x.status==="pending");
    el.textContent=String(rows.length);
-  }catch(_){el.textContent="—";}
+  }catch(err){el.textContent="!";el.title=err.message||"তথ্য লোড হয়নি";errors.push(rpc+": "+(err.message||"লোড হয়নি"));}
  }));
+ if(health&&errors.length){health.style.display="block";health.textContent="কিছু তথ্য লোড হয়নি: "+errors.join(" | ");}
 }
 
 async function verifyAdmin(){
@@ -231,7 +237,9 @@ async function verifyAdmin(){
 }
 const MODULES={
  vehicle_catalog:{title:"Vehicle Brand & Model",rpc:"admin_get_vehicle_catalog",cols:[]},
- classified:{title:"বিজ্ঞাপন যাচাই ও অনুমোদন",rpc:"admin_list_classified_ads",cols:["name","category","price","image_url","description","condition_label","district","contact_phone","listing_type","created_at"]},
+ classified:{title:"বিজ্ঞাপন যাচাই ও অনুমোদন",rpc:"admin_list_classified_ads",cols:["name","category","price","status","image_url","description","condition_label","district","contact_phone","listing_type","created_at"]},
+ reviews:{title:"পণ্য রিভিউ যাচাই",rpc:"admin_list_reviews",cols:["reviewer_name","reviewer_phone","product_name","rating","review_text","status","admin_note","created_at"]},
+ support:{title:"Customer Support অনুরোধ",rpc:"admin_list_support_tickets",cols:["customer_name","customer_phone","category","subject","message","status","admin_note","created_at"]},
  garage:{title:"Garage আবেদন",rpc:"admin_list_garage_applications",cols:["garage_name","owner_name","phone","district","status"]},
  garage_bookings:{title:"Garage Service Bookings",rpc:"admin_list_garage_bookings",cols:["id","garage_name","garage_district","service_type","vehicle_info","customer_phone","requested_date","status","customer_note","admin_note","created_at"]},
  products:{title:"Products ও Seller Product Approval",rpc:"admin_list_marketplace_products",cols:["name","category","price","stock","active","image_url","description","district","contact_phone","listing_type","seller_user_id","created_at"]},
@@ -363,6 +371,20 @@ async function loadModule(key){
    const approve=document.createElement("button");approve.textContent="অনুমোদন ও প্রকাশ";approve.style.background="#16834a";approve.style.margin="2px";approve.onclick=async()=>{if(!confirm("এই বিজ্ঞাপনটি প্রকাশ করবেন?"))return;const x=await db.rpc("admin_set_classified_status",{p_id:row.id,p_active:true});if(x.error)alert("অনুমোদন হয়নি: "+x.error.message);else{alert("বিজ্ঞাপন প্রকাশ হয়েছে।");loadModule(key);}};action.appendChild(approve);
    const reject=document.createElement("button");reject.textContent="প্রত্যাখ্যান";reject.style.background="#b42318";reject.style.margin="2px";reject.onclick=async()=>{if(!confirm("বিজ্ঞাপনটি প্রত্যাখ্যান করে প্রকাশ বন্ধ করবেন?"))return;const x=await db.rpc("admin_set_classified_status",{p_id:row.id,p_active:false});if(x.error)alert("প্রত্যাখ্যান হয়নি: "+x.error.message);else{alert("বিজ্ঞাপনটি প্রকাশ করা হয়নি।");loadModule(key);}};action.appendChild(reject);
    const archive=document.createElement("button");archive.textContent="Archive";archive.style.background="#b45309";archive.style.margin="2px";archive.onclick=()=>setArchiveRecord("products",row.id,true,()=>loadModule(key));action.appendChild(archive);
+  }
+  if(key==="reviews"){
+   const status=document.createElement("select");
+   ["pending","approved","rejected"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;o.selected=v===row.status;status.appendChild(o);});
+   const b=document.createElement("button");b.textContent="রিভিউ Status Update";b.style.margin="2px";
+   b.onclick=async()=>{const note=prompt("Admin note (ঐচ্ছিক)",row.admin_note||"");if(note===null)return;const x=await db.rpc("admin_set_review_status",{p_id:row.id,p_status:status.value,p_admin_note:note});if(x.error)alert("রিভিউ আপডেট হয়নি: "+x.error.message);else loadModule(key);};
+   action.append(status,b);
+  }
+  if(key==="support"){
+   const status=document.createElement("select");
+   [["open","Open"],["in_progress","In Progress"],["resolved","Resolved"],["closed","Closed"]].forEach(([v,label])=>{const o=document.createElement("option");o.value=v;o.textContent=label;o.selected=v===row.status;status.appendChild(o);});
+   const b=document.createElement("button");b.textContent="সাপোর্ট আপডেট";b.style.margin="2px";
+   b.onclick=async()=>{const note=prompt("গ্রাহকের জন্য Admin note / উত্তর লিখুন",row.admin_note||"");if(note===null)return;const x=await db.rpc("admin_update_support_ticket",{p_id:row.id,p_status:status.value,p_admin_note:note});if(x.error)alert("সাপোর্ট আপডেট হয়নি: "+x.error.message);else loadModule(key);};
+   action.append(status,b);
   }
   if(key==="garage_bookings"){
    const sel=document.createElement("select");
