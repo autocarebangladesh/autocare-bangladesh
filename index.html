@@ -1037,9 +1037,9 @@ async function refreshAccountBar(user=null){
  const meta=user.user_metadata||{};
  document.getElementById("accountUserName").textContent=profile.full_name||meta.full_name||meta.name||user.phone||"ব্যবহারকারী";
  document.getElementById("accountRoleLabel").textContent=labels[profile.role]+" · "+(profile.phone||user.phone||"");
- const hm=document.getElementById("sellerHeaderMenu");if(hm)hm.style.display=["seller","garage"].includes(profile.role)?"block":"none";
+ const hm=document.getElementById("sellerHeaderMenu");if(hm)hm.style.display=["customer","seller","garage"].includes(profile.role)?"block":"none";
  renderRoleDashboardMenu(profile.role);
- bar.style.display=profile.role==="customer"?"flex":"none";
+ bar.style.display="none";
  applyRoleSections(profile.role);
 }
 function toggleAccountThreeDotMenu(){
