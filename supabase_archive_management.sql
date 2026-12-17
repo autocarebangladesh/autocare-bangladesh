@@ -129,7 +129,18 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
   SELECT p.id, p.name, p.category, p.price, p.stock, p.image_url
   FROM public.acb_products p
-  WHERE p.active = true AND p.archived_at IS NULL
+  WHERE p.active = true
+    AND p.archived_at IS NULL
+    AND (
+      p.seller_user_id IS NULL
+      OR EXISTS (
+        SELECT 1
+        FROM public.profiles profile
+        WHERE profile.id = p.seller_user_id
+          AND profile.role = 'seller'
+          AND profile.archived_at IS NULL
+      )
+    )
   ORDER BY p.created_at DESC;
 $$;
 REVOKE ALL ON FUNCTION public.public_list_marketplace_products() FROM PUBLIC;
@@ -167,7 +178,7 @@ BEGIN
     RAISE EXCEPTION 'Duplicate product in order';
   END IF;
   INSERT INTO public.acb_orders(customer_id,total_amount,status,customer_name,customer_phone,delivery_address,customer_note)
-  VALUES(v_user_id,0,'pending',trim(p_customer_name),trim(p_phone),trim(p_address),coalesce(trim(p_note),'')) RETURNING id INTO v_order_id;
+  VALUES(v_user_id,0,'pending',trim(p_customer_name),trim(p_phone),trim(p_address),left(coalesce(trim(p_note),''),1000)) RETURNING id INTO v_order_id;
   FOR v_product_id,v_quantity IN SELECT x.product_id,x.quantity FROM jsonb_to_recordset(p_items) AS x(product_id uuid,quantity integer)
   LOOP
     IF v_product_id IS NULL OR v_quantity IS NULL OR v_quantity<1 OR v_quantity>999 THEN RAISE EXCEPTION 'Invalid product or quantity'; END IF;
