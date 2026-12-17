@@ -480,7 +480,8 @@ function setProductCategory(category){
 document.querySelector(".acb-quick-categories")?.addEventListener("click",event=>{
  const button=event.target.closest("button[data-category]");
  if(button)setProductCategory(button.dataset.category);
-});\ndocument.getElementById("categoryButtons").addEventListener("click",event=>{
+});
+document.getElementById("categoryButtons").addEventListener("click",event=>{
  const button=event.target.closest("[data-category]");
  if(button)setProductCategory(button.dataset.category);
 });
