@@ -815,6 +815,12 @@ header[style] h1 img{width:42px!important;height:42px!important;flex:0 0 42px!im
 <p style="font-size:13px;color:#555">অ্যাকাউন্ট ছাড়াই অর্ডার করতে আপনার নাম, মোবাইল নম্বর ও ডেলিভারি ঠিকানা দিন।</p>
 <input id="orderCustomerName" placeholder="আপনার নাম">
 <input id="orderPhone" inputmode="tel" placeholder="মোবাইল নম্বর">
+<label for="orderDeliveryArea" style="display:block;margin:8px 0 4px;font-weight:700">ডেলিভারি এলাকা</label>
+<select id="orderDeliveryArea" style="width:100%;padding:12px;border:1px solid #d8d0e5;border-radius:10px;margin-bottom:8px">
+<option value="dhaka">ঢাকার ভিতরে — ডেলিভারি চার্জ ৳১০০</option>
+<option value="outside_dhaka">ঢাকার বাইরে — ডেলিভারি চার্জ ৳১৫০</option>
+</select>
+<div id="orderDeliveryFeeHint" style="font-size:12px;color:#6842a0;margin:0 0 8px">ঢাকার ভিতরে ডেলিভারি চার্জ: ৳১০০</div>
 <input id="orderAddress" placeholder="সম্পূর্ণ ডেলিভারি ঠিকানা">
 <input id="orderNote" placeholder="অতিরিক্ত নির্দেশনা (ঐচ্ছিক)">
 <button class="full" onclick="placeCustomerOrder()">অর্ডার জমা দিন</button>
@@ -1037,12 +1043,13 @@ function acbBuildOrderProgress(order){
  [[ "অর্ডার: "+(statusNames[status]||status),"#f0eaff","#542b91"],["ডেলিভারি: "+(deliveryNames[delivery]||"আপডেট অপেক্ষমাণ"),"#eaf4ff","#245b91"],["পেমেন্ট: "+(paymentNames[payment]||"তথ্য জমা হয়নি"),"#eaf8ef","#207247"]].forEach(([text,bg,color])=>{const b=document.createElement("span");b.style.cssText="padding:6px 9px;border-radius:20px;background:"+bg+";color:"+color+";font-size:11px;font-weight:700";b.textContent=text;badges.append(b);});
  wrap.append(badges);
  const deliveryInfo=order.delivery_info||order;
- if(deliveryInfo&&(deliveryInfo.carrier_name||deliveryInfo.tracking_number||deliveryInfo.estimated_delivery_date||deliveryInfo.tracking_note||order.delivery_info)){
+ if(deliveryInfo&&(deliveryInfo.carrier_name||deliveryInfo.tracking_number||deliveryInfo.estimated_delivery_date||deliveryInfo.tracking_note||deliveryInfo.delivery_fee!=null||order.delivery_info)){
   const deliveryBox=document.createElement("div");deliveryBox.style.cssText="margin-top:10px;padding:11px;border-radius:10px;background:#f4efff;border:1px solid #e4d8fa;font-size:12px;line-height:1.7";
+  const fee=document.createElement("div");fee.textContent="ডেলিভারি চার্জ: ৳"+Number(deliveryInfo.delivery_fee??(deliveryInfo.delivery_area==="dhaka"?100:150)).toLocaleString("en-BD");
   const courier=document.createElement("b");courier.textContent="কুরিয়ার: "+(deliveryInfo.carrier_name||"বিক্রেতা এখনো কুরিয়ার তথ্য দেননি");
   const tracking=document.createElement("div");tracking.textContent="Tracking ID: "+(deliveryInfo.tracking_number||"পণ্য পাঠানোর পর দেওয়া হবে");
   const eta=document.createElement("div");eta.textContent="সম্ভাব্য ডেলিভারি: "+(deliveryInfo.estimated_delivery_date?new Date(deliveryInfo.estimated_delivery_date+"T00:00:00").toLocaleDateString("bn-BD"):"এখনো নির্ধারিত হয়নি");
-  deliveryBox.append(courier,tracking,eta);
+  deliveryBox.append(fee,courier,tracking,eta);
   if(deliveryInfo.tracking_note){const note=document.createElement("div");note.textContent="বিক্রেতার নোট: "+deliveryInfo.tracking_note;deliveryBox.append(note);}
   wrap.append(deliveryBox);
  }
@@ -1443,18 +1450,20 @@ async function placeCustomerOrder(){
  const customerName=document.getElementById("orderCustomerName").value.trim();
  const phone=document.getElementById("orderPhone").value.trim();
  const address=document.getElementById("orderAddress").value.trim();
+ const deliveryArea=document.getElementById("orderDeliveryArea").value;
  const note=document.getElementById("orderNote").value.trim();
  if(!customerName||!phone||!address){message.textContent="নাম, মোবাইল নম্বর ও ঠিকানা লিখুন।";return;}
  if(!db||!customerCart.length){message.textContent="কার্টে পণ্য নেই বা সার্ভার সংযোগ পাওয়া যাচ্ছে না।";return;}
  message.textContent="অর্ডার জমা হচ্ছে...";
  const items=customerCart.map(x=>({product_id:x.product_id,quantity:x.quantity}));
  try{
-  const orderData=await callGuestApi("order",{customer_name:customerName,phone,address,note,items});
+  const orderData=await callGuestApi("order",{customer_name:customerName,phone,address,note,items,delivery_area:deliveryArea});
   const orderId=orderData.order_id;
   const orderTotal=Number(orderData.total_amount||0);
+  const deliveryFee=Number(orderData.delivery_fee||(deliveryArea==="dhaka"?100:150));
   customerCart=[];renderCart();document.getElementById("orderModal").style.display="none";
   window.lastSubmittedOrderId=orderId;window.lastSubmittedOrderPhone=phone;
-  document.getElementById("paymentOrderInfo").textContent="Order ID: "+orderId+" | মোট: ৳ "+orderTotal.toLocaleString("en-BD");
+  document.getElementById("paymentOrderInfo").textContent="Order ID: "+orderId+" | ডেলিভারি চার্জ: ৳"+deliveryFee.toLocaleString("en-BD")+" | সর্বমোট: ৳"+orderTotal.toLocaleString("en-BD");
   document.getElementById("paymentAmount").value=orderTotal.toFixed(2);
   document.getElementById("paymentReference").value="";
   document.getElementById("paymentMessage").textContent="";
