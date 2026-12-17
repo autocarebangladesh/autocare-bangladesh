@@ -139,6 +139,14 @@ header p{color:#e9dcff!important}
  .admin-tools input{width:100%!important}
 }
 
+/* Mobile form focus: keep text controls at 16px to prevent browser auto-zoom */
+@media(max-width:650px){
+ input,select,textarea,button{font-size:16px}
+ .panel input,.panel select,.panel textarea,.admin-tools input{font-size:16px!important;max-width:100%;min-width:0}
+ .panel label{display:block;max-width:100%}
+ .panel form{max-width:100%}
+ .table-scroll{overscroll-behavior-x:contain}
+}
 </style>
 </head>
 <body>
