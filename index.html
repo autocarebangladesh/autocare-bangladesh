@@ -546,7 +546,11 @@ footer{background:#30145f!important}
 <h2>নতুন পণ্য জমা দিন</h2>
 <p style="font-size:13px;color:#555">শুধু অনুমোদিত Seller জমা দিতে পারবেন। Admin অনুমোদনের পর পণ্য প্রকাশ হবে।</p>
 <input id="sellerProductName" placeholder="পণ্যের নাম">
-<input id="sellerProductCategory" placeholder="ক্যাটাগরি">
+<label>ক্যাটাগরি<select id="sellerProductCategory" onchange="updateSellerProductOptions()" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><option value="">ক্যাটাগরি নির্বাচন করুন</option><option value="Engine Oil">ইঞ্জিন অয়েল</option><option value="Bike Parts">বাইক পার্টস</option><option value="Car Parts">কার পার্টস</option><option value="Tyre">টায়ার</option><option value="Garage">গ্যারেজ</option><option value="Other">অন্যান্য</option></select></label>
+<label>ব্র্যান্ড<select id="sellerProductBrand" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><option value="">ব্র্যান্ড নির্বাচন করুন</option></select></label>
+<label>সাব-ক্যাটাগরি<input id="sellerProductSubcategory" placeholder="যেমন: Engine Oil Filter / Brake Pad"></label>
+<div id="sellerVehicleFields" style="display:none"><input id="sellerProductVehicleBrand" placeholder="গাড়ি / বাইকের ব্র্যান্ড"><input id="sellerProductVehicleModel" placeholder="গাড়ি / বাইকের মডেল"></div>
+<div id="sellerOilFields" style="display:none"><input id="sellerProductOilGrade" placeholder="গ্রেড: 20W-50 / 10W-40"><input id="sellerProductPackSize" placeholder="প্যাক সাইজ: 1L / 4L"></div>
 <input id="sellerProductPrice" type="number" min="0.01" step="0.01" placeholder="বিক্রয় মূল্য (৳)">
 <input id="sellerProductStock" type="number" min="0" step="1" placeholder="Stock পরিমাণ">
 <input id="sellerProductDistrict" placeholder="জেলা">
@@ -829,6 +833,22 @@ async function openGarageBooking(){
  (data||[]).forEach(g=>sel.add(new Option(g.garage_name+" — "+[g.district,g.address].filter(Boolean).join(", "),g.id)));
  if(!data||!data.length)msg.textContent="এখনো কোনো অনুমোদিত গ্যারেজ নেই।";
 }
+function updateSellerProductOptions(){
+ const cat=document.getElementById("sellerProductCategory").value;
+ const brands={
+  "Engine Oil":["Mobil","Total","Shell","Caltex","Amsoil","Lubtech","Nitssoil","Castrol","অন্যান্য"],
+  "Bike Parts":["Honda","Yamaha","Suzuki","TVS","Bajaj","Hero","অন্যান্য"],
+  "Car Parts":["Toyota","Honda","Nissan","Mitsubishi","Hyundai","অন্যান্য"],
+  "Tyre":["MRF","CEAT","Bridgestone","Michelin","অন্যান্য"],
+  "Garage":["General Service","Engine Service","AC Service","অন্যান্য"],
+  "Other":["অন্যান্য"]
+ };
+ const sel=document.getElementById("sellerProductBrand");
+ sel.replaceChildren(new Option("ব্র্যান্ড নির্বাচন করুন",""));
+ (brands[cat]||[]).forEach(x=>sel.add(new Option(x,x)));
+ document.getElementById("sellerOilFields").style.display=cat==="Engine Oil"?"block":"none";
+ document.getElementById("sellerVehicleFields").style.display=["Bike Parts","Car Parts"].includes(cat)?"block":"none";
+}
 function openSellerProductForm(){
  document.getElementById("sellerProductModal").style.display="flex";
  document.getElementById("sellerProductMessage").textContent="";
@@ -860,9 +880,16 @@ async function submitSellerProduct(){
   if(uploadError){msg.textContent="ছবি আপলোড হয়নি: "+uploadError.message;return;}
   imageUrl=db.storage.from("product-images").getPublicUrl(path).data.publicUrl;
  }
- const {error}=await db.rpc("seller_submit_product",{
-  p_name:name,p_category:category,p_price:price,p_stock:stock,
-  p_description:description,p_district:district,p_phone:phone,p_image_url:imageUrl
+ const brand=document.getElementById("sellerProductBrand").value;
+ const subcategory=document.getElementById("sellerProductSubcategory").value.trim();
+ const vehicleBrand=document.getElementById("sellerProductVehicleBrand").value.trim();
+ const vehicleModel=document.getElementById("sellerProductVehicleModel").value.trim();
+ const oilGrade=document.getElementById("sellerProductOilGrade").value.trim();
+ const packSize=document.getElementById("sellerProductPackSize").value.trim();
+ const {error}=await db.rpc("seller_submit_product_v2",{
+  p_name:name,p_category:category,p_price:price,p_stock:stock,p_description:description,
+  p_district:district,p_phone:phone,p_image_url:imageUrl,p_brand:brand,p_subcategory:subcategory,
+  p_vehicle_brand:vehicleBrand,p_vehicle_model:vehicleModel,p_oil_grade:oilGrade,p_pack_size:packSize
  });
  if(error){msg.textContent="পণ্য জমা হয়নি: "+error.message;return;}
  msg.textContent="পণ্য জমা হয়েছে। Super Admin অনুমোদনের পর মার্কেটপ্লেসে প্রকাশ হবে।";
