@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#102b46">
+<meta name="theme-color" content="#6d35c8">
 <link rel="manifest" href="/manifest.json">
 <title>AutoCare Bangladesh</title>
 <style>
@@ -172,6 +172,66 @@ footer{background:#102b46}
 
 /* Product card refinement and editable customer profile */
 .product-card{position:relative;display:flex;flex-direction:column}.product-card-media{height:190px;display:grid;place-items:center;background:linear-gradient(145deg,#f7faff,#e9f1f9);color:#9aafc3;font-size:48px;overflow:hidden}.product-card-media img{width:100%;height:100%;object-fit:contain;padding:10px}.product-info{display:flex;flex-direction:column;flex:1;gap:5px}.product-info h3{min-height:40px;margin:0;font-size:14px}.product-info .product-category,.product-info .product-location{font-size:11px;color:#687b8e;margin:0}.product-info .product-price{font-size:19px;margin:3px 0;color:#0b65a8}.product-card-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:auto}.product-card-actions button{margin:0;padding:9px 5px;font-size:12px}.product-card-actions button:first-child{grid-column:1/-1}.product-wish-btn{position:absolute;right:9px;top:9px;width:34px;height:34px;padding:0;border-radius:50%;background:#fff;color:#b43a62;box-shadow:0 2px 8px #0002;font-size:20px}.product-stock-pill{font-size:10px}.product-info>p:has(.product-stock-pill){margin:1px 0}@media(max-width:600px){.product-card-media{height:145px}.product-info{padding:10px}.product-info h3{font-size:13px}.product-info .product-price{font-size:17px}}
+
+ 
+/* Premium Modern purple-white theme refresh */
+:root{color-scheme:light;--acb-purple:#6d35c8;--acb-purple-dark:#4c2498;--acb-purple-soft:#f1eaff;--acb-ink:#28213d;--acb-muted:#756d86;--acb-line:#e6def2;--acb-page:#faf8ff;--acb-card:#fff}
+html{scroll-behavior:smooth}
+body{background:var(--acb-page)!important;color:var(--acb-ink)!important;font-family:system-ui,-apple-system,"Noto Sans Bengali",Arial,sans-serif}
+header[style]{background:rgba(255,255,255,.97)!important;color:var(--acb-ink)!important;border-bottom:1px solid var(--acb-line)!important;box-shadow:0 5px 24px #48218a12!important;backdrop-filter:blur(12px)}
+header[style] h1{color:var(--acb-purple-dark)!important}
+header[style] h1 span{color:var(--acb-purple)!important}
+.acb-header-actions button,#guestLoginBtn{background:var(--acb-purple-soft)!important;color:var(--acb-purple-dark)!important;border:1px solid #d9c9f4!important}
+button{border-radius:11px;transition:background .18s ease,transform .18s ease,box-shadow .18s ease}
+button:not(:disabled){cursor:pointer}
+button:not(:disabled):hover{filter:brightness(.98);box-shadow:0 5px 14px #4c24981c}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #b99be9;outline-offset:2px}
+.container{max-width:1180px!important}
+.acb-home-search .search,.container>.search{border:1px solid #ded3ef!important;border-radius:15px!important;box-shadow:0 7px 22px #4c24980c!important}
+.acb-search-note{color:var(--acb-muted)!important}
+.acb-search-note span{color:var(--acb-purple)!important}
+.acb-quick-categories button{background:linear-gradient(145deg,#fff,#f7f2ff)!important;border:1px solid #e5daf5!important;box-shadow:0 7px 20px #4c24980d!important}
+.acb-quick-categories button span{background:#efe7ff!important;color:var(--acb-purple)!important}
+.acb-quick-categories button b{color:var(--acb-purple-dark)!important}
+.acb-quick-categories button[aria-pressed="true"]{outline:2px solid var(--acb-purple)!important;background:#f1eaff!important}
+h2{color:var(--acb-purple-dark)!important}
+.product-toolbar input,.product-toolbar select,.search,input,textarea,select{border-color:#ded5eb}
+.product-toolbar{gap:9px}
+.product-toolbar button{background:var(--acb-purple)!important;color:#fff!important}
+.product-grid{gap:14px}
+.product-card{border:1px solid #e9e1f3!important;border-radius:17px!important;background:#fff!important;box-shadow:0 7px 24px #48218a0d!important}
+.product-card:hover{box-shadow:0 13px 30px #48218a18!important}
+.product-card-media{background:linear-gradient(145deg,#fbf9ff,#f0eaff)!important}
+.product-info h3{color:#302447}
+.product-info .product-price{color:var(--acb-purple)!important}
+.product-stock-pill{background:#e9f8ef!important;color:#197447!important}
+.product-stock-pill.out{background:#fff0f1!important;color:#a33!important}
+.product-card-actions button:first-child{background:var(--acb-purple)!important;color:#fff!important}
+.product-card-actions .product-compare-btn{background:#f1eaff!important;color:var(--acb-purple-dark)!important;border:1px solid #dfd1f5!important}
+.product-wish-btn{background:#fff!important;color:#a43c76!important}
+.account-menu,.acb-compare-tray,#cartPanel,#customerSupportPanel,#orderTrackPanel,#bookingTrackPanel{border:1px solid var(--acb-line)!important;border-radius:16px!important;background:#fff!important;box-shadow:0 7px 22px #48218a0a!important}
+.account-menu summary{color:var(--acb-purple-dark)!important}
+.account-menu-items button{background:#f1eaff!important;color:var(--acb-purple-dark)!important}
+#sellerDashboardSection,#garageDashboardSection{background:#fff!important;border-color:var(--acb-line)!important}
+.modal{backdrop-filter:blur(4px)}
+.modal-box{border:1px solid var(--acb-line);border-radius:18px!important;box-shadow:0 18px 55px #24123d30!important}
+.modal-box h2{color:var(--acb-purple-dark)!important}
+.modal-box button.full:not(.close){background:var(--acb-purple)!important;color:#fff!important}
+.modal-box button.close{background:#eee9f5!important;color:#514765!important}
+footer{background:#34204f!important;color:#fff!important}
+@media(max-width:600px){
+ .container{padding:14px 11px!important}
+ .acb-quick-categories{gap:8px!important}
+ .acb-quick-categories button{border-radius:13px!important;min-height:80px!important}
+ .product-grid{gap:9px!important}
+ .product-card{border-radius:14px!important}
+ .product-card-media{height:142px!important}
+ .product-info{padding:10px!important}
+ .product-info .product-price{font-size:17px!important}
+ .product-card-actions button{min-height:39px}
+ .product-toolbar{gap:7px}
+}
+
 </style>
 </head>
 <body>
