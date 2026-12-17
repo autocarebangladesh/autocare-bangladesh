@@ -216,7 +216,7 @@ footer{background:#102b46}
 <div class="container">
 
 <div class="acb-search-note"><span>⌕</span> পণ্য, পার্টস বা গ্যারেজ খুঁজুন</div>
-<input class="search" id="search" placeholder="পণ্য, পার্টস বা গ্যারেজ খুঁজুন">
+<input class="search" id="search" placeholder="পণ্যের নাম, Brand, Category বা দোকানের নাম লিখুন" aria-label="পণ্য খুঁজুন">
 
 <h2>সাম্প্রতিক পণ্য</h2>
 <div class="product-toolbar">
@@ -339,7 +339,7 @@ footer{background:#102b46}
 <input id="trackOrderId" placeholder="Order ID লিখুন">
 <input id="trackOrderPhone" inputmode="tel" placeholder="মোবাইল নম্বর লিখুন">
 <button class="full" onclick="trackGuestOrder()">অর্ডার ট্র্যাক করুন</button>
-<div id="guestOrderTrackResult" style="margin-top:12px"></div>
+<button type="button" class="full" style="background:#245b91;margin-top:8px" onclick="loadCustomerOrders()">আমার অ্যাকাউন্টের অর্ডার দেখুন</button><div id="customerOrdersList" style="margin-top:12px"></div><div id="guestOrderTrackResult" style="margin-top:12px"></div>
 </section>
 <section id="bookingTrackPanel" style="background:white;border:1px solid #dce4ed;border-radius:10px;padding:15px;margin-top:18px">
 <h2 style="margin-top:0">🔧 গ্যারেজ বুকিং ট্র্যাক করুন</h2>
@@ -500,12 +500,13 @@ function openProductDetails(productId){
  document.getElementById("productDetailsModal").style.display="flex";
 }
 function closeProductDetails(){document.getElementById("productDetailsModal").style.display="none";}
+async function loadCustomerOrders(){const host=document.getElementById("customerOrdersList");host.textContent="অর্ডার লোড হচ্ছে...";try{const {data,error}=await db.rpc("customer_list_my_orders");if(error)throw error;host.replaceChildren();if(!data||!data.length){host.textContent="আপনার কোনো অর্ডার পাওয়া যায়নি।";return;}data.forEach(o=>{const card=document.createElement("div");card.style.cssText="padding:12px;margin:8px 0;border:1px solid #dce4ed;border-radius:9px";const title=document.createElement("b");title.textContent="অর্ডার: "+o.order_id;const status=document.createElement("p");status.textContent="অর্ডার: "+(o.order_status||"Pending")+" | ডেলিভারি: "+(o.delivery_status||"অপেক্ষমাণ")+" | পেমেন্ট: "+(o.payment_status||"অপেক্ষমাণ");const date=document.createElement("small");date.textContent=new Date(o.created_at).toLocaleString("bn-BD");card.append(title,status,date);host.append(card);});}catch(e){host.textContent=e.message||"অর্ডার লোড হয়নি।";}}
 function renderPublicProducts(query=""){
  const host=document.getElementById("publicProducts");
  const q=query.trim().toLowerCase();
  const minRaw=document.getElementById("minProductPrice")?.value||"",maxRaw=document.getElementById("maxProductPrice")?.value||"";
  const min=minRaw===""?null:Number(minRaw),max=maxRaw===""?null:Number(maxRaw);
- let rows=publicProductCache.filter(p=>(!selectedProductCategory||String(p.category||"").toLowerCase().includes(selectedProductCategory.toLowerCase()))&&[p.name,p.category,p.brand,p.model,p.district,p.description].some(v=>String(v||"").toLowerCase().includes(q))&&(!wishlistOnly||customerWishlist.includes(p.id))&&(min===null||Number(p.price)>=min)&&(max===null||Number(p.price)<=max)&&(!document.getElementById("inStockOnly")?.checked||Number(p.stock)>0));
+ let rows=publicProductCache.filter(p=>(!selectedProductCategory||String(p.category||"").toLowerCase().includes(selectedProductCategory.toLowerCase()))&&[p.name,p.category,p.brand,p.model,p.district,p.description,p.shop_name,p.seller_name,p.seller_shop_name,p.contact_phone].some(v=>String(v||"").toLowerCase().includes(q))&&(!wishlistOnly||customerWishlist.includes(p.id))&&(min===null||Number(p.price)>=min)&&(max===null||Number(p.price)<=max)&&(!document.getElementById("inStockOnly")?.checked||Number(p.stock)>0));
  const sort=document.getElementById("productSort")?.value||"newest";
  if(sort==="price_asc")rows.sort((a,b)=>Number(a.price)-Number(b.price));else if(sort==="price_desc")rows.sort((a,b)=>Number(b.price)-Number(a.price));else if(sort==="name")rows.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"bn"));
  host.replaceChildren();
