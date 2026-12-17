@@ -243,6 +243,23 @@ footer{background:#34204f!important;color:#fff!important}
 #cartPanel #cartItemCount{font-weight:700;color:#6d35c8!important}
 #cartPanel .acb-cart-row button:disabled{opacity:.35;cursor:not-allowed}
 #cartPanel .acb-cart-row small{line-height:1.5}
+
+/* Demo-inspired premium purple-white homepage and responsive dashboard styling */
+:root{--acb-purple:#6d35c8;--acb-purple-dark:#4c2498;--acb-purple-soft:#f1eaff;--acb-ink:#28213d;--acb-muted:#756d86;--acb-line:#e6def2;--acb-page:#faf8ff}
+body{background:var(--acb-page)!important;color:var(--acb-ink)!important;font-family:system-ui,-apple-system,"Noto Sans Bengali",Arial,sans-serif}
+header[style]{background:rgba(255,255,255,.97)!important;color:var(--acb-ink)!important;border-bottom:1px solid var(--acb-line)!important;box-shadow:0 5px 24px #48218a12!important;backdrop-filter:blur(12px)}
+header[style] h1{color:var(--acb-purple-dark)!important}header[style] h1 span{color:var(--acb-purple)!important}
+.acb-header-actions button,#guestLoginBtn{background:var(--acb-purple-soft)!important;color:var(--acb-purple-dark)!important;border:1px solid #d9c9f4!important}
+button{border-radius:11px;transition:background .18s ease,transform .18s ease,box-shadow .18s ease}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #b99be9;outline-offset:2px}
+.acb-showcase{position:relative;isolation:isolate;max-width:1160px;min-height:260px;margin:16px auto 12px;padding:34px 38px;border-radius:22px;overflow:hidden;color:#fff;background:#30145f url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1500&q=85') center 55%/cover no-repeat;box-shadow:0 14px 35px #48218a24}
+.acb-showcase-shade{position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,#261047f5 0%,#4c2498e8 55%,#4c249860 100%)}
+.acb-showcase-content{position:relative;z-index:1;max-width:650px}.acb-showcase-tag{font-size:11px;letter-spacing:2px;font-weight:800;color:#e4d5ff}.acb-showcase h2{color:#fff;text-align:left;font-size:clamp(28px,4vw,43px);line-height:1.16;margin:12px 0}.acb-showcase h2 em{font-style:normal;color:#e3caff}.acb-showcase p{color:#f0eaff;line-height:1.65;font-size:14px;margin:0 0 17px}.acb-showcase-actions{display:flex;gap:9px;flex-wrap:wrap}.acb-showcase-actions button{background:#fff;color:#4c2498;border-radius:10px;padding:12px 19px;font-weight:800}.acb-showcase-actions .acb-showcase-secondary{background:#ffffff18;color:#fff;border:1px solid #ffffff80}.acb-showcase-actions button span{font-size:18px;margin-left:7px}
+.acb-quick-categories button{background:linear-gradient(145deg,#fff,#f7f2ff)!important;border:1px solid #e5daf5!important;box-shadow:0 7px 20px #4c24980d!important;border-radius:15px!important}.acb-quick-categories button span{background:#efe7ff!important;color:var(--acb-purple)!important}.acb-quick-categories button b{color:var(--acb-purple-dark)!important}
+.container{max-width:1180px!important}.search,.product-toolbar input,.product-toolbar select{border:1px solid #ded3ef!important;border-radius:13px!important;box-shadow:0 5px 16px #4c24980a}.product-card{border:1px solid var(--acb-line)!important;border-radius:16px!important;box-shadow:0 7px 22px #48218a0d!important}.product-card:hover{box-shadow:0 12px 28px #48218a18!important}.product-price{color:var(--acb-purple)!important}
+.account-menu,#cartPanel,#customerSupportPanel,#orderTrackPanel,#bookingTrackPanel,#sellerDashboardSection,#garageDashboardSection{border:1px solid var(--acb-line)!important;border-radius:16px!important;background:#fff!important;box-shadow:0 7px 22px #48218a0a!important}
+footer{background:#30145f!important}
+@media(max-width:650px){.acb-showcase{margin:10px 10px 12px;padding:23px 18px;min-height:220px;border-radius:17px;background-position:58% center}.acb-showcase-shade{background:linear-gradient(90deg,#261047f5 0%,#4c2498e8 65%,#4c249880 100%)}.acb-showcase h2{font-size:27px}.acb-showcase p{font-size:12px;max-width:290px}.acb-showcase-tag{font-size:9px;letter-spacing:1.2px}.acb-quick-categories{padding:0 10px!important;gap:8px!important}.acb-quick-categories button{min-height:78px!important}.container{padding:15px 12px!important}}
+
 </style>
 </head>
 <body>
@@ -262,6 +279,16 @@ footer{background:#34204f!important;color:#fff!important}
 </div>
 <div class='acb-header-actions'><button id='guestLoginBtn' type='button' onclick='openLogin("customer")'>লগইন / প্রোফাইল</button><button id='installAppBtn' type='button' style='display:none;background:#16834a'>অ্যাপ ইনস্টল</button></div>
 </header>
+
+<section class="acb-showcase" aria-label="AutoCare featured section">
+ <div class="acb-showcase-shade"></div>
+ <div class="acb-showcase-content">
+  <span class="acb-showcase-tag">AUTOCARE BANGLADESH</span>
+  <h2>গাড়ি-বাইকের যত্নে<br><em>সঠিক পণ্য ও সার্ভিস</em></h2>
+  <p>বিশ্বস্ত বিক্রেতার পণ্য খুঁজুন, পছন্দের গ্যারেজ বেছে নিন, সহজে অর্ডার করুন।</p>
+  <div class="acb-showcase-actions"><button type="button" onclick="document.getElementById('publicProducts')?.scrollIntoView({behavior:'smooth',block:'start'})">পণ্য দেখুন <span>→</span></button><button type="button" class="acb-showcase-secondary" onclick="document.getElementById('accountMenu')?.scrollIntoView({behavior:'smooth',block:'center'})">Seller / Garage</button></div>
+ </div>
+</section>
 <div id="acbHeroSearchSlot" class="acb-hero-search-slot acb-home-search"></div>
 <section class="acb-quick-categories" aria-label="প্রধান ক্যাটাগরি">
  <button type="button" data-category="বাইক পার্টস"><span>🏍️</span><b>বাইক পার্টস</b></button>
