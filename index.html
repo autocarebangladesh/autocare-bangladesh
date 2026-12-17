@@ -477,7 +477,10 @@ function setProductCategory(category){
  renderClassifiedAds(selectedProductCategory);
  document.getElementById("publicProducts").scrollIntoView({behavior:"smooth",block:"start"});
 }
-document.querySelector(".acb-quick-categories")?.addEventListener("click",event=>{\n const button=event.target.closest("button[data-category]");\n if(button)setProductCategory(button.dataset.category);\n});\ndocument.getElementById("categoryButtons").addEventListener("click",event=>{
+document.querySelector(".acb-quick-categories")?.addEventListener("click",event=>{
+ const button=event.target.closest("button[data-category]");
+ if(button)setProductCategory(button.dataset.category);
+});\ndocument.getElementById("categoryButtons").addEventListener("click",event=>{
  const button=event.target.closest("[data-category]");
  if(button)setProductCategory(button.dataset.category);
 });
