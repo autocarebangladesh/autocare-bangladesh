@@ -490,6 +490,38 @@ header[style] h1{color:#fff!important}
 }
 @media(min-width:601px){.acb-mobile-bottom-nav{display:none!important}}
 
+
+/* Mobile polish fixes: readability, category assets, and empty-category recovery */
+header[style]{background:#fff!important;color:#2f145e!important;padding:12px 12px!important;border-bottom:1px solid #e8def7!important}
+header[style] h1{color:#35106f!important;white-space:normal!important;flex-wrap:nowrap!important;font-size:clamp(19px,5.1vw,27px)!important;letter-spacing:-.45px}
+header[style] h1 span{color:#35106f!important;opacity:1!important}
+header[style] h1 img{width:42px!important;height:42px!important;flex:0 0 42px!important}
+.acb-header-actions{margin-top:9px!important}
+.acb-header-actions #guestLoginBtn{background:#f1eaff!important;color:#35106f!important;border:1px solid #ddcef4!important}
+.acb-mobile-hero{background:linear-gradient(115deg,#35106f 0%,#6422bd 68%,#7e43ca 100%)!important}
+.acb-mobile-hero-copy{width:68%!important}
+.acb-mobile-hero .acb-hero-kicker{color:#f0e6ff!important}
+.acb-mobile-hero h2{color:#fff!important;text-shadow:0 2px 8px #210b48aa!important;font-weight:850!important;line-height:1.22!important}
+.acb-mobile-hero p{color:#fff!important;text-shadow:0 1px 5px #210b4866!important}
+.acb-mobile-hero-art{opacity:.72!important}
+.acb-quick-categories button span{width:62px!important;height:54px!important;display:flex!important;align-items:center!important;justify-content:center!important;background:#fff!important;border-radius:10px!important}
+.acb-quick-categories button span img{width:58px!important;height:50px!important;object-fit:contain!important;border-radius:8px!important;background:#fff!important}
+.acb-quick-categories button b{font-size:12px!important;color:#35106f!important}
+.acb-quick-categories button[aria-pressed="true"]{outline:2px solid #6422bd!important;background:#f1eaff!important}
+.acb-empty-state{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:10px!important;text-align:center!important;padding:22px 16px!important;min-height:112px!important}
+.acb-empty-state p{margin:0!important;color:#665a76!important;line-height:1.6!important}
+.acb-empty-state button{background:#6422bd!important;color:#fff!important;padding:10px 18px!important;border-radius:10px!important;font-weight:700!important}
+.acb-mobile-bottom-nav{padding-top:5px!important;padding-bottom:calc(5px + env(safe-area-inset-bottom))!important}
+.acb-mobile-bottom-nav button{padding:4px 2px!important}
+@media(max-width:600px){
+ header[style] h1{font-size:clamp(18px,4.9vw,24px)!important}
+ .acb-mobile-hero{min-height:184px!important;margin:13px 0 18px!important;padding:18px 15px!important}
+ .acb-mobile-hero h2{font-size:clamp(19px,5.2vw,23px)!important;max-width:100%!important}
+ .acb-mobile-hero-art{width:46%!important;right:-4%!important}
+ .acb-quick-categories button{min-height:88px!important;padding:8px 3px!important}
+ .acb-quick-categories button span{width:60px!important;height:52px!important}
+}
+
 </style>
 </head>
 <body>
@@ -839,18 +871,38 @@ function clearCustomerCart(){
  customerCart=[];saveCustomerCart();renderCart();
 }
 let selectedProductCategory="";
+function acbCategoryMatches(product, category){
+ const aliases={
+  "বাইক পার্টস":["বাইক পার্টস","bike parts","bike","motorcycle","motorbike"],
+  "গাড়ির পার্টস":["গাড়ির পার্টস","কার পার্টস","car parts","car","automobile"],
+  "ইঞ্জিন অয়েল":["ইঞ্জিন অয়েল","engine oil","oil","lubricant","lubricants"],
+  "টায়ার ও ব্যাটারি":["টায়ার ও ব্যাটারি","টায়ার","tyre","tire","battery"],
+  "গ্যারেজ সার্ভিস":["গ্যারেজ সার্ভিস","garage service","garage"],
+  "টুলস ও এক্সেসরিজ":["টুলস ও এক্সেসরিজ","অন্যান্য","other","accessories","tools"]
+ };
+ const hay=[product.category,product.subcategory,product.name,product.brand,product.description].map(v=>String(v||"").toLowerCase()).join(" ");
+ return (aliases[category]||[category]).some(term=>hay.includes(term.toLowerCase()));
+}
 function setProductCategory(category){
  selectedProductCategory=category||"";
  const search=document.getElementById("search");
- search.value=selectedProductCategory;
+ search.value="";
+ search.placeholder=selectedProductCategory?selectedProductCategory+" খুঁজুন":"পণ্যের নাম, Brand, Category বা দোকানের নাম লিখুন";
  document.querySelectorAll(".acb-quick-categories [data-category]").forEach(button=>{
   const active=button.dataset.category===selectedProductCategory;
-  button.style.outline=active?"2px solid #0875c9":"none";
   button.setAttribute("aria-pressed",active?"true":"false");
  });
- renderPublicProducts(selectedProductCategory);
+ wishlistOnly=false;updateWishlistButton();
+ renderPublicProducts("");
  renderClassifiedAds(selectedProductCategory);
  document.getElementById("publicProducts").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function clearProductCategory(){
+ selectedProductCategory="";
+ const search=document.getElementById("search");
+ if(search){search.value="";search.placeholder="পণ্যের নাম, Brand, Category বা দোকানের নাম লিখুন";}
+ document.querySelectorAll(".acb-quick-categories [data-category]").forEach(button=>button.setAttribute("aria-pressed","false"));
+ renderPublicProducts("");renderClassifiedAds("");
 }
 document.querySelector(".acb-quick-categories")?.addEventListener("click",event=>{
  const button=event.target.closest("button[data-category]");
@@ -882,11 +934,11 @@ function renderPublicProducts(query=""){
  const selectedBrand=brandFilter?.value||"";
  const brands=[...new Set(publicProductCache.map(p=>String(p.brand||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn"));
  if(brandFilter){const current=brandFilter.value;brandFilter.replaceChildren(new Option("সব ব্র্যান্ড",""));brands.forEach(brand=>brandFilter.add(new Option(brand,brand)));brandFilter.value=brands.includes(current)?current:"";}
- let rows=publicProductCache.filter(p=>(!selectedProductCategory||String(p.category||"").toLowerCase().includes(selectedProductCategory.toLowerCase()))&&(!selectedBrand||String(p.brand||"")===selectedBrand)&&[p.name,p.category,p.brand,p.subcategory,p.vehicle_brand,p.vehicle_model,p.oil_grade,p.pack_size,p.district,p.description,p.shop_name,p.seller_name,p.seller_shop_name,p.contact_phone].some(v=>String(v||"").toLowerCase().includes(q))&&(!wishlistOnly||customerWishlist.includes(p.id))&&(min===null||Number(p.price)>=min)&&(max===null||Number(p.price)<=max)&&(!document.getElementById("inStockOnly")?.checked||Number(p.stock)>0));
+ let rows=publicProductCache.filter(p=>(!selectedProductCategory||acbCategoryMatches(p,selectedProductCategory))&&(!selectedBrand||String(p.brand||"")===selectedBrand)&&(!q||[p.name,p.category,p.brand,p.subcategory,p.vehicle_brand,p.vehicle_model,p.oil_grade,p.pack_size,p.district,p.description,p.shop_name,p.seller_name,p.seller_shop_name,p.contact_phone].some(v=>String(v||"").toLowerCase().includes(q)))&&(!wishlistOnly||customerWishlist.includes(p.id))&&(min===null||Number(p.price)>=min)&&(max===null||Number(p.price)<=max)&&(!document.getElementById("inStockOnly")?.checked||Number(p.stock)>0));
  const sort=document.getElementById("productSort")?.value||"newest";
  if(sort==="price_asc")rows.sort((a,b)=>Number(a.price)-Number(b.price));else if(sort==="price_desc")rows.sort((a,b)=>Number(b.price)-Number(a.price));else if(sort==="name")rows.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"bn"));
  host.replaceChildren();
- if(!rows.length){const empty=document.createElement("div");empty.className="product-empty";empty.textContent=wishlistOnly?"আপনার Wishlist-এ এখনো কোনো পণ্য নেই।":(q||min!==null||max!==null)?"আপনার ফিল্টারের সঙ্গে মেলে এমন পণ্য নেই।":"এখনো কোনো পণ্য প্রকাশ করা হয়নি।";host.appendChild(empty);return;}
+ if(!rows.length){const empty=document.createElement("div");empty.className="product-empty acb-empty-state";const message=document.createElement("p");message.textContent=wishlistOnly?"আপনার Wishlist-এ এখনো কোনো পণ্য নেই।":selectedProductCategory?"এই ক্যাটাগরিতে এখনো কোনো পণ্য প্রকাশ করা হয়নি।":(q||min!==null||max!==null)?"আপনার ফিল্টারের সঙ্গে মেলে এমন পণ্য নেই।":"এখনো কোনো পণ্য প্রকাশ করা হয়নি।";empty.appendChild(message);if(selectedProductCategory||q||min!==null||max!==null||wishlistOnly){const clear=document.createElement("button");clear.type="button";clear.textContent="সব পণ্য দেখুন";clear.onclick=()=>{wishlistOnly=false;clearProductCategory();updateWishlistButton();};empty.appendChild(clear);}host.appendChild(empty);return;}
  rows.forEach(p=>{const card=document.createElement("article");card.className="product-card";const media=document.createElement("div");media.className="product-card-media";if(p.image_url){const img=document.createElement("img");img.src=p.image_url;img.alt=p.name||"পণ্যের ছবি";img.loading="lazy";img.decoding="async";img.onerror=()=>{media.textContent="🛠️";};media.appendChild(img);}else{media.textContent="🛠️";}card.appendChild(media);const info=document.createElement("div");info.className="product-info";const name=document.createElement("h3");name.textContent=p.name||"নামহীন পণ্য";name.style.cursor="pointer";name.title="পণ্যের বিস্তারিত দেখুন";name.onclick=()=>openProductDetails(p.id);const category=document.createElement("p");category.className="product-category";category.textContent=p.category||"অন্যান্য";const productMeta=document.createElement("p");productMeta.className="product-meta";productMeta.textContent=[p.brand,p.subcategory,p.vehicle_brand&&p.vehicle_model?p.vehicle_brand+" "+p.vehicle_model:(p.vehicle_brand||p.vehicle_model),p.oil_grade,p.pack_size].filter(Boolean).join(" • ");if(productMeta.textContent)info.appendChild(productMeta);const price=document.createElement("p");price.className="product-price";price.textContent="৳ "+Number(p.price||0).toLocaleString("en-BD");const meta=document.createElement("p");meta.className="product-location";meta.textContent=p.district?"📍 "+p.district:"বাংলাদেশ জুড়ে";const shopName=p.shop_name||p.seller_shop_name||"";if(shopName){const shop=document.createElement("button");shop.type="button";shop.className="acb-shop-link";shop.textContent="🏪 "+shopName;shop.title="এই দোকানের পণ্য দেখুন";shop.onclick=()=>{const search=document.getElementById("search");search.value=shopName;selectedProductCategory="";renderPublicProducts(shopName);document.getElementById("publicProducts").scrollIntoView({behavior:"smooth",block:"start"});};meta.appendChild(document.createElement("br"));meta.appendChild(shop);}const stock=document.createElement("p");const stockPill=document.createElement("span");stockPill.className="product-stock-pill"+(Number(p.stock)>0?"":" out");stockPill.textContent=Number(p.stock)>0?"স্টকে আছে":"স্টক শেষ";stock.appendChild(stockPill);const actions=document.createElement("div");actions.className="product-card-actions";const add=document.createElement("button");add.className="full";add.textContent=Number(p.stock)>0?"অর্ডার / কার্টে যোগ করুন":"স্টক নেই";add.disabled=Number(p.stock)<=0;add.onclick=()=>addToCart(p.id);const details=document.createElement("button");details.className="full product-compare-btn";details.textContent="বিস্তারিত দেখুন";details.onclick=()=>openProductDetails(p.id);const wish=document.createElement("button");wish.className="product-wish-btn";wish.textContent=customerWishlist.includes(p.id)?"♥":"♡";wish.title="Wishlist";wish.onclick=()=>toggleWishlist(p.id);info.append(name,category,price,stock,meta,actions);actions.append(add,details,wish);card.appendChild(info);host.appendChild(card);});updateCompareTray();
 }
 function addToCart(productId){
@@ -1295,7 +1347,7 @@ async function loadPublicProducts(){
  const note=document.querySelector(".container > .acb-search-note");
  if(slot&&search){if(note)slot.appendChild(note);slot.appendChild(search);}
 })();
-document.getElementById("search").addEventListener("input",e=>{selectedProductCategory="";document.querySelectorAll("#categoryButtons [data-category]").forEach(button=>{button.style.outline="none";button.setAttribute("aria-pressed","false");});renderPublicProducts(e.target.value);renderClassifiedAds(e.target.value);});
+document.getElementById("search").addEventListener("input",e=>{selectedProductCategory="";document.querySelectorAll(".acb-quick-categories [data-category]").forEach(button=>button.setAttribute("aria-pressed","false"));renderPublicProducts(e.target.value);renderClassifiedAds(e.target.value);});
 
 window.addEventListener("load",async()=>{
  try{
@@ -1803,7 +1855,7 @@ async function acbLoadManagedSiteAssets(){
    const key=map[button.getAttribute("data-category")],url=assets[key]||defaults[key],slot=button.querySelector("span");
    if(!url||!slot)return;
    const img=document.createElement("img");img.src=url;img.alt="";img.loading="lazy";
-   img.style.cssText="width:42px;height:42px;object-fit:cover;border-radius:10px;background:#eaf3fc";img.onerror=()=>{img.remove();};
+   img.style.cssText="width:58px;height:50px;object-fit:contain;border-radius:9px;background:#fff";img.onerror=()=>{img.remove();};
    slot.replaceChildren(img);
   });
  }catch(error){console.warn("Managed site image setup failed:",error);}
