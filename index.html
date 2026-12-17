@@ -874,7 +874,7 @@ async function sharePublicProduct(p){
 async function loadPublicProducts(){
  const host=document.getElementById("publicProducts");
  if(!db){host.textContent="পণ্য দেখাতে সংযোগ পাওয়া যাচ্ছে না।";return;}
- const {data,error}=await db.rpc("public_list_marketplace_products_v2");
+ let {data,error}=await db.rpc("public_list_marketplace_products_v3");if(error){const fallback=await db.rpc("public_list_marketplace_products_v2");data=fallback.data;error=fallback.error;}
  if(error){host.textContent="পণ্য লোড হয়নি। অনুগ্রহ করে পরে চেষ্টা করুন।";console.error(error);return;}
  publicProductCache=data||[];restoreCustomerCart();customerCart=customerCart.filter(item=>publicProductCache.some(p=>p.id===item.product_id&&Number(p.stock)>0));customerCart.forEach(item=>{const p=publicProductCache.find(x=>x.id===item.product_id);if(p)item.quantity=Math.min(item.quantity,Number(p.stock));});saveCustomerCart();renderCart();renderPublicProducts(document.getElementById("search").value);
 }
@@ -1093,7 +1093,7 @@ function accountMenuGo(section){
   const dashboard=document.getElementById(targetId);
   if(dashboard){dashboard.style.display="block";loadGarageOwnerBookings();}
  }
- document.getElementById(targetId)?.scrollIntoView({behavior:"smooth",block:"start"});
+ if(targetId==="orderTrackPanel"&&document.getElementById("accountRoleLabel")?.textContent.toLowerCase().includes("customer"))loadCustomerOrders();document.getElementById(targetId)?.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function openAccountSettings(){
  closeAccountThreeDotMenu();
