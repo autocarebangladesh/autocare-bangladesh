@@ -424,6 +424,67 @@ footer{background:#30145f!important}
 .acb-quick-categories button .acb-garage-logo{display:flex;align-items:center;justify-content:center;width:58px;height:42px;line-height:1}
 .acb-quick-categories button .acb-garage-logo svg{display:block;width:58px;height:42px}
 @media(max-width:600px){.acb-quick-categories button .acb-garage-logo,.acb-quick-categories button .acb-garage-logo svg{width:48px;height:35px}}
+
+/* Approved mobile-first marketplace layout */
+:root{--acb-purple:#6422bd;--acb-purple-dark:#35106f;--acb-lilac:#f4edff;--acb-ink:#20133f}
+body{background:#faf9fd!important;color:var(--acb-ink)!important;padding-bottom:78px}
+header[style]{background:linear-gradient(115deg,#35106f,#6d2bd0)!important;color:#fff!important}
+header[style] h1{color:#fff!important}
+.acb-quick-categories{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px!important;max-width:1160px;margin:12px auto 15px!important;padding:0 12px!important}
+.acb-quick-categories button{min-width:0!important;min-height:78px!important;padding:8px 4px!important;border:1px solid #e6dcf7!important;border-radius:13px!important;background:#fff!important;color:#30115f!important;box-shadow:0 3px 12px #4a218510!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.acb-quick-categories button span{font-size:23px!important;line-height:1.2}
+.acb-quick-categories button span img{width:36px!important;height:36px!important;object-fit:cover;border-radius:9px}
+.acb-quick-categories button b{font-size:11px!important;line-height:1.2}
+.container{padding-top:10px!important}
+.acb-search-note{color:#56308b!important;font-weight:700}
+.search{border:1px solid #d9c8f4!important;border-radius:14px!important;box-shadow:0 3px 12px #4a218510!important}
+.acb-mobile-hero{position:relative;isolation:isolate;display:flex;align-items:center;min-height:190px;margin:16px 0 22px;padding:22px 18px;border-radius:18px;overflow:hidden;background:linear-gradient(110deg,#35106f 0%,#7026ce 60%,#a56af0 100%);color:#fff;box-shadow:0 9px 22px #5720a526}
+.acb-mobile-hero-copy{position:relative;z-index:2;width:66%;max-width:440px}
+.acb-mobile-hero .acb-hero-kicker{font-size:9px;letter-spacing:1.3px;font-weight:800;color:#e7d8ff}
+.acb-mobile-hero h2{margin:8px 0 6px;text-align:left;color:#fff;font-size:clamp(20px,5vw,30px);line-height:1.18}
+.acb-mobile-hero p{margin:0 0 13px;color:#f2eaff;font-size:12px}
+.acb-mobile-hero button{background:#ffd33d;color:#2b1451;border-radius:9px;padding:10px 14px;font-weight:800}
+.acb-mobile-hero-art{position:absolute;z-index:1;right:-3%;top:0;bottom:0;width:49%;background:linear-gradient(90deg,#5b20aa55,transparent 35%),url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=900&q=80') center/cover no-repeat;clip-path:polygon(20% 0,100% 0,100% 100%,0 100%)}
+.container>h2{display:flex;align-items:center;justify-content:space-between;text-align:left!important;color:#321064!important;font-size:22px!important;margin:18px 0 12px!important}
+.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+.product-card{border:1px solid #e8def7!important;border-radius:14px!important;box-shadow:0 4px 14px #3d17620d!important}
+.product-card img{height:150px!important;background:#fff!important;padding:8px!important}
+.product-info{padding:10px!important}
+.product-price{color:#6422bd!important;font-size:17px}
+.product-info button{background:#6422bd!important;border-radius:9px!important}
+.product-toolbar{gap:7px!important}
+.product-toolbar button,.product-toolbar select,.acb-filter-details summary{border-radius:10px!important}
+.acb-service-hub{margin:24px 0 18px!important;padding:0!important}
+.acb-service-hub h2{text-align:left!important;color:#321064!important;margin:0 0 12px!important}
+.acb-service-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:9px!important}
+.acb-service-grid button{min-width:0!important;min-height:84px!important;padding:11px 5px!important;border:1px solid #e7ddf6!important;border-radius:13px!important;background:#fff!important;color:#35106f!important;box-shadow:0 3px 12px #4a218510!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:7px}
+.acb-service-grid button span{font-size:24px}
+.acb-service-grid button b{font-size:11px;line-height:1.25}
+#sellerDashboardSection{border-color:#e5d8f8!important;background:#faf7ff!important}
+#sellerDashboardSection h2{color:#35106f!important}
+.acb-mobile-bottom-nav{display:none}
+@media(max-width:600px){
+ .acb-quick-categories{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+ .acb-quick-categories button{min-height:74px!important}
+ .acb-quick-categories button b{font-size:12px!important}
+ .acb-mobile-hero{min-height:178px;margin:12px 0 18px;padding:18px 14px}
+ .acb-mobile-hero-copy{width:68%}
+ .acb-mobile-hero h2{font-size:21px}
+ .acb-mobile-hero-art{width:48%;opacity:.92}
+ .product-card img{height:135px!important}
+ .product-info h3{font-size:13px!important}
+ .product-info{padding:9px!important}
+ .acb-service-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important}
+ .acb-service-grid button{min-height:78px!important}
+ .acb-mobile-bottom-nav{position:fixed;z-index:2500;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);gap:0;padding:7px 5px calc(7px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e7ddf6;box-shadow:0 -5px 18px #2c145014}
+ .acb-mobile-bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;padding:5px 2px;background:transparent!important;color:#574b6b!important;border-radius:9px;font-size:10px}
+ .acb-mobile-bottom-nav button span{font-size:21px;line-height:1.1}
+ .acb-mobile-bottom-nav button b{font-size:10px}
+ .acb-mobile-bottom-nav button.active{color:#6422bd!important;background:#f5efff!important}
+ body{padding-bottom:88px}
+}
+@media(min-width:601px){.acb-mobile-bottom-nav{display:none!important}}
+
 </style>
 </head>
 <body>
@@ -470,6 +531,16 @@ footer{background:#30145f!important}
 
 <div class="acb-search-note"><span>⌕</span> পণ্য, পার্টস বা গ্যারেজ খুঁজুন</div>
 <input class="search" id="search" placeholder="পণ্যের নাম, Brand, Category বা দোকানের নাম লিখুন" aria-label="পণ্য খুঁজুন">
+<section class="acb-mobile-hero" aria-label="AutoCare বিশেষ অফার">
+ <div class="acb-mobile-hero-copy">
+  <span class="acb-hero-kicker">AUTOCARE BANGLADESH</span>
+  <h2>গাড়ি ও বাইকের সব পার্টস</h2>
+  <p>সেরা পণ্য খুঁজুন, সহজে অর্ডার করুন</p>
+  <button type="button" onclick="document.getElementById('publicProducts').scrollIntoView({behavior:'smooth',block:'start'})">পণ্য দেখুন →</button>
+ </div>
+ <div class="acb-mobile-hero-art" aria-hidden="true"></div>
+</section>
+
 
 <h2>সাম্প্রতিক পণ্য</h2>
 <div class="product-toolbar">
@@ -484,12 +555,6 @@ footer{background:#30145f!important}
 </div>
 <div id="compareTray" class="acb-compare-tray" hidden><div><b>পণ্য তুলনা</b><small id="compareCount">০/৩টি নির্বাচন</small></div><div id="compareNames"></div><button type="button" onclick="showProductCompare()">তুলনা দেখুন</button><button type="button" class="acb-compare-clear" onclick="clearProductCompare()">মুছুন</button></div><div id="publicProducts" class="product-grid"><div class="product-empty">পণ্য লোড হচ্ছে...</div></div><div id="compareModal" class="acb-compare-modal" role="dialog" aria-modal="true" aria-label="পণ্য তুলনা" hidden><div class="acb-compare-box"><button type="button" class="acb-compare-close" onclick="closeProductCompare()">✕ বন্ধ</button><h2>পণ্যের তুলনা</h2><div id="compareTable"></div></div></div>
 
-<section id="vehicleMarketplace" class="acb-vehicle-market">
- <div class="acb-vehicle-heading"><div><h2>🚘 গাড়ি ও বাইক কেনাবেচা</h2><p>নতুন ও ব্যবহৃত গাড়ি-বাইক খুঁজুন অথবা নিজেরটি বিক্রি করুন</p></div><button type="button" onclick="openVehicleAdForm()">＋ বিক্রির বিজ্ঞাপন</button></div>
- <div class="acb-vehicle-tabs"><button type="button" class="active" data-vfilter="all" onclick="filterVehicleListings('all',this)">সব যানবাহন</button><button type="button" data-vfilter="car" onclick="filterVehicleListings('car',this)">🚘 গাড়ি</button><button type="button" data-vfilter="bike" onclick="filterVehicleListings('bike',this)">🏍️ বাইক</button></div>
- <div id="vehicleListings" class="product-grid"><div class="product-empty">গাড়ি ও বাইকের বিজ্ঞাপন লোড হচ্ছে...</div></div>
-</section>
-
 <section class="acb-service-hub" aria-label="অন্যান্য সেবা">
  <h2>অন্যান্য সেবা</h2>
  <div class="acb-service-grid">
@@ -503,6 +568,13 @@ footer{background:#30145f!important}
   <button type="button" onclick="acbOpenPanel('accountMenu')"><span>👤</span><b>অ্যাকাউন্ট</b></button>
  </div>
 </section>
+<section id="vehicleMarketplace" class="acb-vehicle-market">
+ <div class="acb-vehicle-heading"><div><h2>🚘 গাড়ি ও বাইক কেনাবেচা</h2><p>নতুন ও ব্যবহৃত গাড়ি-বাইক খুঁজুন অথবা নিজেরটি বিক্রি করুন</p></div><button type="button" onclick="openVehicleAdForm()">＋ বিক্রির বিজ্ঞাপন</button></div>
+ <div class="acb-vehicle-tabs"><button type="button" class="active" data-vfilter="all" onclick="filterVehicleListings('all',this)">সব যানবাহন</button><button type="button" data-vfilter="car" onclick="filterVehicleListings('car',this)">🚘 গাড়ি</button><button type="button" data-vfilter="bike" onclick="filterVehicleListings('bike',this)">🏍️ বাইক</button></div>
+ <div id="vehicleListings" class="product-grid"><div class="product-empty">গাড়ি ও বাইকের বিজ্ঞাপন লোড হচ্ছে...</div></div>
+</section>
+
+
 
 <details class="account-menu" id="accountMenu" hidden>
 <summary>👤 আপনার অ্যাকাউন্ট ও লগইন</summary>
@@ -697,6 +769,14 @@ footer{background:#30145f!important}
 <p id="garageMessage"></p>
 </div></div>
 
+
+<nav class="acb-mobile-bottom-nav" aria-label="প্রধান মেনু">
+ <button type="button" class="active" onclick="window.scrollTo({top:0,behavior:'smooth'})"><span>⌂</span><b>হোম</b></button>
+ <button type="button" onclick="document.querySelector('.acb-quick-categories').scrollIntoView({behavior:'smooth',block:'start'})"><span>▦</span><b>ক্যাটাগরি</b></button>
+ <button type="button" onclick="acbOpenPanel('cartPanel')"><span>🛒</span><b>কার্ট</b></button>
+ <button type="button" onclick="accountMenuGo('orders')"><span>▤</span><b>অর্ডার</b></button>
+ <button type="button" onclick="openAccountProfile()"><span>♙</span><b>অ্যাকাউন্ট</b></button>
+</nav>
 <footer>
 AutoCare Bangladesh<br>
 সবার জন্য অটোমোটিভ মার্কেটপ্লেস
