@@ -419,6 +419,11 @@ footer{background:#30145f!important}
 .acb-vehicle-card>img{width:100%;height:160px;object-fit:cover}
 @media(max-width:600px){.acb-vehicle-market{padding:0 11px;margin:14px auto}.acb-vehicle-heading{align-items:flex-start}.acb-vehicle-heading h2{font-size:17px}.acb-vehicle-heading p{max-width:205px;line-height:1.4}.acb-vehicle-heading>button{font-size:11px;padding:10px 9px}.acb-vehicle-card>img{height:125px}}
 
+
+/* Garage category brand mark */
+.acb-quick-categories button .acb-garage-logo{display:flex;align-items:center;justify-content:center;width:58px;height:42px;line-height:1}
+.acb-quick-categories button .acb-garage-logo svg{display:block;width:58px;height:42px}
+@media(max-width:600px){.acb-quick-categories button .acb-garage-logo,.acb-quick-categories button .acb-garage-logo svg{width:48px;height:35px}}
 </style>
 </head>
 <body>
@@ -445,7 +450,7 @@ footer{background:#30145f!important}
  <button type="button" data-category="গাড়ির পার্টস"><span>🚘</span><b>কার পার্টস</b></button>
  <button type="button" data-category="ইঞ্জিন অয়েল"><span>🛢️</span><b>ইঞ্জিন অয়েল</b></button>
  <button type="button" data-category="টায়ার ও ব্যাটারি"><span>🛞</span><b>টায়ার</b></button>
- <button type="button" data-category="গ্যারেজ সার্ভিস"><span>🔧</span><b>গ্যারেজ</b></button>
+ <button type="button" data-category="গ্যারেজ সার্ভিস" aria-label="গ্যারেজ সার্ভিস"><span class="acb-garage-logo" aria-hidden="true"><svg viewBox="0 0 96 64" role="img" xmlns="http://www.w3.org/2000/svg"><path d="M9 29 48 7l39 22v28H9z" fill="#f4edff" stroke="#6422b8" stroke-width="4" stroke-linejoin="round"/><path d="M19 30 48 14l29 16" fill="none" stroke="#9b5de5" stroke-width="3"/><path d="M22 34h52v23H22z" fill="#fff" stroke="#6422b8" stroke-width="3"/><path d="M29 39h38v18H29z" fill="#e7d7ff"/><path d="M35 57V43h26v14" fill="none" stroke="#6422b8" stroke-width="2"/><path d="M10 14 15 8l8 4-3 8-8 1z" fill="#f4b942" stroke="#6422b8" stroke-width="2"/><path d="m77 8 7-5 7 7-5 7-8-2z" fill="#f4b942" stroke="#6422b8" stroke-width="2"/><path d="M38 49h20" stroke="#6422b8" stroke-width="2" stroke-linecap="round"/></svg></span><b>গ্যারেজ</b></button>
  <button type="button" data-category="টুলস ও এক্সেসরিজ"><span>🧰</span><b>অন্যান্য</b></button>
 </section>
 <div id="accountProfileModal" role="dialog" aria-modal="true" aria-label="আমার Profile" style="display:none;position:fixed;inset:0;z-index:3000;background:#061a3180;align-items:center;justify-content:center;padding:18px"><div style="width:min(100%,430px);background:#fff;border-radius:16px;padding:20px;box-shadow:0 15px 45px #0004"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">👤 আমার Profile</h2><button type="button" onclick="closeAccountProfile()">✕</button></div><div id="accountProfileContent" style="margin-top:12px"></div><button class="full" type="button" onclick="closeAccountProfile()">বন্ধ করুন</button></div></div>
