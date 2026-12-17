@@ -67,6 +67,43 @@ header h1{font-size:20px;letter-spacing:.1px}header p{color:#e8dcf8}
 }
 @media(max-width:360px){.grid{grid-template-columns:1fr}.tile{min-height:unset}}
 
+
+/* Business Control Center — Admin redesign */
+:root{--cc-ink:#172f3b;--cc-deep:#142d38;--cc-mint:#dff4eb;--cc-line:#e3eaec;--cc-muted:#687b83}
+body{background:#f3f6f6;color:var(--cc-ink);font-family:Inter,"Noto Sans Bengali",system-ui,Arial,sans-serif}
+header{background:linear-gradient(110deg,#132d38,#28515a);box-shadow:0 5px 22px #132d3820}
+header p{color:#c6d9d9}
+.wrap{max-width:1280px;padding:22px 20px 48px}
+.welcome{background:linear-gradient(115deg,#fff,#eaf6f1);border:1px solid #d8eae2;border-radius:18px;padding:22px 24px;box-shadow:0 8px 24px #163d3510}
+.welcome h2{color:#183c40}
+#identity{color:#60777a}
+.cc-dashboard{display:grid;gap:18px;margin:18px 0 22px}
+.cc-hero{background:linear-gradient(120deg,#173640,#28605c);color:#fff;border-radius:20px;padding:22px;display:grid;gap:16px;box-shadow:0 12px 28px #17364020}
+.cc-hero h2{font-size:23px;margin:0 0 5px;color:#fff}.cc-hero p{margin:0;color:#c8dcda;font-size:13px}
+.cc-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cc-stat{background:#ffffff15;border:1px solid #ffffff22;border-radius:13px;padding:13px;min-width:0}
+.cc-stat b{display:block;font-size:25px;line-height:1.25;color:#fff}.cc-stat span{display:block;font-size:12px;color:#d1e1df;margin-top:5px}
+.cc-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cc-toolbar h3{margin:0;color:#203e45;font-size:18px}.cc-toolbar p{margin:4px 0 0;color:#718187;font-size:12px}
+.cc-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.cc-action{border:1px solid var(--cc-line);border-radius:15px;background:#fff;padding:15px;text-align:left;min-height:118px;color:#1b3941;box-shadow:0 4px 14px #19343b08;transition:.18s}
+.cc-action:hover{transform:translateY(-2px);border-color:#b9d7cd;box-shadow:0 10px 22px #19343b12}
+.cc-action .cc-icon{font-size:23px;display:block;margin-bottom:9px}.cc-action b{display:block;font-size:14px}.cc-action small{display:block;color:#718187;font-size:11px;line-height:1.5;margin-top:5px}
+.cc-action em{display:inline-block;font-style:normal;font-size:10px;background:#eaf5f0;color:#28745a;border-radius:20px;padding:4px 8px;margin-top:9px}
+.cc-lower{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}
+.cc-box{background:#fff;border:1px solid var(--cc-line);border-radius:16px;padding:17px;min-width:0}
+.cc-box h3{font-size:16px;margin:0 0 12px;color:#23444a}
+.cc-task{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #edf1f1;font-size:13px}
+.cc-task:first-of-type{border-top:0}.cc-task button{padding:8px 11px;border-radius:8px;background:#e7f3ee;color:#24634f;font-weight:700;font-size:12px;white-space:nowrap}
+.cc-refresh{background:#e4f2ed;color:#225e4b;border-radius:9px;padding:9px 12px;font-size:12px;font-weight:700}
+.admin-tools,.wrap>.grid{display:none!important}
+.panel{border:1px solid var(--cc-line);border-radius:16px;box-shadow:0 6px 20px #17364008}
+.panel h3{color:#21464b}
+.panel th{background:#edf5f2;color:#27584e}
+.status{background:#edf6f2;color:#315d52;border:1px solid #dcece5}
+@media(max-width:900px){.cc-actions{grid-template-columns:repeat(3,minmax(0,1fr))}.cc-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.wrap{padding:13px 11px 35px}.welcome{padding:17px}.cc-hero{padding:18px;border-radius:16px}.cc-hero h2{font-size:20px}.cc-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.cc-action{min-height:112px;padding:12px}.cc-lower{grid-template-columns:1fr}.cc-stat{padding:11px}.cc-stat b{font-size:22px}}
+
 </style>
 </head>
 <body>
@@ -75,6 +112,48 @@ header h1{font-size:20px;letter-spacing:.1px}header p{color:#e8dcf8}
 </div></div></header>
 <main class="wrap">
 <section class="welcome"><h2 style="margin:0 0 7px">স্বাগতম, Super Admin</h2><div id="identity">আপনার অ্যাকাউন্ট যাচাই করা হচ্ছে...</div><div id="message"></div></section>
+
+<section class="cc-dashboard" aria-label="Business Control Center">
+ <div class="cc-hero">
+  <div><h2>আজকের ব্যবসা নিয়ন্ত্রণ করুন</h2><p>অর্ডার, অনুমোদন, ডেলিভারি ও হিসাব—সব জরুরি কাজ এক জায়গায়।</p></div>
+  <div class="cc-stats">
+   <div class="cc-stat"><b id="ccOrders">—</b><span>মোট অর্ডার</span></div>
+   <div class="cc-stat"><b id="ccApprovals">—</b><span>অপেক্ষমাণ বিজ্ঞাপন</span></div>
+   <div class="cc-stat"><b id="ccProducts">—</b><span>মোট পণ্য</span></div>
+   <div class="cc-stat"><b id="ccSellers">—</b><span>Seller অ্যাকাউন্ট</span></div>
+  </div>
+ </div>
+ <div class="cc-toolbar"><div><h3>ব্যবসা পরিচালনা</h3><p>যে বিভাগে কাজ করবেন সেটি নির্বাচন করুন</p></div><button class="cc-refresh" type="button" onclick="loadControlSummary()">↻ তথ্য রিফ্রেশ</button></div>
+ <div class="cc-actions">
+  <button class="cc-action" type="button" onclick="loadModule('orders')"><span class="cc-icon">🧾</span><b>অর্ডার পরিচালনা</b><small>নতুন অর্ডার, স্ট্যাটাস ও পণ্যের বিবরণ</small><em>Order Center</em></button>
+  <button class="cc-action" type="button" onclick="loadModule('classified')"><span class="cc-icon">🚘</span><b>গাড়ি-বাইক ও বিজ্ঞাপন</b><small>যানবাহন ও অন্যান্য বিজ্ঞাপন যাচাই</small><em>Approval</em></button>
+  <button class="cc-action" type="button" onclick="loadModule('products')"><span class="cc-icon">📦</span><b>পণ্য ব্যবস্থাপনা</b><small>পণ্য তালিকা, স্টক ও অনুমোদন</small><em>Products</em></button>
+  <button class="cc-action" type="button" onclick="loadSellers()"><span class="cc-icon">🏪</span><b>Seller পরিচালনা</b><small>দোকান, আবেদন ও Seller অনুমোদন</small><em>Seller Center</em></button>
+  <button class="cc-action" type="button" onclick="loadModule('delivery')"><span class="cc-icon">🚚</span><b>ডেলিভারি নিয়ন্ত্রণ</b><small>পার্সেল, ডেলিভারি পদ্ধতি ও ট্র্যাকিং</small><em>Delivery</em></button>
+  <button class="cc-action" type="button" onclick="loadModule('payments')"><span class="cc-icon">💳</span><b>পেমেন্ট যাচাই</b><small>পেমেন্ট রেকর্ড ও যাচাইয়ের অবস্থা</small><em>Payments</em></button>
+  <button class="cc-action" type="button" onclick="loadModule('commission')"><span class="cc-icon">💰</span><b>কমিশন ও আয়</b><small>কমিশন হার ও কমিশন হিসাব</small><em>Finance</em></button>
+  <button class="cc-action" type="button" onclick="loadAdminReports()"><span class="cc-icon">📊</span><b>রিপোর্ট ও বিশ্লেষণ</b><small>Marketplace, অর্ডার ও আর্থিক রিপোর্ট</small><em>Analytics</em></button>
+  <button class="cc-action" type="button" onclick="loadModule('garage')"><span class="cc-icon">🔧</span><b>গ্যারেজ পরিচালনা</b><small>গ্যারেজ আবেদন ও অনুমোদন</small><em>Garage</em></button>
+  <button class="cc-action" type="button" onclick="loadModule('garage_bookings')"><span class="cc-icon">📅</span><b>গ্যারেজ বুকিং</b><small>সার্ভিস বুকিং ও স্ট্যাটাস</small><em>Bookings</em></button>
+  <button class="cc-action" type="button" onclick="loadCustomers()"><span class="cc-icon">👥</span><b>Customer পরিচালনা</b><small>গ্রাহকের তথ্য ও অ্যাকাউন্ট</small><em>Customers</em></button>
+  <button class="cc-action" type="button" onclick="loadModule('staff')"><span class="cc-icon">🛡️</span><b>Staff অনুমতি</b><small>কোন Staff কোন কাজ করতে পারবে</small><em>Security</em></button>
+ </div>
+ <div class="cc-lower">
+  <div class="cc-box"><h3>জরুরি কাজের তালিকা</h3>
+   <div class="cc-task"><span>নতুন গাড়ি/বাইকের বিজ্ঞাপন</span><button type="button" onclick="loadModule('classified')">পর্যালোচনা</button></div>
+   <div class="cc-task"><span>নতুন Seller আবেদন</span><button type="button" onclick="loadSellers()">পর্যালোচনা</button></div>
+   <div class="cc-task"><span>নতুন পণ্য ও স্টক</span><button type="button" onclick="loadModule('products')">দেখুন</button></div>
+   <div class="cc-task"><span>অর্ডার ও ডেলিভারির অবস্থা</span><button type="button" onclick="loadModule('orders')">দেখুন</button></div>
+  </div>
+  <div class="cc-box"><h3>Admin দ্রুত সেটিংস</h3>
+   <div class="cc-task"><span>ওয়েবসাইটের ছবি ও লোগো</span><button type="button" onclick="loadWebsiteImages()">পরিবর্তন</button></div>
+   <div class="cc-task"><span>গাড়ির Brand ও Model</span><button type="button" onclick="loadModule('vehicle_catalog')">পরিচালনা</button></div>
+   <div class="cc-task"><span>Archive / Restore</span><button type="button" onclick="openArchiveManager()">খুলুন</button></div>
+   <div class="cc-task"><span>কমিশন আয়</span><button type="button" onclick="loadModule('commission_earnings')">হিসাব</button></div>
+  </div>
+ </div>
+</section>
+
 <section class="admin-tools" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 13px">
  <div><h2 style="margin:0;color:#402078;font-size:19px">কন্ট্রোল প্যানেল</h2><p style="margin:4px 0 0;color:#756b83;font-size:12px">যে বিভাগ পরিচালনা করতে চান, সেটি নির্বাচন করুন</p></div>
  <input id="adminModuleSearch" type="search" placeholder="বিভাগ খুঁজুন..." aria-label="বিভাগ খুঁজুন" style="width:min(100%,300px);padding:12px 14px;border:1px solid #ded3eb;border-radius:11px;background:#fff;font:inherit">
@@ -123,6 +202,24 @@ function headerGo(where){toggleHeaderMenu();if(where==="dashboard")document.quer
 const SUPABASE_URL="https://onhxgrhehktthnzjorhs.supabase.co";
 const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9uaHhncmhlaGt0dGhuempvcmhzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMjE5NDYsImV4cCI6MjExMjU5Nzk0Nn0.rLDUnF6C7bGaZ4-KEARYxstl8qNq3yNux16vNtU3pP0";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{ auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage } });
+
+async function loadControlSummary(){
+ const targets=[
+  ["ccOrders","admin_list_marketplace_orders"],
+  ["ccApprovals","admin_list_classified_ads"],
+  ["ccProducts","admin_list_marketplace_products"],
+  ["ccSellers","admin_list_sellers"]
+ ];
+ await Promise.all(targets.map(async([id,rpc])=>{
+  const el=document.getElementById(id);if(!el)return;el.textContent="…";
+  try{const {data,error}=await db.rpc(rpc);if(error)throw error;
+   let rows=Array.isArray(data)?data:[];
+   if(id==="ccApprovals")rows=rows.filter(x=>!x.status||x.status==="pending");
+   el.textContent=String(rows.length);
+  }catch(_){el.textContent="—";}
+ }));
+}
+
 async function verifyAdmin(){
  const {data:{session},error}=await db.auth.getSession();
  if(error||!session){location.replace("/");return;}
@@ -130,6 +227,7 @@ async function verifyAdmin(){
  if(profileError||!profile||profile.role!=="super_admin"||profile.archived_at){await db.auth.signOut();location.replace("/");return;}
  document.getElementById("identity").textContent="লগইন: "+(session.user.phone||session.user.user_metadata?.phone||session.user.email||"")+" | Role: "+profile.role;
  document.getElementById("message").textContent="Super Admin পরিচয় যাচাই সফল হয়েছে।";
+ loadControlSummary();
 }
 const MODULES={
  vehicle_catalog:{title:"Vehicle Brand & Model",rpc:"admin_get_vehicle_catalog",cols:[]},
