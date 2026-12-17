@@ -717,7 +717,7 @@ async function loadWebsiteImages(){
 (function(){
  let rows=[];
  async function loadRows(){const {data,error}=await db.rpc("admin_get_product_suggestions");if(error)throw error;rows=data||[];return rows;}
- function vals(cat,key,parent){return [...new Set(rows.filter(x=>x.category===cat&&x.field_key===key&&(!x.parent_value||!parent||x.parent_value.toLowerCase()===parent.toLowerCase())).map(x=>x.value))];}
+ function vals(cat,key,parent){const aliases={"ইঞ্জিন অয়েল":"Engine Oil","ইঞ্জিন অয়েল":"Engine Oil","বাইক পার্টস":"Bike Parts","কার পার্টস":"Car Parts","গাড়ির পার্টস":"Car Parts","গাড়ির পার্টস":"Car Parts","টায়ার":"Tyre","টায়ার":"Tyre","টায়ার ও ব্যাটারি":"Tyre","টায়ার ও ব্যাটারি":"Tyre","গ্যারেজ":"Garage","গ্যারেজ সার্ভিস":"Garage","কার ওয়াশ":"Garage","কার ওয়াশ":"Garage","অন্যান্য":"Other","টুলস ও এক্সেসরিজ":"Other","গাড়ি ও বাইক":"Other","গাড়ি ও বাইক":"Other"};const category=aliases[cat]||cat;return [...new Set(rows.filter(x=>String(x.category||"").toLowerCase()===String(category||"").toLowerCase()&&x.field_key===key&&(!x.parent_value||!parent||x.parent_value.toLowerCase()===parent.toLowerCase())).map(x=>x.value))];}
  function bind(input,id,list){if(!input)return;let dl=document.getElementById(id);if(!dl){dl=document.createElement("datalist");dl.id=id;input.insertAdjacentElement("afterend",dl);input.setAttribute("list",id);}dl.replaceChildren(...list.map(v=>{const o=document.createElement("option");o.value=v;return o;}));}
  async function wireProductForm(){
   const form=document.getElementById("productForm");if(!form||form.dataset.suggestionsReady)return;
