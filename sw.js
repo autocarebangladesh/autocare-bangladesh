@@ -1,5 +1,5 @@
-const CACHE_NAME = "autocare-shell-v14";
-const APP_SHELL = ["/", "/index.html", "/admin.html", "/staff.html", "/manifest.json", "/icon.svg", "/vehicle-catalog.js"];
+const CACHE_NAME = "autocare-shell-v15";
+const APP_SHELL = ["/", "/index.html", "/admin.html", "/staff.html", "/manifest.json", "/icon.svg", "/icon-192.svg", "/icon-512.svg", "/vehicle-catalog.js"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
