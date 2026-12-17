@@ -1036,8 +1036,8 @@ function acbBuildOrderProgress(order){
  const paymentNames={pending:"পেমেন্ট যাচাই বাকি",verified:"পেমেন্ট যাচাই হয়েছে",paid:"পরিশোধিত",failed:"পেমেন্ট ব্যর্থ",rejected:"পেমেন্ট বাতিল"};
  [[ "অর্ডার: "+(statusNames[status]||status),"#f0eaff","#542b91"],["ডেলিভারি: "+(deliveryNames[delivery]||"আপডেট অপেক্ষমাণ"),"#eaf4ff","#245b91"],["পেমেন্ট: "+(paymentNames[payment]||"তথ্য জমা হয়নি"),"#eaf8ef","#207247"]].forEach(([text,bg,color])=>{const b=document.createElement("span");b.style.cssText="padding:6px 9px;border-radius:20px;background:"+bg+";color:"+color+";font-size:11px;font-weight:700";b.textContent=text;badges.append(b);});
  wrap.append(badges);
- const deliveryInfo=order.delivery_info;
- if(deliveryInfo){
+ const deliveryInfo=order.delivery_info||order;
+ if(deliveryInfo&&(deliveryInfo.carrier_name||deliveryInfo.tracking_number||deliveryInfo.estimated_delivery_date||deliveryInfo.tracking_note||order.delivery_info)){
   const deliveryBox=document.createElement("div");deliveryBox.style.cssText="margin-top:10px;padding:11px;border-radius:10px;background:#f4efff;border:1px solid #e4d8fa;font-size:12px;line-height:1.7";
   const courier=document.createElement("b");courier.textContent="কুরিয়ার: "+(deliveryInfo.carrier_name||"বিক্রেতা এখনো কুরিয়ার তথ্য দেননি");
   const tracking=document.createElement("div");tracking.textContent="Tracking ID: "+(deliveryInfo.tracking_number||"পণ্য পাঠানোর পর দেওয়া হবে");
