@@ -388,6 +388,25 @@ footer{background:#30145f!important}
   #publicProducts:has(>.product-card:only-child){grid-template-columns:minmax(0,360px)!important;justify-content:start!important}
 }
 
+/* Compact app-like service hub; full forms open only when requested */
+.acb-service-hub{max-width:1160px;margin:16px auto 20px;padding:0 18px}
+.acb-service-hub h2{font-size:19px;margin:0 0 10px;color:#48218b}
+.acb-service-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.acb-service-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:82px;padding:10px 5px;background:#fff;color:#48218b;border:1px solid #e2d9f0;border-radius:14px;box-shadow:0 3px 12px #38205c0a;font:inherit;cursor:pointer}
+.acb-service-grid button span{font-size:24px;line-height:1.1}
+.acb-service-grid button b{font-size:12px;line-height:1.25;text-align:center}
+.acb-service-grid button:active{transform:scale(.98)}
+[hidden]{display:none!important}
+#accountMenu[hidden],#adMarketplacePanel[hidden],#myAdsPanel[hidden],#garageServicePanel[hidden],#cartPanel[hidden],#customerSupportPanel[hidden],#orderTrackPanel[hidden],#bookingTrackPanel[hidden]{display:none!important}
+@media(max-width:600px){
+ .acb-service-hub{padding:0 11px;margin:13px auto 16px}
+ .acb-service-hub h2{font-size:17px;margin-bottom:8px}
+ .acb-service-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+ .acb-service-grid button{min-height:70px;border-radius:12px;padding:8px 3px;gap:5px}
+ .acb-service-grid button span{font-size:21px}
+ .acb-service-grid button b{font-size:10px}
+}
+
 </style>
 </head>
 <body>
@@ -447,7 +466,21 @@ footer{background:#30145f!important}
 </div>
 <div id="compareTray" class="acb-compare-tray" hidden><div><b>পণ্য তুলনা</b><small id="compareCount">০/৩টি নির্বাচন</small></div><div id="compareNames"></div><button type="button" onclick="showProductCompare()">তুলনা দেখুন</button><button type="button" class="acb-compare-clear" onclick="clearProductCompare()">মুছুন</button></div><div id="publicProducts" class="product-grid"><div class="product-empty">পণ্য লোড হচ্ছে...</div></div><div id="compareModal" class="acb-compare-modal" role="dialog" aria-modal="true" aria-label="পণ্য তুলনা" hidden><div class="acb-compare-box"><button type="button" class="acb-compare-close" onclick="closeProductCompare()">✕ বন্ধ</button><h2>পণ্যের তুলনা</h2><div id="compareTable"></div></div></div>
 
-<details class="account-menu" id="accountMenu">
+<section class="acb-service-hub" aria-label="অন্যান্য সেবা">
+ <h2>অন্যান্য সেবা</h2>
+ <div class="acb-service-grid">
+  <button type="button" onclick="openAdForm()"><span>📢</span><b>বিজ্ঞাপন দিন</b></button>
+  <button type="button" onclick="acbOpenPanel('myAdsPanel','ads')"><span>📋</span><b>আমার বিজ্ঞাপন</b></button>
+  <button type="button" onclick="openGarageBooking()"><span>🔧</span><b>গ্যারেজ বুকিং</b></button>
+  <button type="button" onclick="acbOpenPanel('cartPanel')"><span>🛒</span><b>কার্ট</b></button>
+  <button type="button" onclick="acbOpenPanel('orderTrackPanel')"><span>📦</span><b>অর্ডার ট্র্যাক</b></button>
+  <button type="button" onclick="acbOpenPanel('bookingTrackPanel')"><span>🗓️</span><b>বুকিং ট্র্যাক</b></button>
+  <button type="button" onclick="acbOpenPanel('customerSupportPanel')"><span>☎️</span><b>সাপোর্ট</b></button>
+  <button type="button" onclick="acbOpenPanel('accountMenu')"><span>👤</span><b>অ্যাকাউন্ট</b></button>
+ </div>
+</section>
+
+<details class="account-menu" id="accountMenu" hidden>
 <summary>👤 আপনার অ্যাকাউন্ট ও লগইন</summary>
 <div class="account-menu-items">
 <button class="full" type="button" onclick="openLogin('customer')">১. Customer Login — ক্রেতা লগইন</button>
@@ -461,12 +494,12 @@ footer{background:#30145f!important}
 </div>
 </details>
 
-<section style="margin:20px 0;background:#eaf3fb;padding:16px;border-radius:12px">
+<section id="adMarketplacePanel" hidden style="margin:20px 0;background:#eaf3fb;padding:16px;border-radius:12px">
 <h2 style="margin:0 0 8px">AutoCare বিজ্ঞাপন মার্কেটপ্লেস</h2>
 <p style="text-align:center;font-size:14px">পণ্য বা সার্ভিসের বিজ্ঞাপন দিন। Admin অনুমোদনের পর সবাই দেখতে পাবেন।</p>
 <button class="full" onclick="openAdForm()">＋ বিনামূল্যে বিজ্ঞাপন দিন</button>
 </section>
-<section style="background:#f0f5ff;padding:16px;border-radius:12px;margin:20px 0">
+<section id="myAdsPanel" hidden style="background:#f0f5ff;padding:16px;border-radius:12px;margin:20px 0">
 <h2 style="margin:0 0 8px">📋 আমার বিজ্ঞাপন</h2>
 <p style="font-size:14px;text-align:center">আপনার জমা দেওয়া বিজ্ঞাপন ও অনুমোদনের অবস্থা দেখুন। প্রয়োজন হলে নিজের বিজ্ঞাপন প্রত্যাহার করতে পারবেন।</p>
 <button class="full" style="background:#345a8a" onclick="loadMyClassifiedAds()">আমার বিজ্ঞাপন দেখুন</button>
@@ -485,7 +518,7 @@ footer{background:#30145f!important}
 <div id="garageOwnerBookings" style="margin-top:12px"></div>
 </section>
 
-<section style="background:#eef7f1;padding:16px;border-radius:12px;margin:20px 0">
+<section id="garageServicePanel" hidden style="background:#eef7f1;padding:16px;border-radius:12px;margin:20px 0">
 <h2 style="margin:0 0 8px">🔧 গ্যারেজ সার্ভিস বুকিং</h2>
 <p style="font-size:14px;text-align:center">অনুমোদিত গ্যারেজ নির্বাচন করে সার্ভিসের অনুরোধ পাঠান।</p>
 <button class="full" onclick="openGarageBooking()">গ্যারেজ সার্ভিস বুক করুন</button>
@@ -549,13 +582,13 @@ footer{background:#30145f!important}
 <div class="modal" id="supportModal" onclick="if(event.target===this)this.style.display='none'"><div class="modal-box"><h2>Customer Support</h2><label>সমস্যার ধরন</label><select id="supportCategory"><option value="order">অর্ডার</option><option value="delivery">ডেলিভারি</option><option value="seller">Seller</option><option value="garage">Garage</option><option value="payment">পেমেন্ট</option><option value="account">অ্যাকাউন্ট</option><option value="general">অন্যান্য</option></select><input id="supportSubject" maxlength="160" placeholder="বিষয়ের শিরোনাম"><textarea id="supportMessage" rows="4" maxlength="4000" placeholder="সমস্যাটি বিস্তারিত লিখুন"></textarea><button class="full" onclick="submitSupportTicket()">জমা দিন</button><p id="supportFeedback"></p><button class="full close" onclick="document.getElementById('supportModal').style.display='none'">বন্ধ করুন</button></div></div>
 <div class="modal" id="productReviewModal" onclick="if(event.target===this)this.style.display='none'"><div class="modal-box"><h2>⭐ পণ্যের রিভিউ</h2><input type="hidden" id="reviewProductId"><label>রেটিং</label><select id="reviewRating"><option value="5">৫ — অসাধারণ</option><option value="4">৪ — ভালো</option><option value="3">৩ — মোটামুটি</option><option value="2">২ — ভালো নয়</option><option value="1">১ — খারাপ</option></select><textarea id="reviewText" rows="4" placeholder="আপনার অভিজ্ঞতা লিখুন"></textarea><button class="full" onclick="submitProductReview()">রিভিউ জমা দিন</button><p id="productReviewMessage"></p><button class="full close" onclick="document.getElementById('productReviewModal').style.display='none'">বন্ধ করুন</button></div></div>
 <div class="modal" id="productDetailsModal" onclick="if(event.target===this)closeProductDetails()"><div class="modal-box" style="max-height:90vh;overflow:auto"><button type="button" class="close" style="float:right" onclick="closeProductDetails()">বন্ধ করুন</button><div id="productDetailsContent"></div></div></div>
-<section id="cartPanel" style="background:white;border:1px solid #dce4ed;border-radius:10px;padding:15px;margin-top:18px">
+<section id="cartPanel" hidden style="background:white;border:1px solid #dce4ed;border-radius:10px;padding:15px;margin-top:18px">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 style="margin-top:0">🛒 আপনার কার্ট</h2><button type="button" onclick="clearCustomerCart()" style="background:#a33;padding:8px 12px">কার্ট খালি করুন</button></div><div id="cartItems">আপনার কার্ট খালি।</div>
 <p style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span id="cartItemCount" style="color:#756d86;font-size:13px">০টি পণ্য</span><b>পণ্যের মোট: <span id="cartTotal">৳ 0</span></b></p><p style="font-size:11px;color:#756d86;margin:4px 0 10px">ডেলিভারি চার্জ ঠিকানা ও পণ্যের ভিত্তিতে অর্ডার নিশ্চিত করার সময় হিসাব হবে।</p>
 <button class="full" onclick="openOrderForm()">অর্ডার সম্পন্ন করুন</button>
 </section>
-<section id="customerSupportPanel" style="background:#f2f7fc;border:1px solid #dce4ed;border-radius:10px;padding:15px;margin-top:18px"><h2 style="margin-top:0">☎ Customer Support</h2><p>অর্ডার, ডেলিভারি, পেমেন্ট, Seller বা Garage নিয়ে সমস্যা হলে আমাদের জানান।</p><button class="full" onclick="openSupportForm()">অভিযোগ / সহায়তার অনুরোধ</button></section>
-<section id="orderTrackPanel" style="background:white;border:1px solid #dce4ed;border-radius:10px;padding:15px;margin-top:18px">
+<section id="customerSupportPanel" hidden style="background:#f2f7fc;border:1px solid #dce4ed;border-radius:10px;padding:15px;margin-top:18px"><h2 style="margin-top:0">☎ Customer Support</h2><p>অর্ডার, ডেলিভারি, পেমেন্ট, Seller বা Garage নিয়ে সমস্যা হলে আমাদের জানান।</p><button class="full" onclick="openSupportForm()">অভিযোগ / সহায়তার অনুরোধ</button></section>
+<section id="orderTrackPanel" hidden style="background:white;border:1px solid #dce4ed;border-radius:10px;padding:15px;margin-top:18px">
 <h2 style="margin-top:0">📦 অর্ডার ট্র্যাক করুন</h2>
 <p style="font-size:13px;color:#555">অর্ডার নম্বর ও অর্ডারের সময় দেওয়া মোবাইল নম্বর দিয়ে অর্ডারের অবস্থা দেখুন।</p>
 <input id="trackOrderId" placeholder="Order ID লিখুন">
@@ -563,7 +596,7 @@ footer{background:#30145f!important}
 <button class="full" onclick="trackGuestOrder()">অর্ডার ট্র্যাক করুন</button>
 <button type="button" class="full" style="background:#245b91;margin-top:8px" onclick="loadCustomerOrders()">আমার অ্যাকাউন্টের অর্ডার দেখুন</button><div id="customerOrdersList" style="margin-top:12px"></div><div id="guestOrderTrackResult" style="margin-top:12px"></div>
 </section>
-<section id="bookingTrackPanel" style="background:white;border:1px solid #dce4ed;border-radius:10px;padding:15px;margin-top:18px">
+<section id="bookingTrackPanel" hidden style="background:white;border:1px solid #dce4ed;border-radius:10px;padding:15px;margin-top:18px">
 <h2 style="margin-top:0">🔧 গ্যারেজ বুকিং ট্র্যাক করুন</h2>
 <p style="font-size:13px;color:#555">Booking ID ও বুকিংয়ের সময় দেওয়া মোবাইল নম্বর দিয়ে অবস্থা দেখুন।</p>
 <input id="trackBookingId" placeholder="Booking ID লিখুন">
@@ -1603,6 +1636,17 @@ async function acbLoadManagedSiteAssets(){
  }catch(error){console.warn("Managed site image setup failed:",error);}
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",acbLoadManagedSiteAssets);else acbLoadManagedSiteAssets();
+</script>
+
+<script>
+function acbOpenPanel(id,action){
+ const panel=document.getElementById(id);
+ if(!panel)return;
+ panel.hidden=false;
+ if(id==="accountMenu")panel.open=true;
+ if(action==="ads"&&typeof loadMyClassifiedAds==="function")loadMyClassifiedAds();
+ requestAnimationFrame(()=>panel.scrollIntoView({behavior:"smooth",block:"start"}));
+}
 </script>
 </body>
 </html>
