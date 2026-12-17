@@ -816,7 +816,7 @@ header[style] h1 img{width:42px!important;height:42px!important;flex:0 0 42px!im
 <input id="orderCustomerName" placeholder="আপনার নাম">
 <input id="orderPhone" inputmode="tel" placeholder="মোবাইল নম্বর">
 <label for="orderDeliveryArea" style="display:block;margin:8px 0 4px;font-weight:700">ডেলিভারি এলাকা</label>
-<select id="orderDeliveryArea" style="width:100%;padding:12px;border:1px solid #d8d0e5;border-radius:10px;margin-bottom:8px">
+<select id="orderDeliveryArea" onchange="updateOrderDeliveryFeeHint()" style="width:100%;padding:12px;border:1px solid #d8d0e5;border-radius:10px;margin-bottom:8px">
 <option value="dhaka">ঢাকার ভিতরে — ডেলিভারি চার্জ ৳১০০</option>
 <option value="outside_dhaka">ঢাকার বাইরে — ডেলিভারি চার্জ ৳১৫০</option>
 </select>
@@ -1444,6 +1444,12 @@ async function callGuestApi(action,payload){
  let body={};try{body=await response.json();}catch{}
  if(!response.ok)throw new Error(body.error||"অনুরোধ সম্পন্ন হয়নি।");
  return body.data;
+}
+function updateOrderDeliveryFeeHint(){
+ const area=document.getElementById("orderDeliveryArea")?.value||"dhaka";
+ const fee=area==="dhaka"?100:150;
+ const hint=document.getElementById("orderDeliveryFeeHint");
+ if(hint)hint.textContent=(area==="dhaka"?"ঢাকার ভিতরে":"ঢাকার বাইরে")+" ডেলিভারি চার্জ: ৳"+fee;
 }
 async function placeCustomerOrder(){
  const message=document.getElementById("orderMessage");
