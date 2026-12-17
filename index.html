@@ -1036,16 +1036,31 @@ function acbBuildOrderProgress(order){
  const paymentNames={pending:"পেমেন্ট যাচাই বাকি",verified:"পেমেন্ট যাচাই হয়েছে",paid:"পরিশোধিত",failed:"পেমেন্ট ব্যর্থ",rejected:"পেমেন্ট বাতিল"};
  [[ "অর্ডার: "+(statusNames[status]||status),"#f0eaff","#542b91"],["ডেলিভারি: "+(deliveryNames[delivery]||"আপডেট অপেক্ষমাণ"),"#eaf4ff","#245b91"],["পেমেন্ট: "+(paymentNames[payment]||"তথ্য জমা হয়নি"),"#eaf8ef","#207247"]].forEach(([text,bg,color])=>{const b=document.createElement("span");b.style.cssText="padding:6px 9px;border-radius:20px;background:"+bg+";color:"+color+";font-size:11px;font-weight:700";b.textContent=text;badges.append(b);});
  wrap.append(badges);
+ const deliveryInfo=order.delivery_info;
+ if(deliveryInfo){
+  const deliveryBox=document.createElement("div");deliveryBox.style.cssText="margin-top:10px;padding:11px;border-radius:10px;background:#f4efff;border:1px solid #e4d8fa;font-size:12px;line-height:1.7";
+  const courier=document.createElement("b");courier.textContent="কুরিয়ার: "+(deliveryInfo.carrier_name||"বিক্রেতা এখনো কুরিয়ার তথ্য দেননি");
+  const tracking=document.createElement("div");tracking.textContent="Tracking ID: "+(deliveryInfo.tracking_number||"পণ্য পাঠানোর পর দেওয়া হবে");
+  const eta=document.createElement("div");eta.textContent="সম্ভাব্য ডেলিভারি: "+(deliveryInfo.estimated_delivery_date?new Date(deliveryInfo.estimated_delivery_date+"T00:00:00").toLocaleDateString("bn-BD"):"এখনো নির্ধারিত হয়নি");
+  deliveryBox.append(courier,tracking,eta);
+  if(deliveryInfo.tracking_note){const note=document.createElement("div");note.textContent="বিক্রেতার নোট: "+deliveryInfo.tracking_note;deliveryBox.append(note);}
+  wrap.append(deliveryBox);
+ }
  if(Array.isArray(order.items)&&order.items.length){const list=document.createElement("div");list.style.cssText="margin-top:10px;padding-top:9px;border-top:1px solid #eee7f5";order.items.forEach(item=>{const row=document.createElement("div");row.style.cssText="display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:3px 0";const name=document.createElement("span");name.textContent=(item.product_name||"পণ্য")+" × "+Number(item.quantity||1);const price=document.createElement("b");price.textContent="৳ "+Number(item.line_total||0).toLocaleString("en-BD");row.append(name,price);list.append(row);});wrap.append(list);}
  return wrap;
 }
 async function loadCustomerOrders(){
  const host=document.getElementById("customerOrdersList");host.textContent="অর্ডার লোড হচ্ছে...";
  try{
-  const {data,error}=await db.rpc("customer_list_my_orders");if(error)throw error;
+  const [ordersResult,deliveryResult]=await Promise.all([
+   db.rpc("customer_list_my_orders"),
+   db.rpc("customer_list_my_delivery_details")
+  ]);
+  if(ordersResult.error)throw ordersResult.error;
+  const deliveryByOrder=new Map((deliveryResult.data||[]).map(d=>[d.order_id,d]));
   host.replaceChildren();
-  if(!data||!data.length){host.textContent="আপনার কোনো অর্ডার পাওয়া যায়নি।";return;}
-  data.forEach(o=>host.append(acbBuildOrderProgress(o)));
+  if(!ordersResult.data||!ordersResult.data.length){host.textContent="আপনার কোনো অর্ডার পাওয়া যায়নি।";return;}
+  ordersResult.data.forEach(o=>{o.delivery_info=deliveryByOrder.get(o.order_id)||null;host.append(acbBuildOrderProgress(o));});
  }catch(e){host.textContent=e.message||"অর্ডার লোড হয়নি।";}
 }
 function renderPublicProducts(query=""){
@@ -1337,10 +1352,20 @@ async function loadSellerWorkspace(){
   const title=document.createElement("b");title.textContent="Order: "+d.order_id;
   const customer=document.createElement("p");customer.textContent="Customer: "+(d.customer_name||"")+" | ফোন: "+(d.customer_phone||"");
   const address=document.createElement("p");address.textContent="ঠিকানা: "+(d.delivery_address||"");
-  const status=document.createElement("p");status.textContent="Delivery Status: "+d.delivery_status+" | Note: "+(d.tracking_note||"নেই");
-  card.append(title,customer,address,status);
+  const status=document.createElement("p");status.textContent="ডেলিভারি অবস্থা: "+d.delivery_status+" | "+(d.tracking_note||"কোনো নোট নেই");
+  const courierInfo=document.createElement("p");courierInfo.textContent="কুরিয়ার: "+(d.carrier_name||"নির্ধারিত নয়")+" | Tracking ID: "+(d.tracking_number||"দেওয়া হয়নি")+(d.estimated_delivery_date?" | সম্ভাব্য পৌঁছাবে: "+new Date(d.estimated_delivery_date+"T00:00:00").toLocaleDateString("bn-BD"):"");
+  card.append(title,customer,address,status,courierInfo);
   const choices=d.delivery_status==="pending"?["assigned"]:d.delivery_status==="assigned"?["picked_up","failed"]:d.delivery_status==="picked_up"?["in_transit","failed"]:d.delivery_status==="in_transit"?["delivered","failed"]:[];
-  if(choices.length){const select=document.createElement("select");select.style.cssText="width:100%;padding:10px;margin:6px 0";choices.forEach(v=>select.add(new Option(v,v)));const note=document.createElement("input");note.placeholder="Tracking note / ডেলিভারি তথ্য";note.style.cssText="width:100%;padding:10px;margin:6px 0";const btn=document.createElement("button");btn.textContent="Delivery Status আপডেট";btn.onclick=async()=>{btn.disabled=true;const x=await db.rpc("seller_update_my_delivery",{p_delivery_id:d.delivery_id,p_status:select.value,p_note:note.value.trim()});if(x.error){alert("আপডেট হয়নি: "+x.error.message);btn.disabled=false;}else loadSellerWorkspace();};card.append(select,note,btn);}
+  if(choices.length){
+   const select=document.createElement("select");select.style.cssText="width:100%;padding:10px;margin:6px 0";choices.forEach(v=>select.add(new Option(({assigned:"কুরিয়ার প্রস্তুত",picked_up:"কুরিয়ার পণ্য নিয়েছে",in_transit:"কুরিয়ারে পাঠানো হয়েছে",delivered:"Customer পেয়েছেন",failed:"ডেলিভারি ব্যর্থ"})[v],v)));
+   const carrier=document.createElement("input");carrier.placeholder="কুরিয়ার কোম্পানির নাম (যেমন Pathao / Steadfast)";carrier.value=d.carrier_name||"";carrier.style.cssText="width:100%;padding:10px;margin:6px 0";
+   const tracking=document.createElement("input");tracking.placeholder="কুরিয়ার Tracking ID";tracking.value=d.tracking_number||"";tracking.style.cssText="width:100%;padding:10px;margin:6px 0";
+   const eta=document.createElement("input");eta.type="date";eta.setAttribute("aria-label","সম্ভাব্য ডেলিভারি তারিখ");eta.value=d.estimated_delivery_date||"";eta.style.cssText="width:100%;padding:10px;margin:6px 0";
+   const note=document.createElement("input");note.placeholder="Customer-এর জন্য ডেলিভারি নোট (ঐচ্ছিক)";note.style.cssText="width:100%;padding:10px;margin:6px 0";
+   const btn=document.createElement("button");btn.textContent="ডেলিভারি আপডেট করুন";
+   btn.onclick=async()=>{btn.disabled=true;const x=await db.rpc("seller_update_my_delivery_details",{p_delivery_id:d.delivery_id,p_status:select.value,p_carrier_name:carrier.value.trim(),p_tracking_number:tracking.value.trim(),p_estimated_delivery_date:eta.value||null,p_note:note.value.trim()});if(x.error){alert("আপডেট হয়নি: "+x.error.message);btn.disabled=false;}else{alert("ডেলিভারির তথ্য Customer-এর কাছে আপডেট হয়েছে।");loadSellerWorkspace();}};
+   card.append(select,carrier,tracking,eta,note,btn);
+  }
   host.appendChild(card);
  });
 }
