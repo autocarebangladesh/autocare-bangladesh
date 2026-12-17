@@ -616,9 +616,11 @@ header[style] h1 img{width:42px!important;height:42px!important;flex:0 0 42px!im
 </section>
 
 
-<h2>সাম্প্রতিক পণ্য</h2>
-<div class="product-toolbar">
- <button id="wishlistToggle" type="button" style="background:#a33b63" onclick="toggleWishlistView()">♥ পছন্দের পণ্য (০)</button>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:8px 0 10px">
+ <h2 style="margin:0">সাম্প্রতিক পণ্য</h2>
+ <button id="wishlistToggle" type="button" style="background:#a33b63;margin:0;padding:9px 13px;border-radius:22px;white-space:nowrap" onclick="toggleWishlistView()">♥ পছন্দের পণ্য (০)</button>
+</div>
+<div class="product-toolbar" style="grid-template-columns:minmax(0,1fr) auto!important">
  <select id="productSort" aria-label="পণ্য সাজান" onchange="renderPublicProducts(document.getElementById('search').value)"><option value="newest">সাম্প্রতিক পণ্য</option><option value="price_asc">দাম: কম থেকে বেশি</option><option value="price_desc">দাম: বেশি থেকে কম</option><option value="name">নাম অনুযায়ী</option></select>
  <details class="acb-filter-details"><summary>⚙️ ফিল্টার</summary><div class="acb-filter-fields">
  <input id="minProductPrice" type="number" min="0" placeholder="সর্বনিম্ন দাম (৳)" aria-label="সর্বনিম্ন দাম" oninput="renderPublicProducts(document.getElementById('search').value)">
@@ -1164,7 +1166,7 @@ async function submitSellerProduct(){
   p_vehicle_brand:vehicleBrand,p_vehicle_model:vehicleModel,p_oil_grade:oilGrade,p_pack_size:packSize
  });
  if(error){msg.textContent="পণ্য জমা হয়নি: "+error.message;return;}
- msg.textContent="পণ্য জমা হয়েছে। Super Admin অনুমোদনের পর মার্কেটপ্লেসে প্রকাশ হবে।";
+ msg.textContent="পণ্য সফলভাবে যোগ হয়েছে। এখনই মার্কেটপ্লেসে দেখা যাবে।";
  document.getElementById("sellerProductName").value="";
  document.getElementById("sellerProductCategory").value="";
  document.getElementById("sellerProductPrice").value="";
