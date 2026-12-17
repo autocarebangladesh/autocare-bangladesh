@@ -395,6 +395,19 @@ async function loadModule(key){
   }
   const archiveEntityMap={garage:"garages",products:"products",orders:"orders",payments:"payments",delivery:"delivery",commission:"commission",staff:"staff"};
   if(archiveEntityMap[key]){const id=key==="staff"?row.user_id:row.id;const archived=!!row.archived_at;const ab=document.createElement("button");ab.textContent=archived?"Restore":(key==="products"?"Delete (ফিরিয়ে আনা যাবে)":"Archive");ab.style.background=archived?"#087a55":"#b45309";ab.style.margin="2px";ab.onclick=()=>{if(!archived&&key==="products"&&!confirm("এই পণ্যটি ওয়েবসাইট থেকে সরিয়ে Archive করবেন? Archive / Restore থেকে পরে ফিরিয়ে আনতে পারবেন।"))return;setArchiveRecord(archiveEntityMap[key],id,!archived,()=>loadModule(key));};action.appendChild(ab);}
+  if(key==="products"){
+   const del=document.createElement("button");
+   del.textContent="স্থায়ীভাবে Delete";
+   del.style.background="#b42318";del.style.margin="2px";
+   del.onclick=async()=>{
+    if(!confirm("সতর্কতা: এই পণ্যটি স্থায়ীভাবে মুছে যাবে। অর্ডার ইতিহাস থাকলে মুছতে দেওয়া হবে না। নিশ্চিত?"))return;
+    del.disabled=true;del.textContent="মুছে ফেলা হচ্ছে...";
+    const x=await db.rpc("admin_delete_marketplace_product",{p_product_id:row.id});
+    if(x.error){alert("Delete হয়নি: "+x.error.message);del.disabled=false;del.textContent="স্থায়ীভাবে Delete";}
+    else{alert("পণ্য স্থায়ীভাবে মুছে ফেলা হয়েছে।");loadModule(key);}
+   };
+   action.appendChild(del);
+  }
   if((key==="products"||key==="classified")&&!row.archived_at){
    const edit=document.createElement("button");
    edit.textContent=key==="classified"?"বিজ্ঞাপন Edit":"Edit পণ্য";
