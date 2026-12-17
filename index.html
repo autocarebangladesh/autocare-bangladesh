@@ -162,6 +162,16 @@ footer{background:#102b46}
 .acb-quick-categories button b{font-size:12px;text-align:center}
 @media(max-width:650px){.acb-home-search{width:calc(100% - 20px);margin:9px auto 11px}.acb-home-search .search{height:48px;font-size:14px}.acb-quick-categories{grid-template-columns:repeat(3,minmax(0,1fr));padding:0 10px;gap:8px}.acb-quick-categories button{min-height:76px}.acb-quick-categories button b{font-size:11px}}
 @media(max-width:360px){.acb-showcase{padding:20px 14px}.acb-quick-categories{gap:6px}}
+
+.acb-header-actions{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;margin:13px auto 0}
+.acb-header-actions button{min-height:42px;padding:10px 16px;border-radius:11px;font-weight:700;box-shadow:0 3px 10px #102b4614}
+#guestLoginBtn{background:#eaf2ff;color:#123b78;border:1px solid #cbdced}
+#installAppBtn{margin-top:0!important}
+.acb-quick-categories button{border-radius:15px;min-height:88px;background:linear-gradient(145deg,#fff 0%,#f2f7fd 100%);border:1px solid #d8e4ef;box-shadow:0 5px 16px #17395c0d}
+.acb-quick-categories button span{display:grid;place-items:center;width:43px;height:43px;border-radius:13px;background:#eaf3fc;color:#174b78}
+.acb-quick-categories button b{font-size:13px;color:#173b60}
+.acb-quick-categories button:active{transform:scale(.98)}
+@media(max-width:600px){.acb-header-actions{margin-top:10px}.acb-header-actions button{min-height:40px;padding:9px 13px;font-size:13px}.acb-quick-categories button{min-height:78px}.acb-quick-categories button span{width:37px;height:37px;font-size:21px!important}}
 </style>
 </head>
 <body>
@@ -179,7 +189,7 @@ footer{background:#102b46}
 <button class="full" style="margin:2px 0;text-align:left;background:#a33b3b" onclick="logoutCurrentAccount()">↪ Logout</button>
 </div></div>
 </div>
-<button id="installAppBtn" type="button" style="display:none;margin-top:14px;background:#16834a">অ্যাপ ইনস্টল করুন</button>
+<div class='acb-header-actions'><button id='guestLoginBtn' type='button' onclick='openLogin("customer")'>লগইন / প্রোফাইল</button><button id='installAppBtn' type='button' style='display:none;background:#16834a'>অ্যাপ ইনস্টল</button></div>
 </header>
 <div id="acbHeroSearchSlot" class="acb-hero-search-slot acb-home-search"></div>
 <section class="acb-quick-categories" aria-label="প্রধান ক্যাটাগরি">
@@ -1318,16 +1328,6 @@ window.addEventListener("appinstalled", () => {
   autoCareInstallPrompt = null;
   if (autoCareInstallButton) autoCareInstallButton.style.display = "none";
 });
-
-if (!autoCareIsInstalled() && !sessionStorage.getItem("autocareInstallPromptShown")) {
-  window.addEventListener("load", () => {
-    setTimeout(() => {
-      if (autoCareIsInstalled()) return;
-      sessionStorage.setItem("autocareInstallPromptShown", "1");
-      autoCareShowInstallHelp();
-    }, 1800);
-  });
-}
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
