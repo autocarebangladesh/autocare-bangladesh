@@ -1352,8 +1352,8 @@ function toggleVehicleFields(){
  const isVehicle=document.getElementById("adType").value==="গাড়ি/বাইক";
  document.getElementById("vehicleFields").style.display=isVehicle?"block":"none";
  const category=document.getElementById("adCategory");
- if(isVehicle){category.value="যানবাহন বিক্রি";category.readOnly=true;category.style.background="#edf2f7";populateVehicleTypes();}
- else{category.readOnly=false;category.style.background="";}
+ if(isVehicle){category.value="গাড়ি/বাইক বিক্রি";category.disabled=true;category.style.background="#edf2f7";populateVehicleTypes();}
+ else{category.disabled=false;category.style.background="";}
 }
 function populateVehicleTypes(){
  const select=document.getElementById("vehicleType");if(select.options.length>1)return;
