@@ -1033,11 +1033,18 @@ function applyRoleSections(role){
  if(seller)seller.style.display=role==="seller"?"block":"none";
  if(garage)garage.style.display=role==="garage"?"block":"none";
 }
+function setHeaderAccountButton(isLoggedIn){
+ const button=document.getElementById("guestLoginBtn");
+ if(!button)return;
+ button.textContent=isLoggedIn?"আমার অ্যাকাউন্ট":"লগইন / প্রোফাইল";
+ button.onclick=isLoggedIn?toggleSellerThreeDotMenu:()=>openLogin("customer");
+ button.setAttribute("aria-label",isLoggedIn?"আমার অ্যাকাউন্ট মেনু":"লগইন / প্রোফাইল");
+}
 async function refreshAccountBar(user=null){
  const bar=document.getElementById("accountBar");
  if(!db||!bar)return;
  if(!user){const result=await db.auth.getUser();user=result.data?.user||null;}
- if(!user){bar.style.display="none";const hm=document.getElementById("sellerHeaderMenu");if(hm)hm.style.display="none";applyRoleSections("");return;}
+ if(!user){setHeaderAccountButton(false);bar.style.display="none";const hm=document.getElementById("sellerHeaderMenu");if(hm)hm.style.display="none";applyRoleSections("");return;}
  const {data:profile,error}=await db.from("profiles").select("full_name,phone,role,archived_at").eq("id",user.id).maybeSingle();
  if(error){bar.style.display="none";document.getElementById("accountRoleLabel").textContent="অ্যাকাউন্ট যাচাই করা যাচ্ছে না";return;}
  if(!profile||profile.archived_at||!["customer","seller","garage"].includes(profile.role)){
@@ -1047,6 +1054,7 @@ async function refreshAccountBar(user=null){
  const meta=user.user_metadata||{};
  document.getElementById("accountUserName").textContent=profile.full_name||meta.full_name||meta.name||user.phone||"ব্যবহারকারী";
  document.getElementById("accountRoleLabel").textContent=labels[profile.role]+" · "+(profile.phone||user.phone||"");
+ setHeaderAccountButton(true);
  const hm=document.getElementById("sellerHeaderMenu");if(hm)hm.style.display=["customer","seller","garage"].includes(profile.role)?"block":"none";
  renderRoleDashboardMenu(profile.role);
  bar.style.display="none";
