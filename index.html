@@ -609,6 +609,13 @@ header[style] h1 img{width:42px!important;height:42px!important;flex:0 0 42px!im
 </div>
 <div id="compareTray" class="acb-compare-tray" hidden><div><b>পণ্য তুলনা</b><small id="compareCount">০/৩টি নির্বাচন</small></div><div id="compareNames"></div><button type="button" onclick="showProductCompare()">তুলনা দেখুন</button><button type="button" class="acb-compare-clear" onclick="clearProductCompare()">মুছুন</button></div><div id="publicProducts" class="product-grid"><div class="product-empty">পণ্য লোড হচ্ছে...</div></div><div id="compareModal" class="acb-compare-modal" role="dialog" aria-modal="true" aria-label="পণ্য তুলনা" hidden><div class="acb-compare-box"><button type="button" class="acb-compare-close" onclick="closeProductCompare()">✕ বন্ধ</button><h2>পণ্যের তুলনা</h2><div id="compareTable"></div></div></div>
 
+
+<section class="acb-product-request-card" aria-label="পণ্য খুঁজে না পেলে অনুরোধ">
+ <div class="acb-product-request-icon">🔎</div>
+ <div class="acb-product-request-copy"><b>পছন্দের পণ্যটি খুঁজে পাচ্ছেন না?</b><span>পণ্যের ছবি ও বিবরণ পাঠান—আমরা দাম ও প্রাপ্যতা জানাব।</span></div>
+ <button type="button" onclick="acbOpenProductRequest()">পণ্যের অনুরোধ পাঠান</button>
+</section>
+
 <section class="acb-service-hub" aria-label="অন্যান্য সেবা">
  <h2>অন্যান্য সেবা</h2>
  <div class="acb-service-grid">
@@ -2075,6 +2082,87 @@ function acbOpenPanel(id,action){
  if(accountHubButton)accountHubButton.onclick=window.openUnifiedAccountPanel;
  panel.addEventListener("click",e=>{if(e.target===panel)window.closeUnifiedAccountPanel();});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden)window.closeUnifiedAccountPanel();});
+})();
+</script>
+
+
+<div id="acbProductRequestModal" class="acb-product-request-modal" hidden role="dialog" aria-modal="true" aria-labelledby="acbProductRequestTitle">
+ <div class="acb-product-request-dialog">
+  <button type="button" class="acb-product-request-close" onclick="acbCloseProductRequest()" aria-label="বন্ধ করুন">×</button>
+  <span class="acb-product-request-kicker">AUTOCARE BANGLADESH</span>
+  <h2 id="acbProductRequestTitle">পণ্য খুঁজে দিতে বলুন</h2>
+  <p class="acb-product-request-intro">পণ্যের তথ্য দিন। ছবি যুক্ত করলে WhatsApp শেয়ার করার সময় ছবিটিও পাঠাতে পারবেন।</p>
+  <form id="acbProductRequestForm">
+   <label>আপনার নাম<input name="customerName" required maxlength="80" placeholder="নাম লিখুন"></label>
+   <label>মোবাইল নম্বর<input name="customerPhone" required inputmode="tel" maxlength="20" placeholder="01XXXXXXXXX"></label>
+   <div class="acb-product-request-row">
+    <label>পণ্যের ধরন<select name="category"><option value="গাড়ির পার্টস">গাড়ির পার্টস</option><option value="বাইকের পার্টস">বাইকের পার্টস</option><option value="ইঞ্জিন অয়েল">ইঞ্জিন অয়েল</option><option value="টায়ার">টায়ার</option><option value="অন্যান্য">অন্যান্য</option></select></label>
+    <label>যানবাহন<select name="vehicle"><option value="জানা নেই">জানা নেই</option><option value="Car">Car</option><option value="Bike">Bike</option><option value="Other">অন্যান্য</option></select></label>
+   </div>
+   <div class="acb-product-request-row">
+    <label>Brand<input name="brand" maxlength="80" placeholder="যেমন Toyota / Honda"></label>
+    <label>Model<input name="model" maxlength="80" placeholder="যেমন Axio / Gixxer"></label>
+   </div>
+   <label>কোন পণ্যটি দরকার? বিস্তারিত লিখুন<textarea name="details" required maxlength="1200" rows="3" placeholder="পণ্যের নাম, পার্ট নম্বর, সাইজ বা অন্য তথ্য"></textarea></label>
+   <label>পণ্যের ছবি (ঐচ্ছিক)<input name="photo" type="file" accept="image/*"></label>
+   <p id="acbProductRequestHint" class="acb-product-request-hint">ছবি দিলে WhatsApp শেয়ার শিটে ছবি ও বার্তা একসঙ্গে পাঠানোর চেষ্টা করা হবে।</p>
+   <button class="acb-product-request-submit" type="submit">WhatsApp-এ অনুরোধ পাঠান</button>
+  </form>
+ </div>
+</div>
+
+<style>
+.acb-product-request-card{max-width:1124px;margin:18px auto 22px;padding:17px 19px;display:flex;align-items:center;gap:14px;border:1px solid #e5daf5;border-radius:16px;background:linear-gradient(110deg,#fbf8ff,#fff);box-shadow:0 7px 22px #48218a0b}
+.acb-product-request-icon{width:48px;height:48px;flex:0 0 48px;border-radius:14px;background:#eee5fb;display:grid;place-items:center;font-size:24px}
+.acb-product-request-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}.acb-product-request-copy b{color:#432078;font-size:15px}.acb-product-request-copy span{color:#687184;font-size:12px;line-height:1.5}
+.acb-product-request-card>button,.acb-product-request-submit{border:0;border-radius:10px;background:#5b2ca0;color:#fff;padding:12px 16px;font-weight:700;cursor:pointer}
+.acb-product-request-modal[hidden]{display:none}.acb-product-request-modal{position:fixed;z-index:10050;inset:0;background:#171126a8;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+.acb-product-request-dialog{position:relative;width:min(100%,520px);max-height:94vh;overflow:auto;background:#fff;border-radius:18px;padding:24px;box-shadow:0 20px 70px #160b2b55}
+.acb-product-request-close{position:absolute;right:14px;top:12px;border:0;background:#f1edf7;color:#4b277f;width:34px;height:34px;border-radius:50%;font-size:24px;cursor:pointer}
+.acb-product-request-kicker{font-size:10px;font-weight:800;letter-spacing:1.3px;color:#8052b9}.acb-product-request-dialog h2{margin:7px 0;color:#3f1d75;text-align:left;font-size:23px}.acb-product-request-intro{font-size:12px;color:#697386;line-height:1.6;margin:0 0 16px}
+#acbProductRequestForm{display:grid;gap:11px}#acbProductRequestForm label{display:grid;gap:5px;font-size:12px;font-weight:700;color:#45345e}#acbProductRequestForm input,#acbProductRequestForm select,#acbProductRequestForm textarea{box-sizing:border-box;width:100%;min-width:0;border:1px solid #ded6e9;border-radius:9px;padding:11px;background:#fff;color:#272033;font:inherit;font-size:14px}#acbProductRequestForm input[type=file]{font-size:12px}
+.acb-product-request-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.acb-product-request-hint{margin:0;color:#766b83;font-size:11px;line-height:1.5}.acb-product-request-submit{width:100%;padding:14px;font-size:14px}
+@media(max-width:600px){.acb-product-request-card{margin:14px 10px;padding:13px;gap:10px;flex-wrap:wrap}.acb-product-request-icon{width:40px;height:40px;flex-basis:40px}.acb-product-request-copy{flex-basis:calc(100% - 60px)}.acb-product-request-card>button{width:100%;padding:12px}.acb-product-request-dialog{padding:20px 16px}.acb-product-request-row{gap:7px}}
+</style>
+
+<script>
+(function(){
+ const modal=document.getElementById("acbProductRequestModal");
+ const form=document.getElementById("acbProductRequestForm");
+ if(!modal||!form)return;
+ window.acbOpenProductRequest=function(){modal.hidden=false;document.body.style.overflow="hidden";};
+ window.acbCloseProductRequest=function(){modal.hidden=true;document.body.style.overflow="";};
+ modal.addEventListener("click",function(e){if(e.target===modal)window.acbCloseProductRequest();});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!modal.hidden)window.acbCloseProductRequest();});
+ form.addEventListener("submit",async function(e){
+  e.preventDefault();
+  const data=new FormData(form);
+  const val=k=>String(data.get(k)||"").trim();
+  const lines=[
+   "AutoCare Bangladesh - পণ্যের অনুরোধ",
+   "নাম: "+val("customerName"),
+   "মোবাইল: "+val("customerPhone"),
+   "পণ্যের ধরন: "+val("category"),
+   "যানবাহন: "+val("vehicle"),
+   "Brand: "+(val("brand")||"উল্লেখ নেই"),
+   "Model: "+(val("model")||"উল্লেখ নেই"),
+   "প্রয়োজনীয় পণ্যের বিবরণ: "+val("details"),
+   "দয়া করে পণ্যের দাম ও প্রাপ্যতা জানান।"
+  ];
+  const message=lines.join("\n");
+  const file=(form.elements.photo.files||[])[0];
+  if(file && navigator.share && navigator.canShare){
+   try{
+    const shareData={title:"AutoCare Bangladesh - Product Request",text:message,files:[file]};
+    if(navigator.canShare({files:[file]})){await navigator.share(shareData);window.acbCloseProductRequest();form.reset();return;}
+   }catch(err){if(err&&err.name==="AbortError")return;}
+  }
+  const wa="https://wa.me/8801968583350?text="+encodeURIComponent(message);
+  window.open(wa,"_blank","noopener,noreferrer");
+  if(file)document.getElementById("acbProductRequestHint").textContent="WhatsApp খুললে চ্যাটে + চাপুন এবং Gallery থেকে নির্বাচিত ছবিটি যুক্ত করে পাঠান।";
+  window.acbCloseProductRequest();
+  form.reset();
+ });
 })();
 </script>
 
