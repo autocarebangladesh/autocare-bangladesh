@@ -712,5 +712,41 @@ async function loadWebsiteImages(){
  });
 }
 </script>
+
+<script>
+(function(){
+ let rows=[];
+ async function loadRows(){const {data,error}=await db.rpc("admin_get_product_suggestions");if(error)throw error;rows=data||[];return rows;}
+ function vals(cat,key,parent){return [...new Set(rows.filter(x=>x.category===cat&&x.field_key===key&&(!x.parent_value||!parent||x.parent_value.toLowerCase()===parent.toLowerCase())).map(x=>x.value))];}
+ function bind(input,id,list){if(!input)return;let dl=document.getElementById(id);if(!dl){dl=document.createElement("datalist");dl.id=id;input.insertAdjacentElement("afterend",dl);input.setAttribute("list",id);}dl.replaceChildren(...list.map(v=>{const o=document.createElement("option");o.value=v;return o;}));}
+ async function wireProductForm(){
+  const form=document.getElementById("productForm");if(!form||form.dataset.suggestionsReady)return;
+  form.dataset.suggestionsReady="1";
+  try{await loadRows();}catch(e){console.warn("Suggestion catalog unavailable",e);return;}
+  const refresh=()=>{const cat=form.elements.category.value,brand=form.elements.brand.value;
+   bind(form.elements.name,"acbAdminProductNames",vals(cat,"product",brand));
+   bind(form.elements.brand,"acbAdminBrands",vals(cat,"brand"));
+   bind(form.elements.subcategory,"acbAdminSubcategories",vals(cat,"subcategory",brand));
+   bind(form.elements.vehicle_brand,"acbAdminVehicleBrands",vals(cat,"vehicle_brand"));
+   bind(form.elements.vehicle_model,"acbAdminVehicleModels",vals(cat,"vehicle_model",form.elements.vehicle_brand.value));
+   bind(form.elements.oil_grade,"acbAdminOilGrades",vals(cat,"oil_grade",brand));
+   bind(form.elements.pack_size,"acbAdminPackSizes",vals(cat,"pack_size",brand));
+  };
+  ["category","brand","vehicle_brand"].forEach(k=>form.elements[k]?.addEventListener("input",refresh));refresh();
+ }
+ function observe(){const root=document.getElementById("modulePanel")||document.body;new MutationObserver(()=>wireProductForm()).observe(root,{childList:true,subtree:true});wireProductForm();}
+ async function openCatalog(){
+  let panel=document.getElementById("acbSuggestionAdminPanel");if(!panel){panel=document.createElement("section");panel.id="acbSuggestionAdminPanel";panel.className="panel";panel.style.display="block";panel.innerHTML='<h3>✨ Product Auto Suggestion Catalog</h3><p>প্রতি লাইনে category, field_key, value, parent_value, active রাখুন। নতুন নাম যোগ বা active=false করে বন্ধ করতে পারবেন।</p><textarea id="acbSuggestionJson" rows="18" style="width:100%;padding:12px;border:1px solid #cbd5df;border-radius:10px;font:13px monospace"></textarea><button id="acbSuggestionSave" type="button">সাজেশন সংরক্ষণ করুন</button><button type="button" id="acbSuggestionClose" style="background:#777;margin-left:8px">বন্ধ</button><p id="acbSuggestionStatus"></p>';document.querySelector("main.wrap").appendChild(panel);document.getElementById("acbSuggestionClose").onclick=()=>panel.remove();}
+  const box=document.getElementById("acbSuggestionJson"),status=document.getElementById("acbSuggestionStatus"),save=document.getElementById("acbSuggestionSave");
+  try{const data=await loadRows();box.value=JSON.stringify(data,null,2);status.textContent="বর্তমান সাজেশন তালিকা লোড হয়েছে।";}catch(e){status.textContent="তালিকা লোড হয়নি: "+e.message;return;}
+  save.onclick=async()=>{let data;try{data=JSON.parse(box.value);if(!Array.isArray(data))throw new Error("JSON array দিন");}catch(e){status.textContent="JSON তালিকা সঠিক নয়।";return;}save.disabled=true;status.textContent="সংরক্ষণ হচ্ছে...";const result=await db.rpc("admin_save_product_suggestions",{p_rows:data});save.disabled=false;if(result.error){status.textContent="সংরক্ষণ হয়নি: "+result.error.message;return;}rows=[];status.textContent=(result.data||0)+"টি সাজেশন সংরক্ষণ হয়েছে।";};
+  panel.scrollIntoView({behavior:"smooth"});
+ }
+ document.addEventListener("DOMContentLoaded",()=>{
+  const toolbar=document.querySelector(".admin-tools");if(toolbar){const btn=document.createElement("button");btn.type="button";btn.textContent="✨ Product Suggestions";btn.style.background="#6d35c8";btn.onclick=openCatalog;toolbar.appendChild(btn);}
+  observe();
+ });
+})();
+</script>
 </body>
 </html>
