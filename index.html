@@ -190,6 +190,7 @@ footer{background:#102b46}
  <button type="button" data-category="গ্যারেজ সার্ভিস"><span>🔧</span><b>গ্যারেজ</b></button>
  <button type="button" data-category="টুলস ও এক্সেসরিজ"><span>🧰</span><b>অন্যান্য</b></button>
 </section>
+<div id="accountProfileModal" role="dialog" aria-modal="true" aria-label="আমার Profile" style="display:none;position:fixed;inset:0;z-index:3000;background:#061a3180;align-items:center;justify-content:center;padding:18px"><div style="width:min(100%,430px);background:#fff;border-radius:16px;padding:20px;box-shadow:0 15px 45px #0004"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">👤 আমার Profile</h2><button type="button" onclick="closeAccountProfile()">✕</button></div><div id="accountProfileContent" style="margin-top:12px"></div><button class="full" type="button" onclick="closeAccountProfile()">বন্ধ করুন</button></div></div>
 <section id="accountBar" style="display:none;max-width:900px;margin:12px auto;padding:10px 16px;background:#eaf3fb;border:1px solid #cbdced;border-radius:10px;align-items:center;justify-content:space-between;gap:10px">
 <div><b id="accountUserName">ব্যবহারকারী</b><div id="accountRoleLabel" style="font-size:12px;color:#526579;margin-top:3px">অ্যাকাউন্ট</div></div>
 <div style="position:relative"><button type="button" aria-label="অ্যাকাউন্ট মেনু" onclick="toggleAccountThreeDotMenu()" style="font-size:25px;line-height:1;padding:5px 13px;background:#245b91">⋮</button>
@@ -220,7 +221,8 @@ footer{background:#102b46}
 <details class="account-menu" id="accountMenu">
 <summary>👤 আপনার অ্যাকাউন্ট ও লগইন</summary>
 <div class="account-menu-items">
-<button class="full" type="button" onclick="openLogin('seller')">১. Seller Login — বিক্রেতা লগইন</button>
+<button class="full" type="button" onclick="openLogin('customer')">১. Customer Login — ক্রেতা লগইন</button>
+<button class="full" type="button" onclick="openLogin('seller')">২. Seller Login — বিক্রেতা লগইন</button>
 <button class="full" type="button" onclick="openLogin('garage')">২. Garage Login — গ্যারেজ লগইন</button>
 <button class="full" type="button" onclick="openLogin('super_admin')">৩. Super Admin Login</button>
 <button class="full" type="button" onclick="openLogin('staff_admin')">৪. Staff Admin Login</button>
@@ -1048,12 +1050,23 @@ function closeAccountThreeDotMenu(){
  const menu=document.getElementById("accountThreeDotMenu");
  if(menu)menu.style.display="none";
 }
-function openAccountProfile(){
+async function openAccountProfile(){
  closeAccountThreeDotMenu();
- const userName=document.getElementById("accountUserName")?.textContent||"ব্যবহারকারী";
- const role=document.getElementById("accountRoleLabel")?.textContent||"";
- alert("Profile\\nনাম: "+userName+"\\n"+role);
+ if(!db)return;
+ const auth=await db.auth.getUser();
+ const user=auth.data?.user;
+ if(!user){alert("Profile দেখতে আগে Login করুন।");return;}
+ const result=await db.from("profiles").select("full_name,phone,role,district,address").eq("id",user.id).maybeSingle();
+ if(result.error||!result.data){alert("Profile তথ্য পাওয়া যায়নি। "+(result.error?.message||""));return;}
+ const modal=document.getElementById("accountProfileModal");
+ const host=document.getElementById("accountProfileContent");
+ host.replaceChildren();
+ const p=result.data;
+ const values=[["নাম",p.full_name||"—"],["মোবাইল",p.phone||user.phone||"—"],["অ্যাকাউন্ট",({customer:"Customer",seller:"Seller",garage:"Garage"}[p.role]||p.role||"—")],["জেলা",p.district||"—"],["ঠিকানা",p.address||"—"]];
+ for(const pair of values){const row=document.createElement("p");row.style.cssText="margin:9px 0;padding:10px;background:#f3f7fb;border-radius:8px";const label=document.createElement("b");label.textContent=pair[0]+": ";row.append(label,document.createTextNode(pair[1]));host.appendChild(row);}
+ modal.style.display="flex";
 }
+function closeAccountProfile(){document.getElementById("accountProfileModal").style.display="none";}
 function accountMenuGo(section){
  closeAccountThreeDotMenu();
  if(section==="orders"){
