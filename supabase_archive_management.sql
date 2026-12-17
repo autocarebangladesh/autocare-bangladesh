@@ -4,6 +4,7 @@
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS archived_at timestamptz;
 ALTER TABLE public.sellers ADD COLUMN IF NOT EXISTS archived_at timestamptz;
 ALTER TABLE public.acb_garage_applications ADD COLUMN IF NOT EXISTS archived_at timestamptz;
+ALTER TABLE public.acb_garage_bookings ADD COLUMN IF NOT EXISTS archived_at timestamptz;
 ALTER TABLE public.acb_products ADD COLUMN IF NOT EXISTS archived_at timestamptz;
 ALTER TABLE public.acb_orders ADD COLUMN IF NOT EXISTS archived_at timestamptz;
 ALTER TABLE public.acb_payments ADD COLUMN IF NOT EXISTS archived_at timestamptz;
@@ -23,7 +24,15 @@ AS $$
 BEGIN
   PERFORM public.acb_require_super_admin();
 
-  IF p_entity = 'customers' THEN
+  IF p_entity = 'garage_bookings' THEN
+    RETURN QUERY SELECT b.id, coalesce(g.garage_name,'Garage booking'),
+      concat_ws(' | ',b.service_type,b.customer_phone,b.requested_date::text),
+      b.status::text,b.archived_at
+      FROM public.acb_garage_bookings b
+      LEFT JOIN public.acb_garage_applications g ON g.id=b.garage_application_id
+      WHERE (p_include_archived OR b.archived_at IS NULL)
+      ORDER BY b.created_at DESC;
+  ELSIF p_entity = 'customers' THEN
     RETURN QUERY SELECT p.id, coalesce(p.role::text,'customer'), p.id::text, p.role::text, p.archived_at
       FROM public.profiles p
       WHERE p.role = 'customer' AND (p_include_archived OR p.archived_at IS NULL)
@@ -73,7 +82,11 @@ DECLARE
 BEGIN
   PERFORM public.acb_require_super_admin();
 
-  IF p_entity = 'customers' THEN
+  IF p_entity = 'garage_bookings' THEN
+    UPDATE public.acb_garage_bookings
+      SET archived_at = CASE WHEN p_archive THEN now() ELSE NULL END
+      WHERE id = p_id;
+  ELSIF p_entity = 'customers' THEN
     IF EXISTS (SELECT 1 FROM public.profiles WHERE id=p_id AND role='super_admin') THEN
       RAISE EXCEPTION 'Super Admin account cannot be archived';
     END IF;
