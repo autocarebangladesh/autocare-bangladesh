@@ -691,7 +691,7 @@ header[style] h1 img{width:42px!important;height:42px!important;flex:0 0 42px!im
 </section>
 <section id="myAdsPanel" hidden style="background:#f0f5ff;padding:16px;border-radius:12px;margin:20px 0">
 <h2 style="margin:0 0 8px">📋 আমার বিজ্ঞাপন</h2>
-<p style="font-size:14px;text-align:center">আপনার জমা দেওয়া বিজ্ঞাপন ও অনুমোদনের অবস্থা দেখুন। প্রয়োজন হলে নিজের বিজ্ঞাপন প্রত্যাহার করতে পারবেন।</p>
+<p style="font-size:14px;text-align:center">আপনার জমা দেওয়া বিজ্ঞাপন ও অনুমোদনের অবস্থা দেখুন। প্রয়োজন হলে নিজের বিজ্ঞাপন ডিলিট করে প্রকাশ্য তালিকা থেকে সরিয়ে দিতে পারবেন।</p>
 <button class="full" style="background:#345a8a" onclick="loadMyClassifiedAds()">আমার বিজ্ঞাপন দেখুন</button>
 <div id="myClassifiedAds" style="margin-top:12px"></div>
 </section>
@@ -1643,8 +1643,8 @@ async function loadMyClassifiedAds(){
   const detail=document.createElement("p");detail.textContent="ক্যাটাগরি: "+ad.category+" | এলাকা: "+ad.district+" | ধরন: "+ad.listing_type;
   const status=document.createElement("p");status.textContent=ad.active?"প্রকাশিত":"অনুমোদনের অপেক্ষায়";
   card.append(title,detail,status);
-  const btn=document.createElement("button");btn.textContent="বিজ্ঞাপন প্রত্যাহার";btn.style.background="#a33";
-  btn.onclick=async()=>{if(!confirm("এই বিজ্ঞাপনটি প্রত্যাহার করবেন?"))return;btn.disabled=true;const x=await db.rpc("acb_withdraw_my_classified_ad",{p_id:ad.id});if(x.error){alert("প্রত্যাহার হয়নি: "+x.error.message);btn.disabled=false;}else loadMyClassifiedAds();};
+  const btn=document.createElement("button");btn.textContent="🗑️ বিজ্ঞাপন ডিলিট করুন";btn.style.background="#b42335";
+  btn.onclick=async()=>{if(!confirm("আপনার এই বিজ্ঞাপনটি ওয়েবসাইটের প্রকাশ্য তালিকা থেকে সরিয়ে দেব? এটি আর ক্রেতারা দেখতে পাবেন না। অর্ডার/লেনদেনের রেকর্ড নিরাপদ রাখতে বিজ্ঞাপনটি স্থায়ীভাবে ডেটাবেস থেকে মুছে না দিয়ে আর্কাইভ করা হবে।"))return;btn.disabled=true;btn.textContent="ডিলিট হচ্ছে...";const x=await db.rpc("acb_withdraw_my_classified_ad",{p_id:ad.id});if(x.error){alert("বিজ্ঞাপন ডিলিট হয়নি: "+x.error.message);btn.disabled=false;btn.textContent="🗑️ বিজ্ঞাপন ডিলিট করুন";}else{alert("আপনার বিজ্ঞাপনটি প্রকাশ্য তালিকা থেকে সরানো হয়েছে।");await loadMyClassifiedAds();}};
   card.appendChild(btn);host.appendChild(card);
  });
 }
