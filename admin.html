@@ -284,6 +284,7 @@ const MODULES={
  commission:{title:"Commission Rules",rpc:"admin_list_commission_rules",cols:["role","rate_percent","active","archived_at"]},
  commission_earnings:{title:"Commission Earnings",rpc:"admin_list_order_commissions",cols:["order_id","seller_user_id","gross_amount","rate_percent","commission_amount","status","created_at","due_at","paid_at"]},
  commission_payments:{title:"Seller Commission Payment Verification",rpc:"admin_list_commission_payment_requests",cols:["id","seller_user_id","commission_ids","amount","method","reference","status","admin_note","created_at"]},
+ paid_ads:{title:"Featured Vehicle ও Paid Business Ads",rpc:"admin_list_paid_ad_requests",cols:["id","seller_user_id","ad_type","business_name","title","package_name","amount","payment_method","payment_reference","status","admin_note","created_at","expires_at"]},
  staff:{title:"Staff Admin Permissions",rpc:"admin_list_staff_permissions",cols:["user_id","can_manage_products","can_manage_orders","can_manage_delivery","can_manage_payments","active","archived_at"]}
 };
 async function loadModule(key){
@@ -363,6 +364,11 @@ async function loadModule(key){
   const tr=document.createElement("tr");
   const action=document.createElement("td");
   cfg.cols.forEach(c=>{const td=document.createElement("td");if((key==="products"||key==="classified")&&c==="image_url"&&row[c]){const img=document.createElement("img");img.src=row[c];img.alt=row.name||"Product";img.style.cssText="width:96px;height:96px;object-fit:contain;object-position:center;background:#f3f6fa;border:1px solid #e2e8f0;border-radius:8px;padding:4px";img.loading="lazy";td.appendChild(img);}else{td.textContent=row[c]===null||row[c]===undefined?"":String(row[c]);}tr.appendChild(td);});
+
+  if(key==="paid_ads"&&row.status==="pending"){
+   const approve=document.createElement("button");approve.textContent="পেমেন্ট যাচাই ও অনুমোদন";approve.style.background="#16834a";approve.onclick=async()=>{if(!confirm("পেমেন্ট হাতে পেয়েছেন এবং রেফারেন্স যাচাই করেছেন?"))return;approve.disabled=true;const x=await db.rpc("admin_review_paid_ad_request",{p_request_id:row.id,p_decision:"approved",p_note:"Payment manually verified by Super Admin"});if(x.error){alert("অনুমোদন হয়নি: "+x.error.message);approve.disabled=false;}else{alert("বিজ্ঞাপন অনুমোদিত হয়েছে।");loadModule(key);}};action.appendChild(approve);
+   const reject=document.createElement("button");reject.textContent="প্রত্যাখ্যান";reject.style.background="#b42318";reject.onclick=async()=>{const note=prompt("বাতিলের কারণ লিখুন:");if(note===null)return;const x=await db.rpc("admin_review_paid_ad_request",{p_request_id:row.id,p_decision:"rejected",p_note:note});if(x.error)alert(x.error.message);else loadModule(key);};action.appendChild(reject);
+  }
   if(key==="commission_payments"&&row.status==="pending"){
    const verify=document.createElement("button");verify.textContent="পেমেন্ট Paid অনুমোদন";verify.style.background="#087a55";verify.onclick=async()=>{if(!confirm("পেমেন্ট সত্যিই পেয়েছেন ও যাচাই করেছেন? অনুমোদন করলে নির্বাচিত কমিশন Paid হবে।"))return;verify.disabled=true;const x=await db.rpc("admin_review_commission_payment",{p_request_id:row.id,p_decision:"verified",p_note:"Payment manually verified by Super Admin"});if(x.error){alert("অনুমোদন হয়নি: "+x.error.message);verify.disabled=false;}else loadModule(key);};action.appendChild(verify);
    const reject=document.createElement("button");reject.textContent="বাতিল";reject.style.background="#a33";reject.onclick=async()=>{const note=prompt("বাতিলের কারণ লিখুন:");if(note===null)return;const x=await db.rpc("admin_review_commission_payment",{p_request_id:row.id,p_decision:"rejected",p_note:note});if(x.error)alert(x.error.message);else loadModule(key);};action.appendChild(reject);
@@ -791,6 +797,29 @@ async function loadWebsiteImages(){
   observe();
  });
 })();
+</script>
+<script>
+
+async function loadPaidAdPackagesAdmin(){
+ const panel=document.getElementById("modulePanel"),result=document.getElementById("moduleResult");
+ document.getElementById("moduleTitle").textContent="বিজ্ঞাপন প্যাকেজ ও মূল্য";
+ panel.style.display="block";panel.scrollIntoView({behavior:"smooth",block:"start"});result.textContent="প্যাকেজ লোড হচ্ছে...";
+ const {data,error}=await db.from("acb_ad_packages").select("*").order("ad_type").order("sort_order");
+ if(error){result.textContent="প্যাকেজ আনা যায়নি: "+error.message;return;}
+ result.replaceChildren();
+ const intro=document.createElement("p");intro.textContent="প্যাকেজের নাম, মূল্য, মেয়াদ এবং চালু/বন্ধ অবস্থা পরিবর্তন করুন।";result.append(intro);
+ (data||[]).forEach(p=>{
+  const card=document.createElement("div");card.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border:1px solid #e3d9f1;border-radius:10px;margin:9px 0;background:#fff";
+  const title=document.createElement("b");title.textContent=(p.ad_type==="business"?"Business Ad":"Vehicle Featured")+" · "+p.name;title.style.gridColumn="1/-1";
+  const name=document.createElement("input");name.value=p.name;name.placeholder="প্যাকেজ নাম";
+  const price=document.createElement("input");price.type="number";price.min="0";price.step="0.01";price.value=p.price;price.placeholder="মূল্য";
+  const days=document.createElement("input");days.type="number";days.min="1";days.max="365";days.value=p.duration_days;days.placeholder="দিন";
+  const active=document.createElement("label");active.style.cssText="display:flex;gap:7px;align-items:center";const check=document.createElement("input");check.type="checkbox";check.checked=p.active;active.append(check,document.createTextNode("সক্রিয়"));
+  const save=document.createElement("button");save.textContent="সংরক্ষণ";save.style.gridColumn="1/-1";save.onclick=async()=>{save.disabled=true;const x=await db.rpc("admin_save_ad_package",{p_id:p.id,p_name:name.value,p_price:Number(price.value),p_days:Number(days.value),p_active:check.checked});save.disabled=false;if(x.error){alert("সংরক্ষণ হয়নি: "+x.error.message);return;}alert("প্যাকেজ আপডেট হয়েছে।");loadPaidAdPackagesAdmin();};
+  card.append(title,name,price,days,active,save);result.append(card);
+ });
+}
+
 </script>
 </body>
 </html>
