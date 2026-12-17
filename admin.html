@@ -366,14 +366,24 @@ async function loadModule(key){
  if(error){rows.textContent="তথ্য আনা যায়নি: "+error.message;return;}
  if(!data||!data.length){rows.textContent="এখনো কোনো তথ্য নেই।";return;}
  const table=document.createElement("table"),head=document.createElement("tr");
+ let productSearch=null,productStatus=null,productCount=null;
+ if(key==="products"){
+  const browser=document.createElement("div");browser.style.cssText="display:grid;grid-template-columns:minmax(180px,1fr) minmax(140px,220px) auto;gap:9px;align-items:center;margin:12px 0;padding:12px;background:#faf7ff;border:1px solid #e8def5;border-radius:12px";
+  productSearch=document.createElement("input");productSearch.type="search";productSearch.placeholder="নাম, Brand, Model, Category বা Seller ID দিয়ে খুঁজুন";productSearch.setAttribute("aria-label","পণ্য খুঁজুন");productSearch.style.cssText="width:100%;min-width:0;padding:11px;border:1px solid #d9cfe5;border-radius:9px;font:inherit";
+  productStatus=document.createElement("select");productStatus.style.cssText="width:100%;padding:11px;border:1px solid #d9cfe5;border-radius:9px;background:white;font:inherit";
+  [["all","সব পণ্য"],["active","প্রকাশিত পণ্য"],["inactive","প্রকাশ বন্ধ"],["archived","Archive করা"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;productStatus.appendChild(o);});
+  productCount=document.createElement("strong");productCount.style.cssText="font-size:12px;color:#5b2ca0;white-space:nowrap";
+  browser.append(productSearch,productStatus,productCount);rows.appendChild(browser);
+ }
  const actionHead=document.createElement("th");actionHead.textContent="Action";head.appendChild(actionHead);
  cfg.cols.forEach(c=>{const th=document.createElement("th");th.textContent=c;head.appendChild(th);});
  const thead=document.createElement("thead");thead.appendChild(head);table.appendChild(thead);
  const tbody=document.createElement("tbody");
  data.forEach(row=>{
   const tr=document.createElement("tr");
+  if(key==="products"){tr.dataset.search=JSON.stringify(row).toLocaleLowerCase();tr.dataset.state=row.archived_at?"archived":row.active?"active":"inactive";}
   const action=document.createElement("td");
-  cfg.cols.forEach(c=>{const td=document.createElement("td");if((key==="products"||key==="classified")&&c==="image_url"&&row[c]){const img=document.createElement("img");img.src=row[c];img.alt=row.name||"Product";img.style.cssText="width:96px;height:96px;object-fit:contain;object-position:center;background:#f3f6fa;border:1px solid #e2e8f0;border-radius:8px;padding:4px";img.loading="lazy";td.appendChild(img);}else{td.textContent=row[c]===null||row[c]===undefined?"":String(row[c]);}tr.appendChild(td);});
+  cfg.cols.forEach(c=>{const td=document.createElement("td");if((key==="products"||key==="classified")&&c==="image_url"&&row[c]){const img=document.createElement("img");img.src=row[c];img.alt=row.name||"Product";img.style.cssText="width:96px;height:96px;object-fit:contain;object-position:center;background:#f3f6fa;border:1px solid #e2e8f0;border-radius:8px;padding:4px";img.loading="lazy";img.style.cursor="zoom-in";img.title="ছবি বড় করে দেখতে চাপ দিন";img.onclick=()=>{const overlay=document.createElement("div");overlay.style.cssText="position:fixed;inset:0;z-index:20000;background:#130b20e8;display:flex;align-items:center;justify-content:center;padding:18px";const big=document.createElement("img");big.src=row[c];big.alt=row.name||"পণ্যের ছবি";big.style.cssText="max-width:min(92vw,900px);max-height:86vh;object-fit:contain;background:white;border-radius:12px;padding:8px";const close=document.createElement("button");close.type="button";close.textContent="✕ বন্ধ";close.style.cssText="position:absolute;top:14px;right:14px;background:white;color:#32125d";close.onclick=()=>overlay.remove();overlay.onclick=e=>{if(e.target===overlay)overlay.remove();};overlay.append(big,close);document.body.appendChild(overlay);};td.appendChild(img);}else{td.textContent=row[c]===null||row[c]===undefined?"":String(row[c]);}tr.appendChild(td);});
 
   if(key==="paid_ads"&&row.status==="pending"){
    const approve=document.createElement("button");approve.textContent="পেমেন্ট যাচাই ও অনুমোদন";approve.style.background="#16834a";approve.onclick=async()=>{if(!confirm("পেমেন্ট হাতে পেয়েছেন এবং রেফারেন্স যাচাই করেছেন?"))return;approve.disabled=true;const x=await db.rpc("admin_review_paid_ad_request",{p_request_id:row.id,p_decision:"approved",p_note:"Payment manually verified by Super Admin"});if(x.error){alert("অনুমোদন হয়নি: "+x.error.message);approve.disabled=false;}else{alert("বিজ্ঞাপন অনুমোদিত হয়েছে।");loadModule(key);}};action.appendChild(approve);
@@ -510,7 +520,14 @@ async function loadModule(key){
   }
   tr.appendChild(action);tbody.appendChild(tr);
  });
- table.appendChild(tbody);const scroll=document.createElement("div");scroll.className="table-scroll";scroll.appendChild(table);rows.replaceChildren(scroll);
+ table.appendChild(tbody);const scroll=document.createElement("div");scroll.className="table-scroll";scroll.appendChild(table);
+ if(key==="products"){
+  const applyProductFilter=()=>{const q=productSearch.value.trim().toLocaleLowerCase();let visible=0;Array.from(tbody.rows).forEach(tr=>{const matchText=!q||tr.dataset.search.includes(q);const matchState=productStatus.value==="all"||tr.dataset.state===productStatus.value;const show=matchText&&matchState;tr.hidden=!show;if(show)visible++;});productCount.textContent=visible+" / "+data.length+"টি পণ্য";};
+  productSearch.addEventListener("input",applyProductFilter);productStatus.addEventListener("change",applyProductFilter);applyProductFilter();
+  const hint=document.createElement("p");hint.style.cssText="font-size:12px;color:#756b83;margin:8px 0";hint.textContent="সব পণ্য একসঙ্গে লোড হয়েছে। ছবি বড় করে দেখতে ছবিতে চাপ দিন; টেবিল মোবাইলে আড়াআড়ি সরানো যাবে।";
+  rows.append(hint);
+ }
+ rows.appendChild(scroll);
 }
 
 function showPending(name){
