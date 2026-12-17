@@ -161,6 +161,8 @@ header p{color:#e9dcff!important}
  <div id="ccHealth" role="status" style="background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;border-radius:10px;padding:10px 12px;font-size:12px;display:none"></div>
  <div class="cc-toolbar"><div><h3>ব্যবসা পরিচালনা</h3><p>যে বিভাগে কাজ করবেন সেটি নির্বাচন করুন</p></div><button class="cc-refresh" type="button" onclick="loadControlSummary()">↻ তথ্য রিফ্রেশ</button></div>
  <div class="cc-actions">
+  <button class="cc-action" type="button" onclick="loadModule('paid_ads')"><span class="cc-icon">📣</span><b>Featured / Paid Ads</b><small>পেমেন্ট যাচাই ও বিজ্ঞাপন অনুমোদন</small><em>Ad Revenue</em></button>
+  <button class="cc-action" type="button" onclick="loadPaidAdPackagesAdmin()"><span class="cc-icon">💰</span><b>বিজ্ঞাপন প্যাকেজ ও মূল্য</b><small>প্যাকেজের দাম ও মেয়াদ পরিবর্তন</small><em>Pricing</em></button>
   <button class="cc-action" type="button" onclick="loadModule('orders')"><span class="cc-icon">🧾</span><b>অর্ডার পরিচালনা</b><small>নতুন অর্ডার, স্ট্যাটাস ও পণ্যের বিবরণ</small><em>Order Center</em></button>
   <button class="cc-action" type="button" onclick="loadModule('classified')"><span class="cc-icon">🚘</span><b>গাড়ি-বাইক ও বিজ্ঞাপন</b><small>যানবাহন ও অন্যান্য বিজ্ঞাপন যাচাই</small><em>Approval</em></button>
   <button class="cc-action" type="button" onclick="loadModule('reviews')"><span class="cc-icon">⭐</span><b>পণ্য রিভিউ</b><small>গ্রাহকের রিভিউ যাচাই ও প্রকাশ</small><em>Reviews</em></button>
