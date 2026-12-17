@@ -1834,8 +1834,26 @@ window.addEventListener("appinstalled", () => {
 });
 
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch(error => console.warn("AutoCare offline support unavailable:", error));
+  let acbRefreshingAfterUpdate = false;
+  const acbHadController = Boolean(navigator.serviceWorker.controller);
+
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (acbHadController && !acbRefreshingAfterUpdate) {
+      acbRefreshingAfterUpdate = true;
+      window.location.reload();
+    }
+  });
+
+  window.addEventListener("load", async () => {
+    try {
+      const registration = await navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" });
+      await registration.update();
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") registration.update().catch(() => {});
+      });
+    } catch (error) {
+      console.warn("AutoCare offline support unavailable:", error);
+    }
   });
 }</script>
 
