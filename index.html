@@ -635,6 +635,39 @@ header[style] h1 img{width:42px!important;height:42px!important;flex:0 0 42px!im
  <div id="vehicleListings" class="product-grid"><div class="product-empty">গাড়ি ও বাইকের বিজ্ঞাপন লোড হচ্ছে...</div></div>
 </section>
 
+<section id="paidAdsHub" style="max-width:1160px;margin:22px auto;padding:0 18px">
+ <div style="background:#fff;border:1px solid #e5daf5;border-radius:18px;padding:18px;box-shadow:0 7px 22px #4c24980c">
+  <h2 style="text-align:left;margin:0 0 7px">📣 Featured ও Business Promotion</h2>
+  <p style="color:#756d86;font-size:13px;margin:0 0 14px">আপনার গাড়ি/বাইক বিজ্ঞাপনকে Featured করুন অথবা ব্যবসার ব্যানার প্রচার করুন। Admin পেমেন্ট যাচাই ও অনুমোদনের পর বিজ্ঞাপন চালু হবে।</p>
+  <div id="publicPaidBusinessAds" class="product-grid"><div class="product-empty">প্রচারমূলক বিজ্ঞাপন লোড হচ্ছে...</div></div>
+  <button type="button" onclick="openPaidAdModal()" style="margin-top:14px;background:#6d35c8">＋ বিজ্ঞাপন প্রচার করুন</button>
+  <button type="button" onclick="loadMyPaidAds()" style="margin:14px 0 0 6px;background:#eee8f8;color:#4c2498">আমার বিজ্ঞাপন</button>
+  <div id="myPaidAdsList" style="margin-top:12px"></div>
+ </div>
+</section>
+<div id="paidAdModal" class="modal" onclick="if(event.target===this)closePaidAdModal()">
+ <div class="modal-box" style="max-width:520px;max-height:92vh;overflow:auto">
+  <button type="button" class="close" onclick="closePaidAdModal()">বন্ধ করুন</button>
+  <h2>বিজ্ঞাপন প্রচার করুন</h2>
+  <p style="font-size:13px;color:#756d86">প্যাকেজ বেছে তথ্য ও পেমেন্ট রেফারেন্স দিন। যাচাইয়ের আগে বিজ্ঞাপন প্রকাশ হবে না।</p>
+  <label>বিজ্ঞাপনের ধরন<select id="paidAdType" onchange="refreshPaidAdForm()" style="width:100%;padding:12px"><option value="vehicle_featured">গাড়ি / বাইক Featured</option><option value="business">Business Banner / Promotion</option></select></label>
+  <div id="paidVehicleChoice" style="margin-top:10px"><label>আপনার অনুমোদিত গাড়ি/বাইক বিজ্ঞাপন<select id="paidVehicleId" style="width:100%;padding:12px"><option value="">বিজ্ঞাপন লোড করুন</option></select></label></div>
+  <div id="paidBusinessFields" hidden>
+   <label>ব্যবসার নাম<input id="paidBusinessName" maxlength="120" placeholder="দোকান / প্রতিষ্ঠানের নাম"></label>
+   <label>বিজ্ঞাপনের শিরোনাম<input id="paidBusinessTitle" maxlength="160" placeholder="যেমন: Engine Oil-এর বিশেষ অফার"></label>
+   <label>বিস্তারিত<textarea id="paidBusinessDescription" maxlength="1500" rows="3" placeholder="আপনার অফার বা সার্ভিসের বিবরণ"></textarea></label>
+   <label>Website / Facebook Link (ঐচ্ছিক)<input id="paidBusinessUrl" type="url" maxlength="500" placeholder="https://..."></label>
+   <label>ব্যানার / বিজ্ঞাপনের ছবি<input id="paidBusinessImage" type="file" accept="image/jpeg,image/png,image/webp"></label>
+  </div>
+  <label>যোগাযোগ নম্বর<input id="paidAdPhone" inputmode="tel" maxlength="30" placeholder="01XXXXXXXXX"></label>
+  <label>প্যাকেজ<select id="paidAdPackage" style="width:100%;padding:12px" onchange="showPaidPackagePrice()"></select></label>
+  <p id="paidAdPrice" style="font-weight:800;color:#6d35c8"></p>
+  <label>পেমেন্ট মাধ্যম<select id="paidAdMethod" style="width:100%;padding:12px"><option>bKash</option><option>Nagad</option><option>Bank Transfer</option></select></label>
+  <label>Transaction ID / Payment Reference<input id="paidAdReference" maxlength="100" required placeholder="পেমেন্টের TrxID লিখুন"></label>
+  <button type="button" class="full" onclick="submitPaidAdRequest()">পেমেন্ট তথ্যসহ অনুরোধ জমা দিন</button>
+  <p id="paidAdMessage" role="status"></p>
+ </div>
+</div>
 
 
 <details class="account-menu" id="accountMenu" hidden>
@@ -2199,5 +2232,80 @@ function acbOpenPanel(id,action){
 })();
 </script>
 
+<script>
+
+let acbPaidAdPackages=[];
+function closePaidAdModal(){document.getElementById("paidAdModal").style.display="none";}
+async function openPaidAdModal(){
+ const {data:{user}}=await db.auth.getUser();
+ if(!user){alert("বিজ্ঞাপন প্রচার করতে আগে Customer / Seller / Garage Login করুন।");return;}
+ document.getElementById("paidAdModal").style.display="flex";
+ document.getElementById("paidAdMessage").textContent="";
+ await refreshPaidAdForm();
+}
+async function refreshPaidAdForm(){
+ const type=document.getElementById("paidAdType").value;
+ document.getElementById("paidVehicleChoice").hidden=type!=="vehicle_featured";
+ document.getElementById("paidBusinessFields").hidden=type!=="business";
+ const {data,error}=await db.from("acb_ad_packages").select("id,ad_type,name,price,duration_days").eq("active",true).eq("ad_type",type).order("sort_order");
+ const select=document.getElementById("paidAdPackage");select.replaceChildren();
+ if(error){document.getElementById("paidAdMessage").textContent="প্যাকেজ লোড হয়নি: "+error.message;return;}
+ acbPaidAdPackages=data||[];
+ acbPaidAdPackages.forEach(p=>select.add(new Option(p.name+" — ৳"+Number(p.price).toLocaleString("en-BD")+" / "+p.duration_days+" দিন",p.id)));
+ showPaidPackagePrice();
+ if(type==="vehicle_featured")await loadPaidVehicleChoices();
+}
+function showPaidPackagePrice(){const p=acbPaidAdPackages.find(x=>x.id===document.getElementById("paidAdPackage").value);document.getElementById("paidAdPrice").textContent=p?"প্যাকেজ মূল্য: ৳"+Number(p.price).toLocaleString("en-BD")+" · মেয়াদ "+p.duration_days+" দিন":"সক্রিয় প্যাকেজ নেই";}
+async function loadPaidVehicleChoices(){
+ const select=document.getElementById("paidVehicleId");select.replaceChildren(new Option("বিজ্ঞাপন নির্বাচন করুন",""));
+ const {data,error}=await db.rpc("acb_list_my_classified_ads");
+ if(error){select.add(new Option("বিজ্ঞাপন লোড হয়নি",""));return;}
+ (data||[]).filter(x=>String(x.listing_type||"").includes("গাড়ি/বাইক")||String(x.category||"").includes("গাড়ি/বাইক")).forEach(x=>select.add(new Option(x.name+" — ৳"+Number(x.price).toLocaleString("en-BD"),x.id)));
+}
+async function submitPaidAdRequest(){
+ const msg=document.getElementById("paidAdMessage"),type=document.getElementById("paidAdType").value,packageId=document.getElementById("paidAdPackage").value,p=acbPaidAdPackages.find(x=>x.id===packageId);
+ const {data:{user},error:userError}=await db.auth.getUser();
+ if(userError||!user){msg.textContent="আগে Login করুন।";return;}
+ if(!p){msg.textContent="সক্রিয় প্যাকেজ নির্বাচন করুন।";return;}
+ const phone=document.getElementById("paidAdPhone").value.trim(),reference=document.getElementById("paidAdReference").value.trim();
+ if(!phone||!reference){msg.textContent="মোবাইল নম্বর ও Transaction ID দিন।";return;}
+ const payload={seller_user_id:user.id,ad_type:type,package_id:p.id,amount:p.price,payment_method:document.getElementById("paidAdMethod").value,payment_reference:reference,contact_phone:phone,title:"",description:""};
+ if(type==="vehicle_featured"){
+  const id=document.getElementById("paidVehicleId").value;if(!id){msg.textContent="নিজের গাড়ি/বাইক বিজ্ঞাপন নির্বাচন করুন।";return;}
+  payload.vehicle_product_id=id;payload.title="Vehicle Featured Request";
+ }else{
+  const businessName=document.getElementById("paidBusinessName").value.trim(),title=document.getElementById("paidBusinessTitle").value.trim(),description=document.getElementById("paidBusinessDescription").value.trim(),url=document.getElementById("paidBusinessUrl").value.trim(),file=document.getElementById("paidBusinessImage").files[0];
+  if(!businessName||!title||!description||!file){msg.textContent="ব্যবসার নাম, শিরোনাম, বিবরণ ও ব্যানার ছবি দিন।";return;}
+  if(!file.type.match(/^image\/(jpeg|png|webp)$/)||file.size>5*1024*1024){msg.textContent="JPG, PNG বা WebP ছবি সর্বোচ্চ ৫ MB হতে হবে।";return;}
+  msg.textContent="ছবি আপলোড হচ্ছে...";
+  const path=user.id+"/paid-ad-"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const up=await db.storage.from("product-images").upload(path,file,{upsert:false,contentType:file.type});
+  if(up.error){msg.textContent="ছবি আপলোড হয়নি: "+up.error.message;return;}
+  payload.business_name=businessName;payload.title=title;payload.description=description;payload.target_url=url||null;payload.image_url=db.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+ }
+ msg.textContent="অনুরোধ জমা হচ্ছে...";
+ const {error}=await db.from("acb_paid_ad_requests").insert(payload);
+ if(error){msg.textContent="অনুরোধ জমা হয়নি: "+error.message;return;}
+ msg.textContent="অনুরোধ জমা হয়েছে। Admin পেমেন্ট যাচাই ও অনুমোদন করলে বিজ্ঞাপন চালু হবে।";
+ await loadMyPaidAds();
+}
+async function loadMyPaidAds(){
+ const host=document.getElementById("myPaidAdsList");host.textContent="আপনার বিজ্ঞাপন আনা হচ্ছে...";
+ const {data:{user}}=await db.auth.getUser();if(!user){host.textContent="আগে Login করুন।";return;}
+ const {data,error}=await db.from("acb_paid_ad_requests").select("id,ad_type,title,amount,status,payment_method,payment_reference,created_at,expires_at").eq("seller_user_id",user.id).order("created_at",{ascending:false}).limit(30);
+ if(error){host.textContent="তথ্য আনা যায়নি: "+error.message;return;}
+ host.replaceChildren();if(!data?.length){host.textContent="এখনো কোনো Paid Ad অনুরোধ নেই।";return;}
+ data.forEach(r=>{const card=document.createElement("div");card.style.cssText="background:#f8f5ff;border:1px solid #e7def4;border-radius:10px;padding:11px;margin:8px 0";const b=document.createElement("b");b.textContent=(r.ad_type==="business"?"Business Ad":"Vehicle Featured")+" · ৳"+Number(r.amount).toLocaleString("en-BD");const p=document.createElement("p");p.textContent="অবস্থা: "+r.status+" · পেমেন্ট: "+r.payment_method+" · Ref: "+r.payment_reference;const d=document.createElement("small");d.textContent=r.expires_at?"মেয়াদ শেষ: "+new Date(r.expires_at).toLocaleString("bn-BD"):"অনুমোদনের অপেক্ষায়";card.append(b,p,d);host.append(card);});
+}
+async function loadPublicPaidBusinessAds(){
+ const host=document.getElementById("publicPaidBusinessAds");if(!host||!db)return;
+ const {data,error}=await db.rpc("public_list_paid_business_ads");
+ if(error){host.textContent="প্রচারমূলক বিজ্ঞাপন এখন লোড করা যাচ্ছে না।";console.warn(error);return;}
+ host.replaceChildren();if(!data?.length){const e=document.createElement("div");e.className="product-empty";e.textContent="এখনো কোনো অনুমোদিত Business Promotion নেই।";host.append(e);return;}
+ data.forEach(ad=>{const card=document.createElement("article");card.className="product-card";if(ad.image_url){const img=document.createElement("img");img.src=ad.image_url;img.alt=ad.title;img.loading="lazy";card.append(img);}const info=document.createElement("div");info.className="product-info";const label=document.createElement("small");label.textContent="SPONSORED · "+(ad.package_name||"");const h=document.createElement("h3");h.textContent=ad.title;const business=document.createElement("b");business.textContent=ad.business_name||"Business";const desc=document.createElement("p");desc.textContent=ad.description||"";info.append(label,h,business,desc);if(ad.target_url){const link=document.createElement("a");link.href=ad.target_url;link.target="_blank";link.rel="noopener";link.textContent="বিস্তারিত দেখুন";info.append(link);}else{const call=document.createElement("a");call.href="tel:"+ad.contact_phone;call.textContent="যোগাযোগ করুন";info.append(call);}card.append(info);host.append(card);});
+}
+window.addEventListener("load",()=>{loadPublicPaidBusinessAds();});
+
+</script>
 </body>
 </html>
