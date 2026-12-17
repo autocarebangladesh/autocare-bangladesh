@@ -35,3 +35,24 @@ Expected after D1 is connected: health returns `database: connected`; catalogue 
 - No customer, seller, garage, payment, or order data.
 - No changes to `main`, Vercel, DNS, Supabase, or Ride BD tables.
 - These endpoints are a test-only read-only slice, not production-ready commerce or authentication.
+
+## Guest order intake prototype (POST)
+
+A test-only endpoint is now included at `POST /api/guest-orders`. It requires the isolated D1 binding and uses the server-side catalogue price.
+
+Example JSON body:
+
+```json
+{
+  "customerName": "Test Customer",
+  "customerPhone": "01700000000",
+  "deliveryAddress": "Synthetic test address, Dhaka",
+  "customerNote": "Test order only",
+  "productId": "test-product-engine-oil-001",
+  "quantity": 1
+}
+```
+
+The endpoint validates fields, applies a per-minute rate limit using a SHA-256 hash of the platform client address, checks that the product is active and not archived, calculates the amount from the D1 product price, and returns a one-time tracking token. The raw client address and token are not stored.
+
+**Important limitations:** this prototype accepts one product per order; it checks available stock but does not reserve or decrement inventory. An admin must recheck stock before confirming. It is not connected to the website UI, admin dashboard, payment gateway, or production Supabase. It has not been deployed or load/security tested. Do not use real customer data or enable live ordering from this endpoint.
