@@ -672,7 +672,8 @@ header[style] h1 img{width:42px!important;height:42px!important;flex:0 0 42px!im
 <input id="sellerProductPhone" inputmode="tel" placeholder="যোগাযোগের মোবাইল নম্বর">
 <textarea id="sellerProductDescription" placeholder="পণ্যের বিস্তারিত বিবরণ" style="width:100%;min-height:85px;padding:12px;border:1px solid #bbb;border-radius:7px"></textarea>
 <label style="display:block;margin-top:10px">পণ্যের ছবি (ঐচ্ছিক)<input id="sellerProductImage" type="file" accept="image/*"></label>
-<button class="full" onclick="submitSellerProduct()">পণ্য জমা দিন</button>
+<label style="display:flex;gap:9px;align-items:flex-start;background:#f4effb;border:1px solid #d9c8ef;border-radius:9px;padding:10px;margin:12px 0;font-size:13px"><input id="sellerCommissionTerms" type="checkbox" style="margin-top:3px"><span>আমি সম্মত হচ্ছি: প্রতিটি Delivered অর্ডারে নির্ধারিত কমিশন দিতে হবে। কমিশন বকেয়া হলে ৭ দিনের সময়ের পর নতুন অর্ডার সাময়িক বন্ধ হতে পারে। বকেয়া পরিশোধ ও Admin যাচাইয়ের পর অর্ডার চালু হবে।</span></label>
+<button class="full" onclick="submitSellerProduct()">নিয়মে সম্মতি দিয়ে পণ্য জমা দিন</button>
 <button class="full close" onclick="document.getElementById('sellerProductModal').style.display='none'">বন্ধ করুন</button>
 <p id="sellerProductMessage"></p>
 </div></div>
@@ -995,6 +996,7 @@ async function submitSellerProduct(){
  const phone=document.getElementById("sellerProductPhone").value.trim();
  const description=document.getElementById("sellerProductDescription").value.trim();
  const file=document.getElementById("sellerProductImage").files[0];
+ if(!document.getElementById("sellerCommissionTerms").checked){msg.textContent="পণ্য জমা দিতে কমিশনের নিয়মে সম্মতি দিন।";return;}
  if(!name||!category||!Number.isFinite(price)||price<=0||!Number.isInteger(stock)||stock<0||!district||!phone||!description){
   msg.textContent="সব তথ্য সঠিকভাবে পূরণ করুন।";return;
  }
@@ -1003,6 +1005,9 @@ async function submitSellerProduct(){
  }
  const {data:{user},error:userError}=await db.auth.getUser();
  if(userError||!user){msg.textContent="আগে Seller Login করুন।";return;}
+ msg.textContent="কমিশনের নিয়মে সম্মতি সংরক্ষণ হচ্ছে...";
+ const termsResult=await db.rpc("seller_accept_commission_terms");
+ if(termsResult.error){msg.textContent="সম্মতি সংরক্ষণ হয়নি: "+termsResult.error.message;return;}
  msg.textContent="পণ্য জমা হচ্ছে...";
  let imageUrl="";
  if(file){
@@ -1033,6 +1038,7 @@ async function submitSellerProduct(){
  document.getElementById("sellerProductPhone").value="";
  document.getElementById("sellerProductDescription").value="";
  document.getElementById("sellerProductImage").value="";
+ document.getElementById("sellerCommissionTerms").checked=false;
  loadSellerWorkspace();
 }
 function renderRoleDashboardMenu(role){
@@ -1110,6 +1116,44 @@ async function loadSellerWorkspace(){
   detail.textContent="মোট অর্ডার: "+s.order_count+" | মোট বিক্রি: ৳"+Number(s.total_sales).toLocaleString("en-BD")+" | Delivered: ৳"+Number(s.delivered_sales).toLocaleString("en-BD")+" | চলমান: ৳"+Number(s.pending_sales).toLocaleString("en-BD")+" | বকেয়া কমিশন: ৳"+Number(s.pending_commission).toLocaleString("en-BD")+" | পরিশোধিত কমিশন: ৳"+Number(s.paid_commission).toLocaleString("en-BD");
   box.appendChild(detail);host.appendChild(box);
  }
+
+ const commissionPanel=document.createElement("section");
+ commissionPanel.style.cssText="background:#fff;border:1px solid #d9c8ef;border-radius:12px;padding:14px;margin:12px 0";
+ const commissionHead=document.createElement("h3");commissionHead.textContent="💰 কমিশন ও বকেয়া";commissionPanel.appendChild(commissionHead);
+ const [accountResult,commissionRows]=await Promise.all([db.rpc("seller_get_commission_account"),db.rpc("seller_list_my_commissions")]);
+ if(accountResult.error){const e=document.createElement("p");e.textContent="কমিশন হিসাব আনা যায়নি: "+accountResult.error.message;commissionPanel.appendChild(e);}
+ else if(accountResult.data&&accountResult.data.length){
+  const a=accountResult.data[0],summary=document.createElement("p");
+  summary.textContent="বকেয়া: ৳"+Number(a.pending_amount||0).toLocaleString("en-BD")+" | মেয়াদোত্তীর্ণ: ৳"+Number(a.overdue_amount||0).toLocaleString("en-BD")+" | পরিশোধিত: ৳"+Number(a.paid_amount||0).toLocaleString("en-BD")+" | পরিশোধের সময়: "+a.grace_period_days+" দিন";
+  commissionPanel.appendChild(summary);
+  if(!a.terms_accepted_at){
+   const notice=document.createElement("p");notice.textContent="নতুন অর্ডার ও পণ্য প্রকাশের জন্য কমিশন নীতিমালায় সম্মতি প্রয়োজন।";commissionPanel.appendChild(notice);
+   const accept=document.createElement("button");accept.textContent="কমিশন নীতিমালায় সম্মতি দিন";
+   accept.onclick=async()=>{accept.disabled=true;const x=await db.rpc("seller_accept_commission_terms");if(x.error){alert(x.error.message);accept.disabled=false;}else loadSellerWorkspace();};
+   commissionPanel.appendChild(accept);
+  }
+  if(a.order_blocked&&a.terms_accepted_at){const warn=document.createElement("p");warn.style.cssText="color:#a12626;font-weight:700";warn.textContent="আপনার কমিশন মেয়াদোত্তীর্ণ। বকেয়া পরিশোধ ও Admin যাচাই না হওয়া পর্যন্ত নতুন অর্ডার সাময়িক বন্ধ থাকবে।";commissionPanel.appendChild(warn);}
+ }
+ if(commissionRows.error){const e=document.createElement("p");e.textContent="কমিশনের তালিকা আনা যায়নি: "+commissionRows.error.message;commissionPanel.appendChild(e);}
+ else {
+  const pending=(commissionRows.data||[]).filter(x=>x.status==="pending");
+  if(pending.length){
+   const hint=document.createElement("p");hint.textContent="যে কমিশনগুলো পরিশোধ করেছেন সেগুলো নির্বাচন করে পেমেন্ট যাচাইয়ের অনুরোধ পাঠান।";commissionPanel.appendChild(hint);
+   const selected=[];
+   pending.forEach(x=>{const label=document.createElement("label");label.style.cssText="display:flex;gap:8px;padding:7px 0;border-bottom:1px solid #eee";
+    const cb=document.createElement("input");cb.type="checkbox";cb.value=x.id;cb.onchange=()=>{if(cb.checked)selected.push(x.id);else{const i=selected.indexOf(x.id);if(i>=0)selected.splice(i,1);}};
+    const text=document.createElement("span");text.textContent="অর্ডার "+x.order_id.slice(0,8)+" — ৳"+Number(x.commission_amount).toLocaleString("en-BD")+" — শেষ তারিখ "+new Date(x.due_at).toLocaleDateString("bn-BD");
+    label.append(cb,text);commissionPanel.appendChild(label);
+   });
+   const method=document.createElement("select");["bKash","Nagad","Bank Transfer","Cash"].forEach(v=>method.add(new Option(v,v)));
+   const reference=document.createElement("input");reference.placeholder="Transaction ID / রেফারেন্স (ঐচ্ছিক)";reference.style.cssText="width:100%;padding:10px;margin:8px 0";
+   const pay=document.createElement("button");pay.textContent="নির্বাচিত কমিশনের পেমেন্ট যাচাইয়ের অনুরোধ";
+   pay.onclick=async()=>{if(!selected.length){alert("কমিশন নির্বাচন করুন।");return;}pay.disabled=true;const x=await db.rpc("seller_request_commission_payment",{p_commission_ids:selected,p_method:method.value,p_reference:reference.value.trim()});if(x.error){alert("অনুরোধ পাঠানো যায়নি: "+x.error.message);pay.disabled=false;}else{alert("পেমেন্ট যাচাইয়ের অনুরোধ Admin-এর কাছে পাঠানো হয়েছে।");loadSellerWorkspace();}};
+   commissionPanel.append(method,reference,pay);
+  }else{const empty=document.createElement("p");empty.textContent="এখন কোনো বকেয়া কমিশন নেই।";commissionPanel.appendChild(empty);}
+ }
+ host.appendChild(commissionPanel);
+
  const productTitle=document.createElement("h3");productTitle.id="sellerProductsSection";productTitle.textContent="আমার পণ্য";
  host.appendChild(productTitle);
  if(!productsResult.data||!productsResult.data.length){
