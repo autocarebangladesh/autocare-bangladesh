@@ -586,7 +586,10 @@ header[style] h1 img{width:42px!important;height:42px!important;flex:0 0 42px!im
  <button type="button" data-category="গাড়ির পার্টস"><span>🚘</span><b>কার পার্টস</b></button>
  <button type="button" data-category="কার এক্সেসরিজ"><span>🚗</span><b>কার এক্সেসরিজ</b></button>
  <button type="button" data-category="ইঞ্জিন অয়েল"><span>🛢️</span><b>ইঞ্জিন অয়েল</b></button>
- <button type="button" data-category="টায়ার ও ব্যাটারি"><span>🛞</span><b>টায়ার</b></button>
+ <button type="button" data-category="টায়ার"><span>🛞</span><b>টায়ার ও টিউব</b></button>
+ <button type="button" data-category="ব্যাটারি"><span>🔋</span><b>ব্যাটারি</b></button>
+ <button type="button" data-category="কার কেয়ার"><span>✨</span><b>কার কেয়ার</b></button>
+ <button type="button" data-category="টুলস ও গ্যারেজ ইকুইপমেন্ট"><span>🧰</span><b>টুলস ও গ্যারেজ ইকুইপমেন্ট</b></button>
  <button type="button" data-category="গ্যারেজ সার্ভিস" aria-label="গ্যারেজ সার্ভিস"><span class="acb-garage-logo" aria-hidden="true"><svg viewBox="0 0 96 64" role="img" xmlns="http://www.w3.org/2000/svg"><path d="M9 29 48 7l39 22v28H9z" fill="#f4edff" stroke="#6422b8" stroke-width="4" stroke-linejoin="round"/><path d="M19 30 48 14l29 16" fill="none" stroke="#9b5de5" stroke-width="3"/><path d="M22 34h52v23H22z" fill="#fff" stroke="#6422b8" stroke-width="3"/><path d="M29 39h38v18H29z" fill="#e7d7ff"/><path d="M35 57V43h26v14" fill="none" stroke="#6422b8" stroke-width="2"/><path d="M10 14 15 8l8 4-3 8-8 1z" fill="#f4b942" stroke="#6422b8" stroke-width="2"/><path d="m77 8 7-5 7 7-5 7-8-2z" fill="#f4b942" stroke="#6422b8" stroke-width="2"/><path d="M38 49h20" stroke="#6422b8" stroke-width="2" stroke-linecap="round"/></svg></span><b>গ্যারেজ</b></button>
  <button type="button" data-category="টুলস ও এক্সেসরিজ"><span>🧰</span><b>অন্যান্য</b></button>
 </section>
@@ -743,7 +746,7 @@ header[style] h1 img{width:42px!important;height:42px!important;flex:0 0 42px!im
 <h2>নতুন পণ্য জমা দিন</h2>
 <p style="font-size:13px;color:#555">শুধু অনুমোদিত Seller জমা দিতে পারবেন। Admin অনুমোদনের পর পণ্য প্রকাশ হবে।</p>
 <input id="sellerProductName" placeholder="পণ্যের নাম">
-<label>ক্যাটাগরি<select id="sellerProductCategory" onchange="updateSellerProductOptions()" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><option value="">ক্যাটাগরি নির্বাচন করুন</option><option value="Engine Oil">ইঞ্জিন অয়েল</option><option value="Bike Parts">বাইক পার্টস</option><option value="Bike Accessories">বাইক এক্সেসরিজ</option><option value="Car Parts">কার পার্টস</option><option value="Car Accessories">কার এক্সেসরিজ</option><option value="Tyre">টায়ার</option><option value="Garage">গ্যারেজ</option><option value="Other">অন্যান্য</option></select></label>
+<label>ক্যাটাগরি<select id="sellerProductCategory" onchange="updateSellerProductOptions()" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><option value="">ক্যাটাগরি নির্বাচন করুন</option><option value="Engine Oil">ইঞ্জিন অয়েল</option><option value="Bike Parts">বাইক পার্টস</option><option value="Bike Accessories">বাইক এক্সেসরিজ</option><option value="Car Parts">কার পার্টস</option><option value="Car Accessories">কার এক্সেসরিজ</option><option value="Car Care Products">কার কেয়ার প্রোডাক্টস</option><option value="Tyre">টায়ার ও টিউব</option><option value="Battery">ব্যাটারি</option><option value="Tools & Garage Equipment">টুলস ও গ্যারেজ ইকুইপমেন্ট</option><option value="Garage">গ্যারেজ</option><option value="Other">অন্যান্য</option></select></label>
 <label>ব্র্যান্ড<select id="sellerProductBrand" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><option value="">ব্র্যান্ড নির্বাচন করুন</option></select></label>
 <label>সাব-ক্যাটাগরি<input id="sellerProductSubcategory" placeholder="যেমন: Engine Oil Filter / Brake Pad"></label>
 <div id="sellerVehicleFields" style="display:none"><input id="sellerProductVehicleBrand" placeholder="গাড়ি / বাইকের ব্র্যান্ড"><input id="sellerProductVehicleModel" placeholder="গাড়ি / বাইকের মডেল"></div>
@@ -967,9 +970,12 @@ function acbCategoryMatches(product, category){
   "গাড়ির পার্টস":["গাড়ির পার্টস","কার পার্টস","car parts","car","automobile"],
   "কার এক্সেসরিজ":["কার এক্সেসরিজ","car accessories","car accessory","গাড়ির এক্সেসরিজ","seat cover","floor mat","car cover","dashboard","car perfume","car charger","car camera","car light","wiper"],
   "ইঞ্জিন অয়েল":["ইঞ্জিন অয়েল","engine oil","oil","lubricant","lubricants"],
-  "টায়ার ও ব্যাটারি":["টায়ার ও ব্যাটারি","টায়ার","tyre","tire","battery"],
+  "টায়ার":["টায়ার","টায়ার ও টিউব","tyre","tire","tube","tubes"],
+  "ব্যাটারি":["ব্যাটারি","battery","batteries"],
+  "কার কেয়ার":["কার কেয়ার","car care","car care products","car polish","car shampoo","wax","cleaner","detailing"],
+  "টুলস ও গ্যারেজ ইকুইপমেন্ট":["টুলস ও গ্যারেজ ইকুইপমেন্ট","tools & garage equipment","garage tools","workshop tools","tool kit","compressor","jack"],
   "গ্যারেজ সার্ভিস":["গ্যারেজ সার্ভিস","garage service","garage"],
-  "টুলস ও এক্সেসরিজ":["টুলস ও এক্সেসরিজ","অন্যান্য","other","accessories","tools"]
+  "টুলস ও এক্সেসরিজ":["টুলস ও এক্সেসরিজ","অন্যান্য","other","tools"]
  };
  const hay=[product.category,product.subcategory,product.name,product.brand,product.description].map(v=>String(v||"").toLowerCase()).join(" ");
  return (aliases[category]||[category]).some(term=>hay.includes(term.toLowerCase()));
@@ -1137,7 +1143,10 @@ function updateSellerProductOptions(){
   "Bike Accessories":["Studds","Steelbird","LS2","Axor","Rynox","Universal","অন্যান্য"],
   "Car Parts":["Toyota","Honda","Nissan","Mitsubishi","Hyundai","অন্যান্য"],
   "Car Accessories":["3M","Bosch","Philips","Osram","Toyota","Honda","Universal","অন্যান্য"],
+  "Car Care Products":["3M","Turtle Wax","Meguiar's","Sonax","Formula 1","অন্যান্য"],
   "Tyre":["MRF","CEAT","Bridgestone","Michelin","অন্যান্য"],
+  "Battery":["Hamko","Rahimafrooz","Volvo","GS","Amaron","অন্যান্য"],
+  "Tools & Garage Equipment":["Bosch","Makita","Stanley","Ingco","Total Tools","অন্যান্য"],
   "Garage":["General Service","Engine Service","AC Service","অন্যান্য"],
   "Other":["অন্যান্য"]
  };
@@ -1145,7 +1154,7 @@ function updateSellerProductOptions(){
  sel.replaceChildren(new Option("ব্র্যান্ড নির্বাচন করুন",""));
  (brands[cat]||[]).forEach(x=>sel.add(new Option(x,x)));
  document.getElementById("sellerOilFields").style.display=cat==="Engine Oil"?"block":"none";
- document.getElementById("sellerVehicleFields").style.display=["Bike Parts","Bike Accessories","Car Parts","Car Accessories"].includes(cat)?"block":"none";
+ document.getElementById("sellerVehicleFields").style.display=["Bike Parts","Bike Accessories","Car Parts","Car Accessories","Car Care Products","Tyre","Battery"].includes(cat)?"block":"none";
 }
 function openSellerProductForm(){
  document.getElementById("sellerProductModal").style.display="flex";
