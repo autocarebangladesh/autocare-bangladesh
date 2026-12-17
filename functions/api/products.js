@@ -26,10 +26,9 @@ export async function onRequestGet({ request, env }) {
   }
 
   if (search) {
-    // Escape SQL LIKE wildcards so user input is treated literally.
-    const escaped = search.replace(/[\\%_]/g, "\\$&");
-    clauses.push("(name LIKE ? ESCAPE '\\\\' OR description LIKE ? ESCAPE '\\\\')");
-    values.push("%" + escaped + "%", "%" + escaped + "%");
+    // All user values are bound parameters; no SQL is interpolated from input.
+    clauses.push("(name LIKE ? OR description LIKE ?)");
+    values.push("%" + search + "%", "%" + search + "%");
   }
 
   values.push(limit);
