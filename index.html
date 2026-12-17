@@ -230,20 +230,6 @@ footer{background:#102b46}
 </div>
 </details>
 
-<h2>আমাদের ক্যাটাগরি</h2>
-
-<div class="categories" id="categoryButtons">
-<button class="category" type="button" data-category="বাইক পার্টস">🏍️ বাইক পার্টস</button>
-<button class="category" type="button" data-category="গাড়ির পার্টস">🚗 গাড়ির পার্টস</button>
-<button class="category" type="button" data-category="ইঞ্জিন অয়েল">🛢️ ইঞ্জিন অয়েল</button>
-<button class="category" type="button" data-category="টায়ার ও ব্যাটারি">🛞 টায়ার ও ব্যাটারি</button>
-<button class="category" type="button" data-category="গ্যারেজ সার্ভিস">🔧 গ্যারেজ সার্ভিস</button>
-<button class="category" type="button" data-category="গাড়ি ও বাইক">🚘 গাড়ি ও বাইক</button>
-<button class="category" type="button" data-category="টুলস ও এক্সেসরিজ">🧰 টুলস ও এক্সেসরিজ</button>
-<button class="category" type="button" data-category="কার ওয়াশ">🧽 কার ওয়াশ</button>
-<button class="category category-all" type="button" data-category="">সব পণ্য দেখুন</button>
-</div>
-
 <section style="margin:20px 0;background:#eaf3fb;padding:16px;border-radius:12px">
 <h2 style="margin:0 0 8px">AutoCare বিজ্ঞাপন মার্কেটপ্লেস</h2>
 <p style="text-align:center;font-size:14px">পণ্য বা সার্ভিসের বিজ্ঞাপন দিন। Admin অনুমোদনের পর সবাই দেখতে পাবেন।</p>
@@ -477,7 +463,7 @@ function setProductCategory(category){
  selectedProductCategory=category||"";
  const search=document.getElementById("search");
  search.value=selectedProductCategory;
- document.querySelectorAll("#categoryButtons [data-category]").forEach(button=>{
+ document.querySelectorAll(".acb-quick-categories [data-category]").forEach(button=>{
   const active=button.dataset.category===selectedProductCategory;
   button.style.outline=active?"2px solid #0875c9":"none";
   button.setAttribute("aria-pressed",active?"true":"false");
@@ -488,10 +474,6 @@ function setProductCategory(category){
 }
 document.querySelector(".acb-quick-categories")?.addEventListener("click",event=>{
  const button=event.target.closest("button[data-category]");
- if(button)setProductCategory(button.dataset.category);
-});
-document.getElementById("categoryButtons").addEventListener("click",event=>{
- const button=event.target.closest("[data-category]");
  if(button)setProductCategory(button.dataset.category);
 });
 function openProductDetails(productId){
