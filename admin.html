@@ -20,6 +20,53 @@ button{border:0;border-radius:7px;padding:11px 15px;background:#0875c9;color:whi
 .status{margin-top:14px;padding:12px;background:#fff8e7;border-radius:8px;font-size:13px;line-height:1.5}
 #message{font-size:14px;line-height:1.5;margin-top:12px}
 @media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}}
+
+/* Premium Admin Dashboard refresh — presentation only */
+:root{--admin-ink:#21133b;--admin-purple:#5b2ca0;--admin-purple-dark:#402078;--admin-soft:#f5f1fb;--admin-line:#e8e1f1;--admin-muted:#756b83}
+body{font-family:Inter,"Noto Sans Bengali",system-ui,Arial,sans-serif;background:#f7f5fa;color:var(--admin-ink)}
+header{position:sticky;top:0;z-index:50;background:linear-gradient(110deg,#32165f,#6336a6 62%,#7850b9);padding:15px max(18px,calc((100vw - 1220px)/2));box-shadow:0 5px 22px #32165f25}
+header h1{font-size:20px;letter-spacing:.1px}header p{color:#e8dcf8}
+.wrap{max-width:1240px;padding:22px 20px 50px}
+.welcome{position:relative;overflow:hidden;background:linear-gradient(120deg,#fff,#f6f0ff);border:1px solid #e7dcf5;border-radius:18px;padding:23px 24px;margin-bottom:20px;box-shadow:0 8px 28px #3f21600a}
+.welcome:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;right:-55px;top:-85px;background:#eadcfb;opacity:.65}
+.welcome h2{color:#3f2072;font-size:23px}
+#identity{color:#665a75;font-size:13px}
+#message{position:relative;z-index:1;color:#16834a}
+.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.tile{position:relative;min-height:132px;border:1px solid var(--admin-line);border-radius:16px;padding:18px;background:#fff;box-shadow:0 4px 15px #29134208;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.tile:hover{transform:translateY(-3px);border-color:#c9b2e7;box-shadow:0 12px 28px #39205c16}
+.tile strong{font-size:15px;color:#402078;line-height:1.5;margin-bottom:7px}
+.tile span{display:block;min-height:32px;font-size:12px;line-height:1.5;color:var(--admin-muted)}
+.tile button{width:100%;margin-top:13px;border-radius:9px;background:#f1eafb;color:#4c2582;font-weight:700;padding:10px 12px}
+.tile button:hover{background:#5b2ca0;color:#fff}
+.header-menu>button{background:#fff;color:#4c2582;border:0;border-radius:10px}
+.header-menu-list{border:1px solid var(--admin-line);border-radius:14px;box-shadow:0 14px 38px #1c10352b}
+.header-menu-list button{padding:11px 12px;border-radius:8px;background:#fff;color:#39205f}
+.header-menu-list button:hover{background:#f2eafb}
+.header-menu-list .menu-logout{background:#fff0f0;color:#a12626}
+.panel{border:1px solid var(--admin-line);border-radius:16px;padding:20px;box-shadow:0 6px 20px #29134208}
+.panel h3{color:#402078;font-size:19px}
+.panel button{border-radius:9px}
+.panel input,.panel select,.panel textarea{max-width:100%;border:1px solid #d9cfe5;border-radius:9px;padding:10px;font:inherit}
+.panel table{min-width:760px}
+.panel th{background:#f3edfa;color:#432276;font-weight:700}
+.panel td,.panel th{padding:11px 10px;border-bottom:1px solid #eee8f4}
+.status{background:#f1eafb;color:#4d3670;border:1px solid #e5d8f4;border-radius:12px}
+@media(max-width:950px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){
+ header{padding:13px 14px}header h1{font-size:18px}
+ .wrap{padding:14px 12px 36px}
+ .welcome{padding:18px;border-radius:15px}.welcome h2{font-size:19px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .tile{min-height:128px;padding:13px;border-radius:13px}
+ .tile strong{font-size:13px}.tile span{font-size:11px;min-height:34px}
+ .tile button{font-size:12px;padding:9px 7px;margin-top:10px}
+ .panel{padding:13px;border-radius:13px}
+ .panel table{min-width:680px}
+ .header-menu-list{width:min(285px,calc(100vw - 28px));right:0}
+}
+@media(max-width:360px){.grid{grid-template-columns:1fr}.tile{min-height:unset}}
+
 </style>
 </head>
 <body>
@@ -28,6 +75,10 @@ button{border:0;border-radius:7px;padding:11px 15px;background:#0875c9;color:whi
 </div></div></header>
 <main class="wrap">
 <section class="welcome"><h2 style="margin:0 0 7px">স্বাগতম, Super Admin</h2><div id="identity">আপনার অ্যাকাউন্ট যাচাই করা হচ্ছে...</div><div id="message"></div></section>
+<section class="admin-tools" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 13px">
+ <div><h2 style="margin:0;color:#402078;font-size:19px">কন্ট্রোল প্যানেল</h2><p style="margin:4px 0 0;color:#756b83;font-size:12px">যে বিভাগ পরিচালনা করতে চান, সেটি নির্বাচন করুন</p></div>
+ <input id="adminModuleSearch" type="search" placeholder="বিভাগ খুঁজুন..." aria-label="বিভাগ খুঁজুন" style="width:min(100%,300px);padding:12px 14px;border:1px solid #ded3eb;border-radius:11px;background:#fff;font:inherit">
+</section>
 <section class="grid">
 <div class="tile"><strong>👤 Profile</strong><span>Super Admin অ্যাকাউন্টের তথ্য</span><button type="button" onclick="loadProfile()">Profile দেখুন</button></div>
 <div class="tile"><strong>👥 Customer</strong><span>ক্রেতাদের অ্যাকাউন্ট ব্যবস্থাপনা</span><button type="button" onclick="loadCustomers()">Customer তালিকা দেখুন</button></div>
@@ -57,6 +108,16 @@ button{border:0;border-radius:7px;padding:11px 15px;background:#0875c9;color:whi
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/vehicle-catalog.js"></script>
 <script>
+document.addEventListener("DOMContentLoaded",()=>{
+ const search=document.getElementById("adminModuleSearch");
+ if(!search)return;
+ search.addEventListener("input",()=>{
+  const q=search.value.trim().toLowerCase();
+  document.querySelectorAll(".grid .tile").forEach(tile=>{
+   tile.style.display=tile.textContent.toLowerCase().includes(q)?"":"none";
+  });
+ });
+});
 function toggleHeaderMenu(){const m=document.getElementById("headerMenu");if(m)m.style.display=m.style.display==="block"?"none":"block";}
 function headerGo(where){toggleHeaderMenu();if(where==="dashboard")document.querySelector(".wrap")?.scrollIntoView({behavior:"smooth",block:"start"});}
 const SUPABASE_URL="https://onhxgrhehktthnzjorhs.supabase.co";
