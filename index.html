@@ -539,6 +539,26 @@ header[style] h1 img{width:42px!important;height:42px!important;flex:0 0 42px!im
 .acb-footer-contact a{color:#fff;text-decoration:underline;margin:0 7px}
 @media(max-width:600px){.acb-public-contact{right:10px;bottom:82px}.acb-public-contact summary{padding:12px 14px;font-size:13px}}
 
+
+/* AutoCare private buyer-seller messaging */
+#acbMessageModal{position:fixed;inset:0;z-index:12000;background:#111827a8;display:none;align-items:center;justify-content:center;padding:12px}
+#acbMessageBox{width:100%;max-width:760px;height:min(82vh,720px);background:#fff;border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 55px #24123d40}
+#acbMessageHeader{padding:14px 16px;background:#34204f;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#acbMessageBody{display:grid;grid-template-columns:minmax(150px, .8fr) minmax(0,1.5fr);flex:1;min-height:0}
+#acbThreadList{overflow:auto;border-right:1px solid #e7e1ef;padding:8px}
+#acbThreadList button{display:block;width:100%;text-align:left;background:#f7f4fb;color:#34204f;margin:4px 0;padding:10px;border-radius:10px}
+#acbThreadList button.active{background:#eadffc}
+#acbChatPane{display:flex;flex-direction:column;min-width:0;min-height:0}
+#acbChatTitle{padding:10px 13px;border-bottom:1px solid #eee;color:#34204f;font-weight:700}
+#acbChatMessages{padding:12px;overflow:auto;flex:1;background:#faf9fc;display:flex;flex-direction:column;gap:8px}
+.acb-chat-bubble{max-width:86%;padding:9px 11px;border-radius:13px;background:#eee9f5;align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.acb-chat-bubble.mine{background:#6d35c8;color:white;align-self:flex-end}
+.acb-chat-time{display:block;font-size:10px;opacity:.72;margin-top:4px}
+#acbChatComposer{padding:10px;border-top:1px solid #eee;display:flex;gap:8px}
+#acbChatComposer textarea{flex:1;min-width:0;resize:none;border:1px solid #d8d1e3;border-radius:10px;padding:10px;font:inherit}
+#acbChatComposer button{align-self:stretch}
+@media(max-width:560px){#acbMessageBody{grid-template-columns:105px minmax(0,1fr)}#acbThreadList button{font-size:11px;padding:8px}#acbChatComposer{flex-direction:column}#acbChatComposer button{width:100%}}
+
 </style>
 </head>
 <body>
@@ -679,6 +699,7 @@ header[style] h1 img{width:42px!important;height:42px!important;flex:0 0 42px!im
 <button class="full" type="button" onclick="openLogin('super_admin')">৩. Super Admin Login</button>
 <button class="full" type="button" onclick="openLogin('staff_admin')">৪. Staff Admin Login</button>
 <div class="account-menu-divider"></div>
+<button class="full" type="button" onclick="openMessageInbox()">💬 মেসেজ ইনবক্স</button>
 <button class="full" type="button" onclick="openSellerRegister()">৫. নতুন Seller আবেদন / Registration</button>
 <button class="full" type="button" style="background:#16834a" onclick="openGarageRegister()">৬. নতুন Garage আবেদন / Registration</button>
 </div>
@@ -974,7 +995,7 @@ function openProductDetails(productId){
  const category=document.createElement("p");category.textContent="ক্যাটাগরি: "+(product.category||"অন্যান্য");host.appendChild(category);const productMeta=[product.brand,product.subcategory,product.vehicle_brand,product.vehicle_model,product.oil_grade,product.pack_size].filter(Boolean);if(productMeta.length){const meta=document.createElement("p");meta.textContent="বিস্তারিত: "+productMeta.join(" • ");host.appendChild(meta);}
  const price=document.createElement("p");price.style.cssText="font-size:22px;font-weight:700;color:#0875c9";price.textContent="মূল্য: ৳ "+Number(product.price||0).toLocaleString("en-BD");host.appendChild(price);
  const stock=document.createElement("p");stock.textContent=Number(product.stock)>0?"স্টকে আছে: "+product.stock:"বর্তমানে স্টক শেষ";host.appendChild(stock);if(product.condition_label){const condition=document.createElement("p");condition.textContent="অবস্থা: "+product.condition_label;host.appendChild(condition);}if(product.district){const district=document.createElement("p");district.textContent="অবস্থান: "+product.district;host.appendChild(district);}if(product.description){const description=document.createElement("p");description.style.whiteSpace="pre-wrap";description.textContent=product.description;host.appendChild(description);}
- const add=document.createElement("button");add.className="full";add.disabled=Number(product.stock)<=0;add.textContent=Number(product.stock)>0?"কার্টে যোগ করুন":"স্টক নেই";add.onclick=()=>{addToCart(product.id);closeProductDetails();};host.appendChild(add);
+ const chat=document.createElement("button");chat.className="full product-compare-btn";chat.textContent="💬 বিক্রেতাকে মেসেজ";chat.onclick=()=>startProductChat(product.id);host.appendChild(chat);const add=document.createElement("button");add.className="full";add.disabled=Number(product.stock)<=0;add.textContent=Number(product.stock)>0?"কার্টে যোগ করুন":"স্টক নেই";add.onclick=()=>{addToCart(product.id);closeProductDetails();};host.appendChild(add);
  document.getElementById("productDetailsModal").style.display="flex";
 }
 function openProductReview(productId){document.getElementById("reviewProductId").value=productId;document.getElementById("productReviewMessage").textContent="";document.getElementById("productReviewModal").style.display="flex";}
@@ -1039,7 +1060,7 @@ function renderPublicProducts(query=""){
  if(sort==="price_asc")rows.sort((a,b)=>Number(a.price)-Number(b.price));else if(sort==="price_desc")rows.sort((a,b)=>Number(b.price)-Number(a.price));else if(sort==="name")rows.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"bn"));
  host.replaceChildren();
  if(!rows.length){const empty=document.createElement("div");empty.className="product-empty acb-empty-state";const message=document.createElement("p");message.textContent=wishlistOnly?"আপনার Wishlist-এ এখনো কোনো পণ্য নেই।":selectedProductCategory?"এই ক্যাটাগরিতে এখনো কোনো পণ্য প্রকাশ করা হয়নি।":(q||min!==null||max!==null)?"আপনার ফিল্টারের সঙ্গে মেলে এমন পণ্য নেই।":"এখনো কোনো পণ্য প্রকাশ করা হয়নি।";empty.appendChild(message);if(selectedProductCategory||q||min!==null||max!==null||wishlistOnly){const clear=document.createElement("button");clear.type="button";clear.textContent="সব পণ্য দেখুন";clear.onclick=()=>{wishlistOnly=false;clearProductCategory();updateWishlistButton();};empty.appendChild(clear);}host.appendChild(empty);return;}
- rows.forEach(p=>{const card=document.createElement("article");card.className="product-card";const media=document.createElement("div");media.className="product-card-media";if(p.image_url){const img=document.createElement("img");img.src=p.image_url;img.alt=p.name||"পণ্যের ছবি";img.loading="lazy";img.decoding="async";img.onerror=()=>{media.textContent="🛠️";};media.appendChild(img);}else{media.textContent="🛠️";}card.appendChild(media);const info=document.createElement("div");info.className="product-info";const name=document.createElement("h3");name.textContent=p.name||"নামহীন পণ্য";name.style.cursor="pointer";name.title="পণ্যের বিস্তারিত দেখুন";name.onclick=()=>openProductDetails(p.id);const category=document.createElement("p");category.className="product-category";category.textContent=p.category||"অন্যান্য";const productMeta=document.createElement("p");productMeta.className="product-meta";productMeta.textContent=[p.brand,p.subcategory,p.vehicle_brand&&p.vehicle_model?p.vehicle_brand+" "+p.vehicle_model:(p.vehicle_brand||p.vehicle_model),p.oil_grade,p.pack_size].filter(Boolean).join(" • ");if(productMeta.textContent)info.appendChild(productMeta);const price=document.createElement("p");price.className="product-price";price.textContent="৳ "+Number(p.price||0).toLocaleString("en-BD");const meta=document.createElement("p");meta.className="product-location";meta.textContent=p.district?"📍 "+p.district:"বাংলাদেশ জুড়ে";const shopName=p.shop_name||p.seller_shop_name||"";if(shopName){const shop=document.createElement("button");shop.type="button";shop.className="acb-shop-link";shop.textContent="🏪 "+shopName;shop.title="এই দোকানের পণ্য দেখুন";shop.onclick=()=>{const search=document.getElementById("search");search.value=shopName;selectedProductCategory="";renderPublicProducts(shopName);document.getElementById("publicProducts").scrollIntoView({behavior:"smooth",block:"start"});};meta.appendChild(document.createElement("br"));meta.appendChild(shop);}const stock=document.createElement("p");const stockPill=document.createElement("span");stockPill.className="product-stock-pill"+(Number(p.stock)>0?"":" out");stockPill.textContent=Number(p.stock)>0?"স্টকে আছে":"স্টক শেষ";stock.appendChild(stockPill);const actions=document.createElement("div");actions.className="product-card-actions";const add=document.createElement("button");add.className="full";add.textContent=Number(p.stock)>0?"অর্ডার / কার্টে যোগ করুন":"স্টক নেই";add.disabled=Number(p.stock)<=0;add.onclick=()=>addToCart(p.id);const details=document.createElement("button");details.className="full product-compare-btn";details.textContent="বিস্তারিত দেখুন";details.onclick=()=>openProductDetails(p.id);const wish=document.createElement("button");wish.className="product-wish-btn";wish.textContent=customerWishlist.includes(p.id)?"♥":"♡";wish.title="Wishlist";wish.onclick=()=>toggleWishlist(p.id);info.append(name,category,price,stock,meta,actions);actions.append(add,details,wish);card.appendChild(info);host.appendChild(card);});updateCompareTray();
+ rows.forEach(p=>{const card=document.createElement("article");card.className="product-card";const media=document.createElement("div");media.className="product-card-media";if(p.image_url){const img=document.createElement("img");img.src=p.image_url;img.alt=p.name||"পণ্যের ছবি";img.loading="lazy";img.decoding="async";img.onerror=()=>{media.textContent="🛠️";};media.appendChild(img);}else{media.textContent="🛠️";}card.appendChild(media);const info=document.createElement("div");info.className="product-info";const name=document.createElement("h3");name.textContent=p.name||"নামহীন পণ্য";name.style.cursor="pointer";name.title="পণ্যের বিস্তারিত দেখুন";name.onclick=()=>openProductDetails(p.id);const category=document.createElement("p");category.className="product-category";category.textContent=p.category||"অন্যান্য";const productMeta=document.createElement("p");productMeta.className="product-meta";productMeta.textContent=[p.brand,p.subcategory,p.vehicle_brand&&p.vehicle_model?p.vehicle_brand+" "+p.vehicle_model:(p.vehicle_brand||p.vehicle_model),p.oil_grade,p.pack_size].filter(Boolean).join(" • ");if(productMeta.textContent)info.appendChild(productMeta);const price=document.createElement("p");price.className="product-price";price.textContent="৳ "+Number(p.price||0).toLocaleString("en-BD");const meta=document.createElement("p");meta.className="product-location";meta.textContent=p.district?"📍 "+p.district:"বাংলাদেশ জুড়ে";const shopName=p.shop_name||p.seller_shop_name||"";if(shopName){const shop=document.createElement("button");shop.type="button";shop.className="acb-shop-link";shop.textContent="🏪 "+shopName;shop.title="এই দোকানের পণ্য দেখুন";shop.onclick=()=>{const search=document.getElementById("search");search.value=shopName;selectedProductCategory="";renderPublicProducts(shopName);document.getElementById("publicProducts").scrollIntoView({behavior:"smooth",block:"start"});};meta.appendChild(document.createElement("br"));meta.appendChild(shop);}const stock=document.createElement("p");const stockPill=document.createElement("span");stockPill.className="product-stock-pill"+(Number(p.stock)>0?"":" out");stockPill.textContent=Number(p.stock)>0?"স্টকে আছে":"স্টক শেষ";stock.appendChild(stockPill);const actions=document.createElement("div");actions.className="product-card-actions";const add=document.createElement("button");add.className="full";add.textContent=Number(p.stock)>0?"অর্ডার / কার্টে যোগ করুন":"স্টক নেই";add.disabled=Number(p.stock)<=0;add.onclick=()=>addToCart(p.id);const details=document.createElement("button");details.className="full product-compare-btn";details.textContent="বিস্তারিত দেখুন";details.onclick=()=>openProductDetails(p.id);const wish=document.createElement("button");wish.className="product-wish-btn";wish.textContent=customerWishlist.includes(p.id)?"♥":"♡";wish.title="Wishlist";wish.onclick=()=>toggleWishlist(p.id);info.append(name,category,price,stock,meta,actions);const chat=document.createElement("button");chat.className="full product-compare-btn";chat.textContent="💬 বিক্রেতাকে মেসেজ";chat.onclick=()=>startProductChat(p.id);actions.append(add,details,chat,wish);card.appendChild(info);host.appendChild(card);});updateCompareTray();
 }
 function addToCart(productId){
  const p=publicProductCache.find(x=>x.id===productId);if(!p||Number(p.stock)<1)return;
@@ -1557,8 +1578,8 @@ function renderVehicleListings(){
   const title=document.createElement("h3");title.textContent=ad.name||"গাড়ি / বাইক";
   const price=document.createElement("p");price.className="product-price";price.textContent="৳ "+Number(ad.price||0).toLocaleString("en-BD");
   const meta=document.createElement("p");meta.textContent=[ad.condition_label,ad.district].filter(Boolean).join(" • ");
-  const call=document.createElement("a");call.href="tel:"+String(ad.contact_phone||"").replace(/[^+0-9]/g,"");call.textContent="বিক্রেতার সঙ্গে যোগাযোগ";call.style.cssText="display:block;text-align:center;background:#16834a;color:white;text-decoration:none;padding:10px;border-radius:8px;margin-top:8px";
-  info.append(title,price,meta,call);card.appendChild(info);host.appendChild(card);
+  const chat=document.createElement("button");chat.type="button";chat.className="full";chat.textContent="💬 বিক্রেতাকে মেসেজ";chat.onclick=()=>startProductChat(ad.id);
+  info.append(title,price,meta,chat);card.appendChild(info);host.appendChild(card);
  });
 }
 async function loadClassifiedAds(query=""){
@@ -1581,8 +1602,8 @@ function renderClassifiedAds(query=""){
   const price=document.createElement("p");price.className="product-price";price.textContent="৳ "+Number(ad.price||0).toLocaleString("en-BD");
   const meta=document.createElement("p");meta.textContent=[ad.category,ad.condition_label,ad.district].filter(Boolean).join(" • ");
   const desc=document.createElement("p");desc.textContent=ad.description||"";
-  const call=document.createElement("a");call.href="tel:"+ad.contact_phone;call.textContent="বিক্রেতাকে ফোন করুন";call.style.cssText="display:block;text-align:center;background:#16834a;color:white;text-decoration:none;padding:11px;border-radius:7px;margin-top:8px";
-  info.append(title,price,meta,desc,call);card.appendChild(info);host.appendChild(card);
+  const chat=document.createElement("button");chat.type="button";chat.className="full";chat.textContent="💬 বিক্রেতাকে মেসেজ";chat.onclick=()=>startProductChat(ad.id);
+  info.append(title,price,meta,desc,chat);card.appendChild(info);host.appendChild(card);
  });
 }
 async function submitClassifiedAd(){
@@ -2305,6 +2326,101 @@ async function loadPublicPaidBusinessAds(){
  data.forEach(ad=>{const card=document.createElement("article");card.className="product-card";if(ad.image_url){const img=document.createElement("img");img.src=ad.image_url;img.alt=ad.title;img.loading="lazy";card.append(img);}const info=document.createElement("div");info.className="product-info";const label=document.createElement("small");label.textContent="SPONSORED · "+(ad.package_name||"");const h=document.createElement("h3");h.textContent=ad.title;const business=document.createElement("b");business.textContent=ad.business_name||"Business";const desc=document.createElement("p");desc.textContent=ad.description||"";info.append(label,h,business,desc);if(ad.target_url){const link=document.createElement("a");link.href=ad.target_url;link.target="_blank";link.rel="noopener";link.textContent="বিস্তারিত দেখুন";info.append(link);}else{const call=document.createElement("a");call.href="tel:"+ad.contact_phone;call.textContent="যোগাযোগ করুন";info.append(call);}card.append(info);host.append(card);});
 }
 window.addEventListener("load",()=>{loadPublicPaidBusinessAds();});
+
+</script>
+
+<div id="acbMessageModal" role="dialog" aria-modal="true" aria-label="মেসেজ ইনবক্স">
+ <div id="acbMessageBox">
+  <div id="acbMessageHeader"><strong>💬 AutoCare মেসেজ</strong><button type="button" class="close" onclick="closeMessageInbox()" style="background:#fff;color:#34204f;padding:8px 12px">বন্ধ</button></div>
+  <div id="acbMessageBody">
+   <aside id="acbThreadList"><p style="font-size:12px;color:#777">ইনবক্স লোড হচ্ছে...</p></aside>
+   <section id="acbChatPane">
+    <div id="acbChatTitle">কথোপকথন নির্বাচন করুন</div>
+    <div id="acbChatMessages"><p style="color:#777;font-size:13px">পণ্য থেকে “বিক্রেতাকে মেসেজ” চাপলে এখানে কথা বলতে পারবেন।</p></div>
+    <form id="acbChatComposer" onsubmit="sendChatMessage(event)">
+     <textarea id="acbChatInput" rows="2" maxlength="2000" placeholder="আপনার মেসেজ লিখুন..." aria-label="মেসেজ লিখুন"></textarea>
+     <button type="submit">পাঠান</button>
+    </form>
+   </section>
+  </div>
+ </div>
+</div>
+
+<script>
+
+let acbActiveChat=null, acbMessageChannel=null, acbCurrentUserId=null;
+function closeMessageInbox(){document.getElementById("acbMessageModal").style.display="none";if(acbMessageChannel){db.removeChannel(acbMessageChannel);acbMessageChannel=null;}}
+async function openMessageInbox(){
+ const modal=document.getElementById("acbMessageModal");
+ const {data:{user},error}=await db.auth.getUser();
+ if(error||!user){openLogin("customer");document.getElementById("message").textContent="মেসেজ ইনবক্স দেখতে আগে লগইন করুন।";return;}
+ acbCurrentUserId=user.id;modal.style.display="flex";acbActiveChat=null;
+ document.getElementById("acbChatTitle").textContent="কথোপকথন নির্বাচন করুন";
+ document.getElementById("acbChatMessages").textContent="বাম পাশ থেকে একটি কথোপকথন নির্বাচন করুন।";
+ await loadMessageThreads();
+ if(acbMessageChannel)db.removeChannel(acbMessageChannel);
+ acbMessageChannel=db.channel("acb-messages-"+user.id)
+  .on("postgres_changes",{event:"INSERT",schema:"public",table:"acb_messages",filter:"recipient_user_id=eq."+user.id},async payload=>{
+   await loadMessageThreads();
+   if(acbActiveChat&&payload.new.product_id===acbActiveChat.productId&&payload.new.sender_user_id===acbActiveChat.peerId)await loadMessageHistory();
+  }).subscribe();
+}
+async function startProductChat(productId){
+ const {data:{user},error:userError}=await db.auth.getUser();
+ if(userError||!user){openLogin("customer");document.getElementById("message").textContent="বিক্রেতাকে মেসেজ করতে আগে লগইন করুন।";return;}
+ const result=await db.rpc("acb_get_message_seller",{p_product_id:productId});
+ if(result.error||!result.data){alert("এই বিজ্ঞাপনের বিক্রেতার সঙ্গে এখন মেসেজ করা যাচ্ছে না।");return;}
+ if(result.data===user.id){alert("নিজের পণ্যে নিজেকেই মেসেজ করা যাবে না।");return;}
+ acbCurrentUserId=user.id;document.getElementById("acbMessageModal").style.display="flex";
+ await openMessageThread(productId,result.data,"বিক্রেতা","পণ্য সম্পর্কে");
+}
+async function loadMessageThreads(){
+ const host=document.getElementById("acbThreadList");host.textContent="ইনবক্স লোড হচ্ছে...";
+ const {data,error}=await db.rpc("acb_list_my_message_threads");
+ if(error){host.textContent="ইনবক্স লোড হয়নি: "+error.message;return;}
+ host.replaceChildren();
+ if(!data||!data.length){host.textContent="এখনো কোনো মেসেজ নেই। পণ্যের “বিক্রেতাকে মেসেজ” বাটন থেকে কথা শুরু করুন।";return;}
+ data.forEach(t=>{
+  const b=document.createElement("button");b.type="button";
+  b.className=acbActiveChat&&acbActiveChat.productId===t.product_id&&acbActiveChat.peerId===t.peer_user_id?"active":"";
+  const name=document.createElement("b");name.textContent=t.peer_name||"AutoCare ব্যবহারকারী";
+  const product=document.createElement("small");product.style.cssText="display:block;opacity:.75;margin:3px 0";product.textContent=t.product_name||"পণ্য";
+  const last=document.createElement("small");last.textContent=(t.unread_count?("● "+t.unread_count+"টি নতুন · "):"")+String(t.last_message||"").slice(0,55);
+  b.append(name,product,last);b.onclick=()=>openMessageThread(t.product_id,t.peer_user_id,t.peer_name,t.product_name);host.appendChild(b);
+ });
+}
+async function openMessageThread(productId,peerId,peerName,productName){
+ acbActiveChat={productId,peerId,peerName,productName};
+ document.getElementById("acbChatTitle").textContent=(peerName||"ব্যবহারকারী")+" · "+(productName||"পণ্য");
+ document.getElementById("acbChatMessages").textContent="মেসেজ লোড হচ্ছে...";
+ await db.rpc("acb_mark_messages_read",{p_product_id:productId,p_peer_user_id:peerId});
+ await loadMessageHistory();await loadMessageThreads();
+}
+async function loadMessageHistory(){
+ if(!acbActiveChat)return;
+ const host=document.getElementById("acbChatMessages");
+ const {data,error}=await db.rpc("acb_list_messages",{p_product_id:acbActiveChat.productId,p_peer_user_id:acbActiveChat.peerId});
+ if(error){host.textContent="মেসেজ আনা যায়নি: "+error.message;return;}
+ host.replaceChildren();
+ if(!data||!data.length){const empty=document.createElement("p");empty.style.cssText="font-size:13px;color:#777;text-align:center";empty.textContent="এই পণ্য সম্পর্কে আপনার প্রথম মেসেজটি লিখুন।";host.appendChild(empty);return;}
+ data.forEach(m=>{
+  const bubble=document.createElement("div");bubble.className="acb-chat-bubble"+(m.sender_user_id===acbCurrentUserId?" mine":"");
+  bubble.textContent=m.body;
+  const time=document.createElement("small");time.className="acb-chat-time";time.textContent=new Date(m.created_at).toLocaleString("bn-BD",{dateStyle:"short",timeStyle:"short"});
+  bubble.appendChild(time);host.appendChild(bubble);
+ });
+ host.scrollTop=host.scrollHeight;
+}
+async function sendChatMessage(event){
+ event.preventDefault();if(!acbActiveChat)return;
+ const input=document.getElementById("acbChatInput"),button=event.submitter||document.querySelector("#acbChatComposer button");
+ const body=input.value.trim();if(!body)return;
+ button.disabled=true;
+ const {error}=await db.rpc("acb_send_message",{p_product_id:acbActiveChat.productId,p_peer_user_id:acbActiveChat.peerId,p_body:body});
+ button.disabled=false;
+ if(error){alert("মেসেজ পাঠানো যায়নি: "+error.message);return;}
+ input.value="";await loadMessageHistory();await loadMessageThreads();
+}
 
 </script>
 </body>
