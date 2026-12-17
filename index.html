@@ -1912,5 +1912,108 @@ function acbOpenPanel(id,action){
  document.addEventListener("DOMContentLoaded",()=>{seller();});
 })();
 </script>
+
+<style id="acb-unified-account-styles">
+/* Unified account entry: no header kebab menus */
+#sellerHeaderMenu,#accountBar,#guestLoginBtn{display:none!important}
+#acbUnifiedAccountPanel[hidden]{display:none!important}
+#acbUnifiedAccountPanel{position:fixed;inset:0;z-index:10050;background:#170b2dcc;display:flex;align-items:flex-end;justify-content:center;padding:12px}
+#acbUnifiedAccountPanel .acb-account-sheet{width:min(100%,560px);max-height:86vh;overflow:auto;background:#fff;border:1px solid #e5d8f8;border-radius:22px 22px 16px 16px;padding:18px;box-shadow:0 18px 55px #170b2d55}
+#acbUnifiedAccountPanel .acb-account-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+#acbUnifiedAccountPanel .acb-account-head h2{margin:0;text-align:left;color:#35106f;font-size:20px}
+#acbUnifiedAccountPanel .acb-account-identity{background:#f5efff;border:1px solid #e7dcf7;border-radius:14px;padding:12px;margin:10px 0 14px}
+#acbUnifiedAccountPanel .acb-account-identity b{display:block;color:#35106f}
+#acbUnifiedAccountPanel .acb-account-identity small{color:#74658b}
+#acbUnifiedAccountPanel .acb-account-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#acbUnifiedAccountPanel .acb-account-actions button,#acbUnifiedAccountPanel #roleDashboardMenuItems button{min-height:46px;border-radius:11px!important;text-align:left!important;margin:0!important;background:#f2eaff!important;color:#35106f!important;border:1px solid #e3d5f7!important;padding:11px 12px!important;font-weight:700}
+#acbUnifiedAccountPanel #roleDashboardMenuItems{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
+#acbUnifiedAccountPanel .acb-account-actions button.acb-logout{background:#fff0f0!important;color:#a32636!important;border-color:#f4d1d5!important}
+#acbUnifiedAccountPanel .acb-account-actions button.acb-primary{background:#6422bd!important;color:#fff!important;border-color:#6422bd!important}
+#acbUnifiedAccountPanel .acb-account-divider{height:1px;background:#eee7f7;margin:14px 0}
+@media(max-width:380px){#acbUnifiedAccountPanel .acb-account-actions,#acbUnifiedAccountPanel #roleDashboardMenuItems{grid-template-columns:1fr}}
+</style>
+<section id="acbUnifiedAccountPanel" hidden role="dialog" aria-modal="true" aria-label="অ্যাকাউন্ট">
+ <div class="acb-account-sheet">
+  <div class="acb-account-head"><h2>👤 আমার অ্যাকাউন্ট</h2><button type="button" aria-label="বন্ধ করুন" onclick="closeUnifiedAccountPanel()" style="background:#eee8f6;color:#35106f;padding:8px 13px">✕</button></div>
+  <div class="acb-account-identity"><b id="acbUnifiedAccountName">স্বাগতম</b><small id="acbUnifiedAccountRole">লগইন করে আপনার অ্যাকাউন্ট পরিচালনা করুন</small></div>
+  <div id="acbUnifiedGuestActions" class="acb-account-actions">
+   <button class="acb-primary" type="button" onclick="closeUnifiedAccountPanel();openLogin('customer')">👤 Customer Login</button>
+   <button type="button" onclick="closeUnifiedAccountPanel();openLogin('seller')">🏬 Seller Login</button>
+   <button type="button" onclick="closeUnifiedAccountPanel();openLogin('garage')">🔧 Garage Login</button>
+   <button type="button" onclick="closeUnifiedAccountPanel();openSellerRegister()">＋ Seller আবেদন</button>
+   <button type="button" onclick="closeUnifiedAccountPanel();openGarageRegister()">＋ Garage আবেদন</button>
+   <button type="button" onclick="closeUnifiedAccountPanel();openLogin('super_admin')">🔐 Admin Login</button>
+  </div>
+  <div id="roleDashboardMenuItems"></div>
+  <div class="acb-account-divider"></div>
+  <div class="acb-account-actions" id="acbUnifiedCommonActions">
+   <button type="button" onclick="closeUnifiedAccountPanel();openAccountProfile()">👤 Profile</button>
+   <button type="button" onclick="closeUnifiedAccountPanel();openAccountSettings()">⚙️ Settings</button>
+   <button type="button" onclick="closeUnifiedAccountPanel();accountMenuGo('orders')">📦 আমার অর্ডার</button>
+   <button type="button" onclick="closeUnifiedAccountPanel();acbOpenPanel('customerSupportPanel')">☎️ Customer Support</button>
+   <button class="acb-logout" type="button" onclick="logoutCurrentAccount()">↪ Logout</button>
+  </div>
+ </div>
+</section>
+<script id="acb-unified-account-controller">
+(function(){
+ const panel=document.getElementById("acbUnifiedAccountPanel");
+ const roleHost=document.getElementById("roleDashboardMenuItems");
+ const guest=document.getElementById("acbUnifiedGuestActions");
+ const common=document.getElementById("acbUnifiedCommonActions");
+ const name=document.getElementById("acbUnifiedAccountName");
+ const roleLabel=document.getElementById("acbUnifiedAccountRole");
+ const oldRoleHost=document.querySelector("#sellerThreeDotMenu #roleDashboardMenuItems");
+ if(oldRoleHost&&roleHost&&oldRoleHost!==roleHost) oldRoleHost.remove();
+ document.getElementById("sellerHeaderMenu")?.setAttribute("hidden","");
+ document.getElementById("accountBar")?.setAttribute("hidden","");
+ window.openUnifiedAccountPanel=async function(){
+  panel.hidden=false;
+  const userResult=window.db?await db.auth.getUser():{data:{user:null}};
+  const user=userResult.data?.user||null;
+  if(!user){name.textContent="স্বাগতম";roleLabel.textContent="লগইন করে আপনার অ্যাকাউন্ট পরিচালনা করুন";guest.hidden=false;roleHost.innerHTML="";common.hidden=true;return;}
+  const {data:p}=await db.from("profiles").select("full_name,phone,role,archived_at").eq("id",user.id).maybeSingle();
+  if(!p||p.archived_at){guest.hidden=false;common.hidden=true;return;}
+  name.textContent=p.full_name||user.user_metadata?.full_name||user.phone||"ব্যবহারকারী";
+  roleLabel.textContent=({customer:"Customer Account",seller:"Seller Dashboard",garage:"Garage Dashboard"}[p.role]||"অ্যাকাউন্ট")+" · "+(p.phone||user.phone||"");
+  guest.hidden=true;common.hidden=false;
+  window.renderRoleDashboardMenu(p.role);
+ };
+ window.closeUnifiedAccountPanel=function(){panel.hidden=true;};
+ window.renderRoleDashboardMenu=function(role){
+  if(!roleHost)return;
+  const item=(label,handler)=>'<button type="button" onclick="'+handler+'">'+label+'</button>';
+  let html="";
+  if(role==="seller"){
+   html+=item("🏬 Seller Dashboard","closeUnifiedAccountPanel();sellerMenuGo('dashboard')");
+   html+=item("🏪 আমার দোকান ও ঠিকানা","closeUnifiedAccountPanel();sellerMenuGo('shop')");
+   html+=item("📦 আমার পণ্য","closeUnifiedAccountPanel();sellerMenuGo('products')");
+   html+=item("📝 আমার পোস্ট / বিজ্ঞাপন","closeUnifiedAccountPanel();sellerMenuGo('posts')");
+   html+=item("🛒 আমার অর্ডার","closeUnifiedAccountPanel();sellerMenuGo('orders')");
+   html+=item("💰 বিক্রি ও কমিশন","closeUnifiedAccountPanel();sellerMenuGo('sales')");
+   html+=item("🚚 ডেলিভারি","closeUnifiedAccountPanel();sellerMenuGo('delivery')");
+   html+=item("＋ নতুন পণ্য যোগ","closeUnifiedAccountPanel();openSellerProductForm()");
+  }else if(role==="garage"){
+   html+=item("🏪 Garage Dashboard","closeUnifiedAccountPanel();garageMenuGo()");
+   html+=item("🔧 আমার গ্যারেজ বুকিং","closeUnifiedAccountPanel();garageMenuGo()");
+  }else if(role==="customer"){
+   html+=item("📦 আমার অর্ডার","closeUnifiedAccountPanel();loadCustomerOrders();acbOpenPanel('orderTrackPanel')");
+   html+=item("📢 আমার বিজ্ঞাপন","closeUnifiedAccountPanel();acbOpenPanel('myAdsPanel','ads')");
+  }
+  roleHost.innerHTML=html;
+ };
+ window.setHeaderAccountButton=function(){const b=document.getElementById("guestLoginBtn");if(b)b.style.display="none";};
+ window.toggleSellerThreeDotMenu=function(){window.openUnifiedAccountPanel();};
+ window.toggleAccountThreeDotMenu=function(){window.openUnifiedAccountPanel();};
+ window.closeAccountThreeDotMenu=function(){};
+ const accountNav=document.querySelector(".acb-mobile-bottom-nav button:last-child");
+ if(accountNav){accountNav.onclick=window.openUnifiedAccountPanel;accountNav.setAttribute("aria-label","আমার অ্যাকাউন্ট");}
+ const accountHubButton=[...document.querySelectorAll(".acb-service-grid button")].find(b=>b.textContent.includes("অ্যাকাউন্ট"));
+ if(accountHubButton)accountHubButton.onclick=window.openUnifiedAccountPanel;
+ panel.addEventListener("click",e=>{if(e.target===panel)window.closeUnifiedAccountPanel();});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden)window.closeUnifiedAccountPanel();});
+})();
+</script>
+
 </body>
 </html>
