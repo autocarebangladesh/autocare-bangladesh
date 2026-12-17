@@ -522,6 +522,23 @@ header[style] h1 img{width:42px!important;height:42px!important;flex:0 0 42px!im
  .acb-quick-categories button span{width:60px!important;height:52px!important}
 }
 
+
+/* Public admin contact: available to every visitor without login */
+.acb-public-contact{position:fixed;right:14px;bottom:88px;z-index:9000;font-family:Arial,sans-serif}
+.acb-public-contact details{position:relative}
+.acb-public-contact summary{list-style:none;cursor:pointer;background:linear-gradient(135deg,#6422bd,#8550d2);color:#fff;padding:13px 17px;border-radius:999px;box-shadow:0 7px 22px #35106f45;font-size:14px;font-weight:800}
+.acb-public-contact summary::-webkit-details-marker{display:none}
+.acb-public-contact-card{position:absolute;right:0;bottom:56px;width:min(290px,calc(100vw - 28px));background:#fff;border:1px solid #e8def5;border-radius:16px;padding:15px;box-shadow:0 12px 34px #24113d30;color:#261640}
+.acb-public-contact-card b{display:block;font-size:15px;margin-bottom:5px}
+.acb-public-contact-card p{font-size:12px;color:#746784;line-height:1.5;margin:0 0 11px}
+.acb-public-contact-card a{display:block;text-decoration:none;text-align:center;padding:11px 12px;border-radius:10px;margin-top:8px;font-size:13px;font-weight:700}
+.acb-contact-whatsapp{background:#e8f8ee;color:#13783c}
+.acb-contact-call{background:#f1eaff;color:#54218f}
+.acb-contact-email{background:#edf3fb;color:#174b78;overflow-wrap:anywhere}
+.acb-footer-contact{margin-top:10px;line-height:1.9}
+.acb-footer-contact a{color:#fff;text-decoration:underline;margin:0 7px}
+@media(max-width:600px){.acb-public-contact{right:10px;bottom:82px}.acb-public-contact summary{padding:12px 14px;font-size:13px}}
+
 </style>
 </head>
 <body>
