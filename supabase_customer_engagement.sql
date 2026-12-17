@@ -71,3 +71,29 @@ grant select on public.acb_reviews to anon, authenticated;
 grant insert, delete on public.acb_reviews to authenticated;
 grant select, insert on public.acb_support_tickets to authenticated;
 grant update, delete on public.acb_support_tickets to authenticated;
+
+
+-- Add searchable brand and seller shop fields without replacing existing catalogue data.
+alter table public.acb_products add column if not exists brand text not null default '';
+
+create or replace function public.public_list_marketplace_products_v3()
+returns table(
+  id uuid, name text, category text, brand text, price numeric, stock integer,
+  image_url text, description text, condition_label text, district text,
+  seller_user_id uuid, seller_shop_name text
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select p.id, p.name, p.category, p.brand, p.price, p.stock, p.image_url,
+         p.description, p.condition_label, p.district,
+         p.seller_user_id, coalesce(s.shop_name,'')
+  from public.acb_products p
+  left join public.sellers s
+    on s.user_id=p.seller_user_id and s.archived_at is null
+  where p.active=true and p.archived_at is null
+  order by p.created_at desc;
+$function$;
+grant execute on function public.public_list_marketplace_products_v3() to anon, authenticated;
