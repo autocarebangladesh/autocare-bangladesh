@@ -343,6 +343,51 @@ footer{background:#30145f!important}
  .product-card-actions button{font-size:11px!important;padding:8px 4px!important}
 }
 
+/* Mobile storefront corrections based on real-device preview */
+@media(max-width:600px){
+  body{font-size:15px}
+  header[style]{padding:12px 10px!important}
+  header[style] h1{font-size:clamp(19px,5.3vw,25px)!important;gap:5px!important}
+  header[style] img{width:46px!important;height:46px!important}
+  .acb-header-actions{margin:9px auto 0!important;gap:7px!important}
+  .acb-header-actions button{min-height:38px!important;padding:8px 12px!important;font-size:13px!important}
+  .acb-home-search{margin:8px auto 9px!important}
+  .acb-home-search .acb-search-note{font-size:12px!important;margin-bottom:5px!important}
+  .acb-home-search #search{height:45px!important;border-radius:13px!important}
+  .acb-quick-categories{margin-bottom:8px!important;gap:7px!important}
+  .acb-quick-categories button{min-height:67px!important;padding:6px 3px!important;border-radius:12px!important}
+  .acb-quick-categories button span{width:32px!important;height:32px!important;font-size:20px!important;border-radius:9px!important}
+  .acb-quick-categories button b{font-size:11px!important;line-height:1.2}
+  .container{padding:5px 11px 12px!important}
+  .container>h2{font-size:21px!important;margin:10px 0 8px!important}
+  .product-toolbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto!important;gap:6px!important;margin:7px 0 10px!important}
+  .product-toolbar #wishlistToggle,.product-toolbar #productSort{min-height:40px!important;padding:8px 5px!important;font-size:11px!important}
+  .acb-filter-details>summary{min-height:40px;padding:10px 8px!important;font-size:11px!important}
+  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+  .product-card{border-radius:13px!important}
+  .product-card-media{height:148px!important}
+  .product-info{padding:9px!important}
+  .product-info h3{font-size:12px!important;min-height:34px!important}
+  .product-info .product-price{font-size:17px!important}
+  .product-card-actions button{min-height:37px!important;font-size:11px!important}
+  /* A single real listing should not leave an awkward empty half-page column. */
+  #publicProducts:has(>.product-card:only-child){grid-template-columns:minmax(0,min(100%,360px))!important;justify-content:center!important}
+  #publicProducts:has(>.product-card:only-child)>.product-card{width:100%!important}
+  /* Keep marketplace services visible but secondary to product discovery. */
+  .container>section[style*="background"]{margin:12px 0!important;padding:13px!important;border-radius:15px!important}
+  .container>section[style*="background"] h2{font-size:19px!important;margin:0 0 6px!important;line-height:1.35}
+  .container>section[style*="background"] p{font-size:13px!important;line-height:1.55!important;margin:5px 0 10px!important}
+  .container>section[style*="background"] button.full{min-height:42px!important;margin-top:7px!important;padding:10px 12px!important;font-size:13px!important}
+  .account-menu{margin:12px 0!important;border-radius:14px!important}
+  .account-menu summary{padding:14px!important;font-size:16px!important}
+  #cartPanel,#customerSupportPanel,#orderTrackPanel,#bookingTrackPanel{padding:13px!important;margin-top:12px!important;border-radius:15px!important}
+  #cartPanel h2,#customerSupportPanel h2,#orderTrackPanel h2,#bookingTrackPanel h2{font-size:19px!important}
+  #cartPanel p,#customerSupportPanel p,#orderTrackPanel p,#bookingTrackPanel p{font-size:13px!important;line-height:1.5}
+}
+@media(min-width:601px){
+  #publicProducts:has(>.product-card:only-child){grid-template-columns:minmax(0,360px)!important;justify-content:start!important}
+}
+
 </style>
 </head>
 <body>
