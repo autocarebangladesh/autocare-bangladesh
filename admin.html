@@ -20,14 +20,147 @@ button{border:0;border-radius:7px;padding:11px 15px;background:#0875c9;color:whi
 .status{margin-top:14px;padding:12px;background:#fff8e7;border-radius:8px;font-size:13px;line-height:1.5}
 #message{font-size:14px;line-height:1.5;margin-top:12px}
 @media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}}
+
+/* Premium Admin Dashboard refresh — presentation only */
+:root{--admin-ink:#21133b;--admin-purple:#5b2ca0;--admin-purple-dark:#402078;--admin-soft:#f5f1fb;--admin-line:#e8e1f1;--admin-muted:#756b83}
+body{font-family:Inter,"Noto Sans Bengali",system-ui,Arial,sans-serif;background:#f7f5fa;color:var(--admin-ink)}
+header{position:sticky;top:0;z-index:50;background:linear-gradient(110deg,#32165f,#6336a6 62%,#7850b9);padding:15px max(18px,calc((100vw - 1220px)/2));box-shadow:0 5px 22px #32165f25}
+header h1{font-size:20px;letter-spacing:.1px}header p{color:#e8dcf8}
+.wrap{max-width:1240px;padding:22px 20px 50px}
+.welcome{position:relative;overflow:hidden;background:linear-gradient(120deg,#fff,#f6f0ff);border:1px solid #e7dcf5;border-radius:18px;padding:23px 24px;margin-bottom:20px;box-shadow:0 8px 28px #3f21600a}
+.welcome:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;right:-55px;top:-85px;background:#eadcfb;opacity:.65}
+.welcome h2{color:#3f2072;font-size:23px}
+#identity{color:#665a75;font-size:13px}
+#message{position:relative;z-index:1;color:#16834a}
+.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.tile{position:relative;min-height:132px;border:1px solid var(--admin-line);border-radius:16px;padding:18px;background:#fff;box-shadow:0 4px 15px #29134208;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.tile:hover{transform:translateY(-3px);border-color:#c9b2e7;box-shadow:0 12px 28px #39205c16}
+.tile strong{font-size:15px;color:#402078;line-height:1.5;margin-bottom:7px}
+.tile span{display:block;min-height:32px;font-size:12px;line-height:1.5;color:var(--admin-muted)}
+.tile button{width:100%;margin-top:13px;border-radius:9px;background:#f1eafb;color:#4c2582;font-weight:700;padding:10px 12px}
+.tile button:hover{background:#5b2ca0;color:#fff}
+.header-menu>button{background:#fff;color:#4c2582;border:0;border-radius:10px}
+.header-menu-list{border:1px solid var(--admin-line);border-radius:14px;box-shadow:0 14px 38px #1c10352b}
+.header-menu-list button{padding:11px 12px;border-radius:8px;background:#fff;color:#39205f}
+.header-menu-list button:hover{background:#f2eafb}
+.header-menu-list .menu-logout{background:#fff0f0;color:#a12626}
+.panel{border:1px solid var(--admin-line);border-radius:16px;padding:20px;box-shadow:0 6px 20px #29134208}
+.panel h3{color:#402078;font-size:19px}
+.panel button{border-radius:9px}
+.panel input,.panel select,.panel textarea{max-width:100%;border:1px solid #d9cfe5;border-radius:9px;padding:10px;font:inherit}
+.panel table{min-width:760px}
+.panel th{background:#f3edfa;color:#432276;font-weight:700}
+.panel td,.panel th{padding:11px 10px;border-bottom:1px solid #eee8f4}
+.status{background:#f1eafb;color:#4d3670;border:1px solid #e5d8f4;border-radius:12px}
+@media(max-width:950px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){
+ header{padding:13px 14px}header h1{font-size:18px}
+ .wrap{padding:14px 12px 36px}
+ .welcome{padding:18px;border-radius:15px}.welcome h2{font-size:19px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .tile{min-height:128px;padding:13px;border-radius:13px}
+ .tile strong{font-size:13px}.tile span{font-size:11px;min-height:34px}
+ .tile button{font-size:12px;padding:9px 7px;margin-top:10px}
+ .panel{padding:13px;border-radius:13px}
+ .panel table{min-width:680px}
+ .header-menu-list{width:min(285px,calc(100vw - 28px));right:0}
+}
+@media(max-width:360px){.grid{grid-template-columns:1fr}.tile{min-height:unset}}
+
+
+/* Business Control Center — Admin redesign */
+:root{--cc-ink:#172f3b;--cc-deep:#142d38;--cc-mint:#dff4eb;--cc-line:#e3eaec;--cc-muted:#687b83}
+body{background:#f3f6f6;color:var(--cc-ink);font-family:Inter,"Noto Sans Bengali",system-ui,Arial,sans-serif}
+header{background:linear-gradient(110deg,#132d38,#28515a);box-shadow:0 5px 22px #132d3820}
+header p{color:#c6d9d9}
+.wrap{max-width:1280px;padding:22px 20px 48px}
+.welcome{background:linear-gradient(115deg,#fff,#eaf6f1);border:1px solid #d8eae2;border-radius:18px;padding:22px 24px;box-shadow:0 8px 24px #163d3510}
+.welcome h2{color:#183c40}
+#identity{color:#60777a}
+.cc-dashboard{display:grid;gap:18px;margin:18px 0 22px}
+.cc-hero{background:linear-gradient(120deg,#173640,#28605c);color:#fff;border-radius:20px;padding:22px;display:grid;gap:16px;box-shadow:0 12px 28px #17364020}
+.cc-hero h2{font-size:23px;margin:0 0 5px;color:#fff}.cc-hero p{margin:0;color:#c8dcda;font-size:13px}
+.cc-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cc-stat{background:#ffffff15;border:1px solid #ffffff22;border-radius:13px;padding:13px;min-width:0}
+.cc-stat b{display:block;font-size:25px;line-height:1.25;color:#fff}.cc-stat span{display:block;font-size:12px;color:#d1e1df;margin-top:5px}
+.cc-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cc-toolbar h3{margin:0;color:#203e45;font-size:18px}.cc-toolbar p{margin:4px 0 0;color:#718187;font-size:12px}
+.cc-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.cc-action{border:1px solid var(--cc-line);border-radius:15px;background:#fff;padding:15px;text-align:left;min-height:118px;color:#1b3941;box-shadow:0 4px 14px #19343b08;transition:.18s}
+.cc-action:hover{transform:translateY(-2px);border-color:#b9d7cd;box-shadow:0 10px 22px #19343b12}
+.cc-action .cc-icon{font-size:23px;display:block;margin-bottom:9px}.cc-action b{display:block;font-size:14px}.cc-action small{display:block;color:#718187;font-size:11px;line-height:1.5;margin-top:5px}
+.cc-action em{display:inline-block;font-style:normal;font-size:10px;background:#eaf5f0;color:#28745a;border-radius:20px;padding:4px 8px;margin-top:9px}
+.cc-lower{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}
+.cc-box{background:#fff;border:1px solid var(--cc-line);border-radius:16px;padding:17px;min-width:0}
+.cc-box h3{font-size:16px;margin:0 0 12px;color:#23444a}
+.cc-task{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #edf1f1;font-size:13px}
+.cc-task:first-of-type{border-top:0}.cc-task button{padding:8px 11px;border-radius:8px;background:#e7f3ee;color:#24634f;font-weight:700;font-size:12px;white-space:nowrap}
+.cc-refresh{background:#e4f2ed;color:#225e4b;border-radius:9px;padding:9px 12px;font-size:12px;font-weight:700}
+.admin-tools,.wrap>.grid{display:none!important}
+.panel{border:1px solid var(--cc-line);border-radius:16px;box-shadow:0 6px 20px #17364008}
+.panel h3{color:#21464b}
+.panel th{background:#edf5f2;color:#27584e}
+.status{background:#edf6f2;color:#315d52;border:1px solid #dcece5}
+@media(max-width:900px){.cc-actions{grid-template-columns:repeat(3,minmax(0,1fr))}.cc-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.wrap{padding:13px 11px 35px}.welcome{padding:17px}.cc-hero{padding:18px;border-radius:16px}.cc-hero h2{font-size:20px}.cc-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.cc-action{min-height:112px;padding:12px}.cc-lower{grid-template-columns:1fr}.cc-stat{padding:11px}.cc-stat b{font-size:22px}}
+
 </style>
 </head>
 <body>
 <header><div><h1>AutoCare Bangladesh</h1><p>Super Admin Dashboard</p></div><div class="header-menu"><button type="button" aria-label="Admin menu" onclick="toggleHeaderMenu()">⋮</button><div id="headerMenu" class="header-menu-list">
-<button onclick="headerGo('dashboard')">🏠 Admin Dashboard</button><button onclick="loadProfile();toggleHeaderMenu()">👤 Profile</button><button onclick="loadCustomers();toggleHeaderMenu()">👥 Customer</button><button onclick="loadSellers();toggleHeaderMenu()">🏪 Seller</button><button onclick="loadModule('garage');toggleHeaderMenu()">🔧 Garage</button><button onclick="loadModule('garage_bookings');toggleHeaderMenu()">📅 Garage Bookings</button><button onclick="loadModule('classified');toggleHeaderMenu()">📢 Classified Ads</button><button onclick="loadModule('products');toggleHeaderMenu()">📦 Products</button><button onclick="loadModule('orders');toggleHeaderMenu()">🧾 Orders</button><button onclick="loadModule('payments');toggleHeaderMenu()">💳 Payments</button><button onclick="loadModule('delivery');toggleHeaderMenu()">🚚 Delivery</button><button onclick="loadModule('commission');toggleHeaderMenu()">💰 Commission</button><button onclick="loadModule('staff');toggleHeaderMenu()">🛡️ Staff Admin</button><button onclick="loadAdminReports();toggleHeaderMenu()">📊 Reports</button><button onclick="openArchiveManager();toggleHeaderMenu()">🗂️ Archive / Restore</button><button onclick="loadWebsiteImages();toggleHeaderMenu()">🖼️ Website Design & Images</button><button class="menu-logout" onclick="logout()">↪ Logout</button>
+<button onclick="headerGo('dashboard')">🏠 Admin Dashboard</button><button onclick="loadProfile();toggleHeaderMenu()">👤 Profile</button><button onclick="loadCustomers();toggleHeaderMenu()">👥 Customer</button><button onclick="loadSellers();toggleHeaderMenu()">🏪 Seller</button><button onclick="loadModule('garage');toggleHeaderMenu()">🔧 Garage</button><button onclick="loadModule('garage_bookings');toggleHeaderMenu()">📅 Garage Bookings</button><button onclick="loadModule('classified');toggleHeaderMenu()">📢 Classified Ads</button><button onclick="loadModule('reviews');toggleHeaderMenu()">⭐ Product Reviews</button><button onclick="loadModule('support');toggleHeaderMenu()">🎧 Customer Support</button><button onclick="loadModule('products');toggleHeaderMenu()">📦 Products</button><button onclick="loadModule('orders');toggleHeaderMenu()">🧾 Orders</button><button onclick="loadModule('payments');toggleHeaderMenu()">💳 Payments</button><button onclick="loadModule('delivery');toggleHeaderMenu()">🚚 Delivery</button><button onclick="loadModule('commission');toggleHeaderMenu()">💰 Commission</button><button onclick="loadModule('staff');toggleHeaderMenu()">🛡️ Staff Admin</button><button onclick="loadAdminReports();toggleHeaderMenu()">📊 Reports</button><button onclick="openArchiveManager();toggleHeaderMenu()">🗂️ Archive / Restore</button><button onclick="loadWebsiteImages();toggleHeaderMenu()">🖼️ Website Design & Images</button><button class="menu-logout" onclick="logout()">↪ Logout</button>
 </div></div></header>
 <main class="wrap">
 <section class="welcome"><h2 style="margin:0 0 7px">স্বাগতম, Super Admin</h2><div id="identity">আপনার অ্যাকাউন্ট যাচাই করা হচ্ছে...</div><div id="message"></div></section>
+
+<section class="cc-dashboard" aria-label="Business Control Center">
+ <div class="cc-hero">
+  <div><h2>আজকের ব্যবসা নিয়ন্ত্রণ করুন</h2><p>অর্ডার, অনুমোদন, ডেলিভারি ও হিসাব—সব জরুরি কাজ এক জায়গায়।</p></div>
+  <div class="cc-stats">
+   <div class="cc-stat"><b id="ccOrders">—</b><span>মোট অর্ডার</span></div>
+   <div class="cc-stat"><b id="ccApprovals">—</b><span>অপেক্ষমাণ বিজ্ঞাপন</span></div>
+   <div class="cc-stat"><b id="ccProducts">—</b><span>মোট পণ্য</span></div>
+   <div class="cc-stat"><b id="ccSellers">—</b><span>Seller অ্যাকাউন্ট</span></div>
+  </div>
+ </div>
+ <div id="ccHealth" role="status" style="background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;border-radius:10px;padding:10px 12px;font-size:12px;display:none"></div>
+ <div class="cc-toolbar"><div><h3>ব্যবসা পরিচালনা</h3><p>যে বিভাগে কাজ করবেন সেটি নির্বাচন করুন</p></div><button class="cc-refresh" type="button" onclick="loadControlSummary()">↻ তথ্য রিফ্রেশ</button></div>
+ <div class="cc-actions">
+  <button class="cc-action" type="button" onclick="loadModule('orders')"><span class="cc-icon">🧾</span><b>অর্ডার পরিচালনা</b><small>নতুন অর্ডার, স্ট্যাটাস ও পণ্যের বিবরণ</small><em>Order Center</em></button>
+  <button class="cc-action" type="button" onclick="loadModule('classified')"><span class="cc-icon">🚘</span><b>গাড়ি-বাইক ও বিজ্ঞাপন</b><small>যানবাহন ও অন্যান্য বিজ্ঞাপন যাচাই</small><em>Approval</em></button>
+  <button class="cc-action" type="button" onclick="loadModule('reviews')"><span class="cc-icon">⭐</span><b>পণ্য রিভিউ</b><small>গ্রাহকের রিভিউ যাচাই ও প্রকাশ</small><em>Reviews</em></button>
+  <button class="cc-action" type="button" onclick="loadModule('support')"><span class="cc-icon">🎧</span><b>Customer Support</b><small>গ্রাহকের অভিযোগ ও সহায়তা অনুরোধ</small><em>Support Desk</em></button>
+  <button class="cc-action" type="button" onclick="loadModule('products')"><span class="cc-icon">📦</span><b>পণ্য ব্যবস্থাপনা</b><small>পণ্য তালিকা, স্টক ও অনুমোদন</small><em>Products</em></button>
+  <button class="cc-action" type="button" onclick="loadSellers()"><span class="cc-icon">🏪</span><b>Seller পরিচালনা</b><small>দোকান, আবেদন ও Seller অনুমোদন</small><em>Seller Center</em></button>
+  <button class="cc-action" type="button" onclick="loadModule('delivery')"><span class="cc-icon">🚚</span><b>ডেলিভারি নিয়ন্ত্রণ</b><small>পার্সেল, ডেলিভারি পদ্ধতি ও ট্র্যাকিং</small><em>Delivery</em></button>
+  <button class="cc-action" type="button" onclick="loadModule('payments')"><span class="cc-icon">💳</span><b>পেমেন্ট যাচাই</b><small>পেমেন্ট রেকর্ড ও যাচাইয়ের অবস্থা</small><em>Payments</em></button>
+  <button class="cc-action" type="button" onclick="loadModule('commission')"><span class="cc-icon">💰</span><b>কমিশন ও আয়</b><small>কমিশন হার ও কমিশন হিসাব</small><em>Finance</em></button>
+  <button class="cc-action" type="button" onclick="loadAdminReports()"><span class="cc-icon">📊</span><b>রিপোর্ট ও বিশ্লেষণ</b><small>Marketplace, অর্ডার ও আর্থিক রিপোর্ট</small><em>Analytics</em></button>
+  <button class="cc-action" type="button" onclick="loadModule('garage')"><span class="cc-icon">🔧</span><b>গ্যারেজ পরিচালনা</b><small>গ্যারেজ আবেদন ও অনুমোদন</small><em>Garage</em></button>
+  <button class="cc-action" type="button" onclick="loadModule('garage_bookings')"><span class="cc-icon">📅</span><b>গ্যারেজ বুকিং</b><small>সার্ভিস বুকিং ও স্ট্যাটাস</small><em>Bookings</em></button>
+  <button class="cc-action" type="button" onclick="loadCustomers()"><span class="cc-icon">👥</span><b>Customer পরিচালনা</b><small>গ্রাহকের তথ্য ও অ্যাকাউন্ট</small><em>Customers</em></button>
+  <button class="cc-action" type="button" onclick="loadModule('staff')"><span class="cc-icon">🛡️</span><b>Staff অনুমতি</b><small>কোন Staff কোন কাজ করতে পারবে</small><em>Security</em></button>
+ </div>
+ <div class="cc-lower">
+  <div class="cc-box"><h3>জরুরি কাজের তালিকা</h3>
+   <div class="cc-task"><span>নতুন গাড়ি/বাইকের বিজ্ঞাপন</span><button type="button" onclick="loadModule('classified')">পর্যালোচনা</button></div>
+   <div class="cc-task"><span>নতুন Seller আবেদন</span><button type="button" onclick="loadSellers()">পর্যালোচনা</button></div>
+   <div class="cc-task"><span>নতুন পণ্য ও স্টক</span><button type="button" onclick="loadModule('products')">দেখুন</button></div>
+   <div class="cc-task"><span>অর্ডার ও ডেলিভারির অবস্থা</span><button type="button" onclick="loadModule('orders')">দেখুন</button></div>
+  </div>
+  <div class="cc-box"><h3>Admin দ্রুত সেটিংস</h3>
+   <div class="cc-task"><span>ওয়েবসাইটের ছবি ও লোগো</span><button type="button" onclick="loadWebsiteImages()">পরিবর্তন</button></div>
+   <div class="cc-task"><span>গাড়ির Brand ও Model</span><button type="button" onclick="loadModule('vehicle_catalog')">পরিচালনা</button></div>
+   <div class="cc-task"><span>Archive / Restore</span><button type="button" onclick="openArchiveManager()">খুলুন</button></div>
+   <div class="cc-task"><span>কমিশন আয়</span><button type="button" onclick="loadModule('commission_earnings')">হিসাব</button></div>
+  </div>
+ </div>
+</section>
+
+<section class="admin-tools" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 13px">
+ <div><h2 style="margin:0;color:#402078;font-size:19px">কন্ট্রোল প্যানেল</h2><p style="margin:4px 0 0;color:#756b83;font-size:12px">যে বিভাগ পরিচালনা করতে চান, সেটি নির্বাচন করুন</p></div>
+ <input id="adminModuleSearch" type="search" placeholder="বিভাগ খুঁজুন..." aria-label="বিভাগ খুঁজুন" style="width:min(100%,300px);padding:12px 14px;border:1px solid #ded3eb;border-radius:11px;background:#fff;font:inherit">
+</section>
 <section class="grid">
 <div class="tile"><strong>👤 Profile</strong><span>Super Admin অ্যাকাউন্টের তথ্য</span><button type="button" onclick="loadProfile()">Profile দেখুন</button></div>
 <div class="tile"><strong>👥 Customer</strong><span>ক্রেতাদের অ্যাকাউন্ট ব্যবস্থাপনা</span><button type="button" onclick="loadCustomers()">Customer তালিকা দেখুন</button></div>
@@ -48,7 +181,7 @@ button{border:0;border-radius:7px;padding:11px 15px;background:#0875c9;color:whi
 </section>
 <section id="modulePanel" class="panel"><h3 id="moduleTitle">মডিউল</h3><div id="moduleResult"></div></section>
 <section id="reportPanel" class="panel"><h3>Marketplace Reports & Analytics</h3><p>রিপোর্টে ডাটাবেজে থাকা বর্তমান তথ্যের সারাংশ দেখানো হবে।</p><button type="button" onclick="loadAdminReports()">রিফ্রেশ রিপোর্ট</button><div id="reportResult" style="margin-top:14px">রিপোর্ট দেখতে বাটনে চাপ দিন।</div></section>
-<section id="archivePanel" class="panel"><h3>Archive / Restore Management</h3><p>তথ্য স্থায়ীভাবে মুছে ফেলা হয় না। Archive করলে তালিকা থেকে সরবে; প্রয়োজন হলে Restore করা যাবে।</p><div style="display:grid;gap:8px;max-width:420px;margin-bottom:12px"><label>বিভাগ<select id="archiveEntity"><option value="customers">Customer</option><option value="sellers">Seller</option><option value="garages">Garage</option><option value="products">Product</option><option value="orders">Order</option><option value="payments">Payment</option><option value="delivery">Delivery</option><option value="commission">Commission</option><option value="staff">Staff Admin</option></select></label><label><input id="includeArchived" type="checkbox" checked> Archived তথ্যও দেখান</label><button type="button" onclick="loadArchiveRecords()">তালিকা দেখুন</button></div><div id="archiveRows">বিভাগ নির্বাচন করে তালিকা দেখুন।</div></section>
+<section id="archivePanel" class="panel"><h3>Archive / Restore Management</h3><p>তথ্য স্থায়ীভাবে মুছে ফেলা হয় না। Archive করলে তালিকা থেকে সরবে; প্রয়োজন হলে Restore করা যাবে।</p><div style="display:grid;gap:8px;max-width:420px;margin-bottom:12px"><label>বিভাগ<select id="archiveEntity"><option value="customers">Customer</option><option value="sellers">Seller</option><option value="garages">Garage</option><option value="garage_bookings">Garage Booking</option><option value="products">Product</option><option value="orders">Order</option><option value="payments">Payment</option><option value="delivery">Delivery</option><option value="commission">Commission</option><option value="staff">Staff Admin</option></select></label><label><input id="includeArchived" type="checkbox" checked> Archived তথ্যও দেখান</label><button type="button" onclick="loadArchiveRecords()">তালিকা দেখুন</button></div><div id="archiveRows">বিভাগ নির্বাচন করে তালিকা দেখুন।</div></section>
 <section id="profilePanel" class="panel"><h3>Super Admin Profile</h3><div id="profileResult">তথ্য আনার জন্য বাটনে চাপ দিন।</div></section>
 <section id="customerPanel" class="panel"><h3>Customer List</h3><div id="customerResult">তথ্য আনার জন্য বাটনে চাপ দিন।</div></section>
 <section id="sellerPanel" class="panel"><h3>Seller List ও Approval</h3><div id="sellerResult">তথ্য আনার জন্য বাটনে চাপ দিন।</div></section>
@@ -57,11 +190,42 @@ button{border:0;border-radius:7px;padding:11px 15px;background:#0875c9;color:whi
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/vehicle-catalog.js"></script>
 <script>
+document.addEventListener("DOMContentLoaded",()=>{
+ const search=document.getElementById("adminModuleSearch");
+ if(!search)return;
+ search.addEventListener("input",()=>{
+  const q=search.value.trim().toLowerCase();
+  document.querySelectorAll(".grid .tile").forEach(tile=>{
+   tile.style.display=tile.textContent.toLowerCase().includes(q)?"":"none";
+  });
+ });
+});
 function toggleHeaderMenu(){const m=document.getElementById("headerMenu");if(m)m.style.display=m.style.display==="block"?"none":"block";}
 function headerGo(where){toggleHeaderMenu();if(where==="dashboard")document.querySelector(".wrap")?.scrollIntoView({behavior:"smooth",block:"start"});}
 const SUPABASE_URL="https://onhxgrhehktthnzjorhs.supabase.co";
 const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9uaHhncmhlaGt0dGhuempvcmhzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMjE5NDYsImV4cCI6MjExMjU5Nzk0Nn0.rLDUnF6C7bGaZ4-KEARYxstl8qNq3yNux16vNtU3pP0";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{ auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage } });
+
+async function loadControlSummary(){
+ const health=document.getElementById("ccHealth");if(health){health.style.display="none";health.textContent="";}
+ const errors=[];
+ const targets=[
+  ["ccOrders","admin_list_marketplace_orders"],
+  ["ccApprovals","admin_list_classified_ads"],
+  ["ccProducts","admin_list_marketplace_products"],
+  ["ccSellers","admin_list_sellers"]
+ ];
+ await Promise.all(targets.map(async([id,rpc])=>{
+  const el=document.getElementById(id);if(!el)return;el.textContent="…";
+  try{const {data,error}=await db.rpc(rpc);if(error)throw error;
+   let rows=Array.isArray(data)?data:[];
+   if(id==="ccApprovals")rows=rows.filter(x=>!x.status||x.status==="pending");
+   el.textContent=String(rows.length);
+  }catch(err){el.textContent="!";el.title=err.message||"তথ্য লোড হয়নি";errors.push(rpc+": "+(err.message||"লোড হয়নি"));}
+ }));
+ if(health&&errors.length){health.style.display="block";health.textContent="কিছু তথ্য লোড হয়নি: "+errors.join(" | ");}
+}
+
 async function verifyAdmin(){
  const {data:{session},error}=await db.auth.getSession();
  if(error||!session){location.replace("/");return;}
@@ -69,13 +233,16 @@ async function verifyAdmin(){
  if(profileError||!profile||profile.role!=="super_admin"||profile.archived_at){await db.auth.signOut();location.replace("/");return;}
  document.getElementById("identity").textContent="লগইন: "+(session.user.phone||session.user.user_metadata?.phone||session.user.email||"")+" | Role: "+profile.role;
  document.getElementById("message").textContent="Super Admin পরিচয় যাচাই সফল হয়েছে।";
+ loadControlSummary();
 }
 const MODULES={
  vehicle_catalog:{title:"Vehicle Brand & Model",rpc:"admin_get_vehicle_catalog",cols:[]},
- classified:{title:"বিজ্ঞাপন যাচাই ও অনুমোদন",rpc:"admin_list_classified_ads",cols:["name","category","price","image_url","description","condition_label","district","contact_phone","listing_type","created_at"]},
+ classified:{title:"বিজ্ঞাপন যাচাই ও অনুমোদন",rpc:"admin_list_classified_ads",cols:["name","category","price","status","image_url","description","condition_label","district","contact_phone","listing_type","created_at"]},
+ reviews:{title:"পণ্য রিভিউ যাচাই",rpc:"admin_list_reviews",cols:["reviewer_name","reviewer_phone","product_name","rating","review_text","status","admin_note","created_at"]},
+ support:{title:"Customer Support অনুরোধ",rpc:"admin_list_support_tickets",cols:["customer_name","customer_phone","category","subject","message","status","admin_note","created_at"]},
  garage:{title:"Garage আবেদন",rpc:"admin_list_garage_applications",cols:["garage_name","owner_name","phone","district","status"]},
  garage_bookings:{title:"Garage Service Bookings",rpc:"admin_list_garage_bookings",cols:["id","garage_name","garage_district","service_type","vehicle_info","customer_phone","requested_date","status","customer_note","admin_note","created_at"]},
- products:{title:"Products ও Seller Product Approval",rpc:"admin_list_marketplace_products",cols:["name","category","price","stock","active","image_url","description","district","contact_phone","listing_type","seller_user_id","created_at"]},
+ products:{title:"Products ও Seller Product Approval",rpc:"admin_list_marketplace_products",cols:["name","category","brand","subcategory","vehicle_brand","vehicle_model","oil_grade","pack_size","price","stock","active","image_url","description","district","contact_phone","listing_type","seller_user_id","created_at"]},
  orders:{title:"Orders",rpc:"admin_list_marketplace_orders",cols:["id","customer_name","customer_phone","delivery_address","total_amount","status","created_at"]},
  payments:{title:"Payments",rpc:"admin_list_payment_records",cols:["id","order_id","amount","method","reference","status","created_at"]},
  delivery:{title:"Delivery",rpc:"admin_list_delivery_jobs",cols:["id","order_id","delivery_method","status","tracking_note"]},
@@ -106,7 +273,7 @@ async function loadModule(key){
   };
   return;
  }
- if(key==="products") result.innerHTML='<form id="productForm" style="display:grid;gap:10px;margin-bottom:18px"><b>নতুন পণ্য যোগ করুন</b><label>পণ্যের নাম<input name="name" maxlength="180" placeholder="নিজে পণ্যের নাম লিখুন" required></label><label>ক্যাটাগরি<input name="category" list="productCategoryOptions" maxlength="100" placeholder="ক্যাটাগরি লিখুন বা নির্বাচন করুন" required><datalist id="productCategoryOptions"><option value="বাইক পার্টস"><option value="গাড়ির পার্টস"><option value="ইঞ্জিন অয়েল"><option value="টায়ার ও ব্যাটারি"><option value="গ্যারেজ সার্ভিস"><option value="গাড়ি ও বাইক"><option value="টুলস ও এক্সেসরিজ"><option value="কার ওয়াশ"></datalist></label><label>দাম (৳)<input name="price" type="number" min="0" step="0.01" placeholder="পণ্যের দাম" required></label><label>স্টক<input name="stock" type="number" min="0" step="1" placeholder="কতটি আছে" required></label><label>পণ্যের বিবরণ<textarea name="description" rows="3" maxlength="5000" placeholder="পণ্যের বিস্তারিত লিখুন"></textarea></label><label>জেলা<input name="district" maxlength="100" placeholder="যেমন ঢাকা"></label><label>যোগাযোগ নম্বর<input name="phone" type="tel" maxlength="30" placeholder="মোবাইল নম্বর"></label><label>পণ্যের অবস্থা<select name="condition_label"><option value="নতুন">নতুন</option><option value="ব্যবহৃত">ব্যবহৃত</option></select></label><label>পণ্যের ছবি (JPG, PNG বা WebP)<input id="productImage" name="image" type="file" accept="image/jpeg,image/png,image/webp"></label><img id="productImagePreview" alt="ছবির প্রিভিউ" style="display:none;max-width:150px;max-height:150px;object-fit:contain;border:1px solid #ddd;border-radius:8px"><button id="addProductButton">পণ্য যোগ করুন</button></form><div id="moduleRows">তথ্য আনা হচ্ছে...</div>';
+ if(key==="products") result.innerHTML='<form id="productForm" style="display:grid;gap:10px;margin-bottom:18px"><b>নতুন পণ্য যোগ করুন</b><label>পণ্যের নাম<input name="name" maxlength="180" placeholder="নিজে পণ্যের নাম লিখুন" required></label><label>ক্যাটাগরি<input name="category" list="productCategoryOptions" maxlength="100" placeholder="ক্যাটাগরি লিখুন বা নির্বাচন করুন" required><datalist id="productCategoryOptions"><option value="বাইক পার্টস"><option value="গাড়ির পার্টস"><option value="ইঞ্জিন অয়েল"><option value="টায়ার ও ব্যাটারি"><option value="গ্যারেজ সার্ভিস"><option value="গাড়ি ও বাইক"><option value="টুলস ও এক্সেসরিজ"><option value="কার ওয়াশ"></datalist></label><label>ব্র্যান্ড<input name="brand" maxlength="120" placeholder="যেমন Mobil, Total, Shell, Caltex"></label><label>সাব-ক্যাটাগরি<input name="subcategory" maxlength="120" placeholder="যেমন Filter, Brake Pad, Engine Oil"></label><label>গাড়ি/বাইকের ব্র্যান্ড<input name="vehicle_brand" maxlength="120" placeholder="যেমন Toyota, Honda, Yamaha"></label><label>গাড়ি/বাইকের মডেল<input name="vehicle_model" maxlength="120" placeholder="যেমন Axio, Corolla, FZ"></label><label>Oil Grade<input name="oil_grade" maxlength="60" placeholder="যেমন 20W-50, 10W-40"></label><label>Pack Size<input name="pack_size" maxlength="60" placeholder="যেমন 1L, 4L, 5L"></label><label>দাম (৳)<input name="price" type="number" min="0" step="0.01" placeholder="পণ্যের দাম" required></label><label>স্টক<input name="stock" type="number" min="0" step="1" placeholder="কতটি আছে" required></label><label>পণ্যের বিবরণ<textarea name="description" rows="3" maxlength="5000" placeholder="পণ্যের বিস্তারিত লিখুন"></textarea></label><label>জেলা<input name="district" maxlength="100" placeholder="যেমন ঢাকা"></label><label>যোগাযোগ নম্বর<input name="phone" type="tel" maxlength="30" placeholder="মোবাইল নম্বর"></label><label>পণ্যের অবস্থা<select name="condition_label"><option value="নতুন">নতুন</option><option value="ব্যবহৃত">ব্যবহৃত</option></select></label><label>পণ্যের ছবি (JPG, PNG বা WebP)<input id="productImage" name="image" type="file" accept="image/jpeg,image/png,image/webp"></label><img id="productImagePreview" alt="ছবির প্রিভিউ" style="display:none;max-width:150px;max-height:150px;object-fit:contain;border:1px solid #ddd;border-radius:8px"><button id="addProductButton">পণ্য যোগ করুন</button></form><div id="moduleRows">তথ্য আনা হচ্ছে...</div>';
  else if(key==="commission") result.innerHTML='<form id="commissionForm" style="display:grid;gap:8px;margin-bottom:16px"><b>কমিশন সেট করুন</b><input name="role" placeholder="যেমন seller / garage" required><input name="rate" type="number" min="0" max="100" step="0.01" placeholder="কমিশন শতাংশ" required><label><input name="active" type="checkbox" checked> চালু</label><button>সংরক্ষণ</button></form><div id="moduleRows">তথ্য আনা হচ্ছে...</div>';
  else if(key==="staff") result.innerHTML='<p><b>নতুন Staff Admin:</b> আগে Customer হিসেবে অ্যাকাউন্ট খুলতে হবে। তারপর তার User ID দিয়ে Staff Admin করুন। Seller, Garage বা Super Admin role পরিবর্তন করা হবে না।</p><form id="promoteStaffForm" style="display:grid;gap:8px;margin-bottom:16px"><input name="uid" placeholder="নতুন Staff-এর Customer User ID" required><button type="submit">Customer-কে Staff Admin করুন</button></form><hr><p>Staff Admin-এর সীমিত অনুমতি নির্ধারণ করুন:</p><form id="staffForm" style="display:grid;gap:8px;margin-bottom:16px"><input name="uid" placeholder="Staff User UUID" required><label><input name="products" type="checkbox"> পণ্য পরিচালনা</label><label><input name="orders" type="checkbox"> অর্ডার পরিচালনা</label><label><input name="delivery" type="checkbox"> ডেলিভারি পরিচালনা</label><label><input name="payments" type="checkbox"> Payment যাচাই</label><label><input name="active" type="checkbox" checked> Staff সক্রিয়</label><button>অনুমতি সংরক্ষণ</button></form><div id="moduleRows">তথ্য আনা হচ্ছে...</div>';
  else result.innerHTML='<div id="moduleRows">তথ্য আনা হচ্ছে...</div>';
@@ -133,7 +300,7 @@ async function loadModule(key){
     if(upload.error) throw upload.error;
     imageUrl=db.storage.from("product-images").getPublicUrl(path).data.publicUrl;
    }
-   const x=await db.rpc("admin_add_product",{p_name:String(d.get("name")).trim(),p_category:String(d.get("category")).trim(),p_price:Number(d.get("price")),p_stock:Number(d.get("stock")),p_image_url:imageUrl,p_description:String(d.get("description")||"").trim(),p_district:String(d.get("district")||"").trim(),p_phone:String(d.get("phone")||"").trim(),p_condition_label:d.get("condition_label")||"নতুন"});
+   const x=await db.rpc("admin_add_product_v2",{p_name:String(d.get("name")).trim(),p_category:String(d.get("category")).trim(),p_price:Number(d.get("price")),p_stock:Number(d.get("stock")),p_image_url:imageUrl,p_description:String(d.get("description")||"").trim(),p_district:String(d.get("district")||"").trim(),p_phone:String(d.get("phone")||"").trim(),p_condition_label:d.get("condition_label")||"নতুন",p_brand:String(d.get("brand")||"").trim(),p_subcategory:String(d.get("subcategory")||"").trim(),p_vehicle_brand:String(d.get("vehicle_brand")||"").trim(),p_vehicle_model:String(d.get("vehicle_model")||"").trim(),p_oil_grade:String(d.get("oil_grade")||"").trim(),p_pack_size:String(d.get("pack_size")||"").trim()});
    if(x.error) throw x.error;
    alert("পণ্য যোগ হয়েছে।");
    loadModule(key);
@@ -172,12 +339,20 @@ async function loadModule(key){
     const district=prompt("জেলা",row.district||"");if(district===null)return;
     const phone=prompt("যোগাযোগ নম্বর",row.contact_phone||"");if(phone===null)return;
     const imageUrl=prompt("ছবির URL (আগের ছবি রাখতে অপরিবর্তিত রাখুন)",row.image_url||"");if(imageUrl===null)return;
+    const brand=prompt("ব্র্যান্ড",row.brand||"");if(brand===null)return;
+    const subcategory=prompt("সাব-ক্যাটাগরি",row.subcategory||"");if(subcategory===null)return;
+    const vehicleBrand=prompt("গাড়ি/বাইকের ব্র্যান্ড",row.vehicle_brand||"");if(vehicleBrand===null)return;
+    const vehicleModel=prompt("গাড়ি/বাইকের মডেল",row.vehicle_model||"");if(vehicleModel===null)return;
+    const oilGrade=prompt("Oil Grade",row.oil_grade||"");if(oilGrade===null)return;
+    const packSize=prompt("Pack Size",row.pack_size||"");if(packSize===null)return;
     const p=Number(price),s=Number(stock);
     if(!name.trim()||!category.trim()||!Number.isFinite(p)||p<0||!Number.isInteger(s)||s<0){alert("নাম, ক্যাটাগরি, দাম ও স্টক সঠিকভাবে দিন।");return;}
     edit.disabled=true;edit.textContent="সংরক্ষণ হচ্ছে...";
-    const saved=await db.rpc("admin_update_marketplace_product",{
+    const saved=await db.rpc("admin_update_marketplace_product_v2",{ 
      p_product_id:row.id,p_name:name,p_category:category,p_price:p,p_stock:s,
-     p_description:description,p_district:district,p_phone:phone,p_image_url:imageUrl
+     p_description:description,p_district:district,p_phone:phone,p_image_url:imageUrl,
+     p_brand:brand,p_subcategory:subcategory,p_vehicle_brand:vehicleBrand,p_vehicle_model:vehicleModel,
+     p_oil_grade:oilGrade,p_pack_size:packSize,p_condition_label:row.condition_label||"নতুন"
     });
     edit.disabled=false;edit.textContent=key==="classified"?"বিজ্ঞাপন Edit":"Edit পণ্য";
     if(saved.error){alert("পণ্য আপডেট হয়নি: "+saved.error.message);return;}
@@ -204,6 +379,20 @@ async function loadModule(key){
    const approve=document.createElement("button");approve.textContent="অনুমোদন ও প্রকাশ";approve.style.background="#16834a";approve.style.margin="2px";approve.onclick=async()=>{if(!confirm("এই বিজ্ঞাপনটি প্রকাশ করবেন?"))return;const x=await db.rpc("admin_set_classified_status",{p_id:row.id,p_active:true});if(x.error)alert("অনুমোদন হয়নি: "+x.error.message);else{alert("বিজ্ঞাপন প্রকাশ হয়েছে।");loadModule(key);}};action.appendChild(approve);
    const reject=document.createElement("button");reject.textContent="প্রত্যাখ্যান";reject.style.background="#b42318";reject.style.margin="2px";reject.onclick=async()=>{if(!confirm("বিজ্ঞাপনটি প্রত্যাখ্যান করে প্রকাশ বন্ধ করবেন?"))return;const x=await db.rpc("admin_set_classified_status",{p_id:row.id,p_active:false});if(x.error)alert("প্রত্যাখ্যান হয়নি: "+x.error.message);else{alert("বিজ্ঞাপনটি প্রকাশ করা হয়নি।");loadModule(key);}};action.appendChild(reject);
    const archive=document.createElement("button");archive.textContent="Archive";archive.style.background="#b45309";archive.style.margin="2px";archive.onclick=()=>setArchiveRecord("products",row.id,true,()=>loadModule(key));action.appendChild(archive);
+  }
+  if(key==="reviews"){
+   const status=document.createElement("select");
+   ["pending","approved","rejected"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;o.selected=v===row.status;status.appendChild(o);});
+   const b=document.createElement("button");b.textContent="রিভিউ Status Update";b.style.margin="2px";
+   b.onclick=async()=>{const note=prompt("Admin note (ঐচ্ছিক)",row.admin_note||"");if(note===null)return;const x=await db.rpc("admin_set_review_status",{p_id:row.id,p_status:status.value,p_admin_note:note});if(x.error)alert("রিভিউ আপডেট হয়নি: "+x.error.message);else loadModule(key);};
+   action.append(status,b);
+  }
+  if(key==="support"){
+   const status=document.createElement("select");
+   [["open","Open"],["in_progress","In Progress"],["resolved","Resolved"],["closed","Closed"]].forEach(([v,label])=>{const o=document.createElement("option");o.value=v;o.textContent=label;o.selected=v===row.status;status.appendChild(o);});
+   const b=document.createElement("button");b.textContent="সাপোর্ট আপডেট";b.style.margin="2px";
+   b.onclick=async()=>{const note=prompt("গ্রাহকের জন্য Admin note / উত্তর লিখুন",row.admin_note||"");if(note===null)return;const x=await db.rpc("admin_update_support_ticket",{p_id:row.id,p_status:status.value,p_admin_note:note});if(x.error)alert("সাপোর্ট আপডেট হয়নি: "+x.error.message);else loadModule(key);};
+   action.append(status,b);
   }
   if(key==="garage_bookings"){
    const sel=document.createElement("select");
@@ -522,6 +711,42 @@ async function loadWebsiteImages(){
   card.append(heading,preview,input,save,hint);host.appendChild(card);
  });
 }
+</script>
+
+<script>
+(function(){
+ let rows=[];
+ async function loadRows(){const {data,error}=await db.rpc("admin_get_product_suggestions");if(error)throw error;rows=data||[];return rows;}
+ function vals(cat,key,parent){const aliases={"ইঞ্জিন অয়েল":"Engine Oil","ইঞ্জিন অয়েল":"Engine Oil","বাইক পার্টস":"Bike Parts","কার পার্টস":"Car Parts","গাড়ির পার্টস":"Car Parts","গাড়ির পার্টস":"Car Parts","টায়ার":"Tyre","টায়ার":"Tyre","টায়ার ও ব্যাটারি":"Tyre","টায়ার ও ব্যাটারি":"Tyre","গ্যারেজ":"Garage","গ্যারেজ সার্ভিস":"Garage","কার ওয়াশ":"Garage","কার ওয়াশ":"Garage","অন্যান্য":"Other","টুলস ও এক্সেসরিজ":"Other","গাড়ি ও বাইক":"Other","গাড়ি ও বাইক":"Other"};const category=aliases[cat]||cat;return [...new Set(rows.filter(x=>String(x.category||"").toLowerCase()===String(category||"").toLowerCase()&&x.field_key===key&&(!x.parent_value||!parent||x.parent_value.toLowerCase()===parent.toLowerCase())).map(x=>x.value))];}
+ function bind(input,id,list){if(!input)return;let dl=document.getElementById(id);if(!dl){dl=document.createElement("datalist");dl.id=id;input.insertAdjacentElement("afterend",dl);input.setAttribute("list",id);}dl.replaceChildren(...list.map(v=>{const o=document.createElement("option");o.value=v;return o;}));}
+ async function wireProductForm(){
+  const form=document.getElementById("productForm");if(!form||form.dataset.suggestionsReady)return;
+  form.dataset.suggestionsReady="1";
+  try{await loadRows();}catch(e){console.warn("Suggestion catalog unavailable",e);return;}
+  const refresh=()=>{const cat=form.elements.category.value,brand=form.elements.brand.value;
+   bind(form.elements.name,"acbAdminProductNames",vals(cat,"product",brand));
+   bind(form.elements.brand,"acbAdminBrands",vals(cat,"brand"));
+   bind(form.elements.subcategory,"acbAdminSubcategories",vals(cat,"subcategory",brand));
+   bind(form.elements.vehicle_brand,"acbAdminVehicleBrands",vals(cat,"vehicle_brand"));
+   bind(form.elements.vehicle_model,"acbAdminVehicleModels",vals(cat,"vehicle_model",form.elements.vehicle_brand.value));
+   bind(form.elements.oil_grade,"acbAdminOilGrades",vals(cat,"oil_grade",brand));
+   bind(form.elements.pack_size,"acbAdminPackSizes",vals(cat,"pack_size",brand));
+  };
+  ["category","brand","vehicle_brand"].forEach(k=>form.elements[k]?.addEventListener("input",refresh));refresh();
+ }
+ function observe(){const root=document.getElementById("modulePanel")||document.body;new MutationObserver(()=>wireProductForm()).observe(root,{childList:true,subtree:true});wireProductForm();}
+ async function openCatalog(){
+  let panel=document.getElementById("acbSuggestionAdminPanel");if(!panel){panel=document.createElement("section");panel.id="acbSuggestionAdminPanel";panel.className="panel";panel.style.display="block";panel.innerHTML='<h3>✨ Product Auto Suggestion Catalog</h3><p>প্রতি লাইনে category, field_key, value, parent_value, active রাখুন। নতুন নাম যোগ বা active=false করে বন্ধ করতে পারবেন।</p><textarea id="acbSuggestionJson" rows="18" style="width:100%;padding:12px;border:1px solid #cbd5df;border-radius:10px;font:13px monospace"></textarea><button id="acbSuggestionSave" type="button">সাজেশন সংরক্ষণ করুন</button><button type="button" id="acbSuggestionClose" style="background:#777;margin-left:8px">বন্ধ</button><p id="acbSuggestionStatus"></p>';document.querySelector("main.wrap").appendChild(panel);document.getElementById("acbSuggestionClose").onclick=()=>panel.remove();}
+  const box=document.getElementById("acbSuggestionJson"),status=document.getElementById("acbSuggestionStatus"),save=document.getElementById("acbSuggestionSave");
+  try{const data=await loadRows();box.value=JSON.stringify(data,null,2);status.textContent="বর্তমান সাজেশন তালিকা লোড হয়েছে।";}catch(e){status.textContent="তালিকা লোড হয়নি: "+e.message;return;}
+  save.onclick=async()=>{let data;try{data=JSON.parse(box.value);if(!Array.isArray(data))throw new Error("JSON array দিন");}catch(e){status.textContent="JSON তালিকা সঠিক নয়।";return;}save.disabled=true;status.textContent="সংরক্ষণ হচ্ছে...";const result=await db.rpc("admin_save_product_suggestions",{p_rows:data});save.disabled=false;if(result.error){status.textContent="সংরক্ষণ হয়নি: "+result.error.message;return;}rows=[];status.textContent=(result.data||0)+"টি সাজেশন সংরক্ষণ হয়েছে।";};
+  panel.scrollIntoView({behavior:"smooth"});
+ }
+ document.addEventListener("DOMContentLoaded",()=>{
+  const toolbar=document.querySelector(".admin-tools");if(toolbar){const btn=document.createElement("button");btn.type="button";btn.textContent="✨ Product Suggestions";btn.style.background="#6d35c8";btn.onclick=openCatalog;toolbar.appendChild(btn);}
+  observe();
+ });
+})();
 </script>
 </body>
 </html>

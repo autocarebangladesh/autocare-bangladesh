@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#102b46">
+<meta name="theme-color" content="#6d35c8">
 <link rel="manifest" href="/manifest.json">
 <title>AutoCare Bangladesh</title>
 <style>
@@ -83,14 +83,11 @@ footer{background:#102b46}
 
 
 /* Customer-first discovery and comparison */
-.acb-fitment{display:grid;grid-template-columns:1fr;gap:14px;background:linear-gradient(120deg,#102f50,#1c5685);color:#fff;border-radius:17px;padding:19px;margin:20px 0;box-shadow:0 10px 26px #123b6018}
-.acb-fitment h2{color:#fff;text-align:left;margin:5px 0;font-size:21px}.acb-fitment p{color:#d9e9f7;margin:5px 0;font-size:13px;line-height:1.5}.acb-fitment-kicker{font-size:10px;letter-spacing:1.5px;color:#a9d4ff;font-weight:800}
-.acb-fitment-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}.acb-fitment-fields select{min-width:0;width:100%;padding:12px;border-radius:9px;border:1px solid #c8d8e8;background:#fff;color:#173b60}.acb-fitment-fields button{grid-column:1/-1;background:#fff;color:#17436a;font-weight:700}
 .acb-compare-tray{position:sticky;bottom:8px;z-index:30;background:#fff;border:1px solid #cbdced;box-shadow:0 8px 28px #102b4630;border-radius:13px;padding:11px;margin:12px 0;display:flex;align-items:center;gap:9px;flex-wrap:wrap}.acb-compare-tray[hidden],.acb-compare-modal[hidden]{display:none}.acb-compare-tray small{display:block;color:#66798c}.acb-compare-tray #compareNames{flex:1;min-width:90px;font-size:12px;color:#456}.acb-compare-tray button{padding:9px 11px}.acb-compare-clear{background:#e9eef4;color:#345}
 .acb-compare-modal{position:fixed;inset:0;z-index:10000;background:#071a2dcc;display:flex;align-items:center;justify-content:center;padding:12px}.acb-compare-box{background:#fff;border-radius:15px;padding:17px;width:100%;max-width:760px;max-height:85vh;overflow:auto}.acb-compare-close{float:right;background:#e9eef4;color:#234}.acb-compare-box h2{text-align:left;margin:12px 0}.acb-compare-table{width:100%;border-collapse:collapse;font-size:13px}.acb-compare-table th,.acb-compare-table td{padding:10px;border:1px solid #dce5ed;text-align:left;vertical-align:top}
 .product-compare-btn{background:#edf3fa!important;color:#234b70!important;border:1px solid #d5e1ec!important}
 .product-stock-pill{display:inline-block;background:#e8f6ed;color:#187341;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:700}.product-stock-pill.out{background:#fff0f0;color:#a33}
-@media(min-width:700px){.acb-fitment{grid-template-columns:1fr 1fr;align-items:center;padding:22px 25px}.acb-fitment-fields{grid-template-columns:1fr 1fr}.acb-fitment-fields button{grid-column:auto}}
+
 
 
 /* Category section: placed in the main discovery area, not in the top header */
@@ -136,7 +133,16 @@ footer{background:#102b46}
 }
 @media(max-width:360px){.acb-showcase{padding:20px 14px}.acb-quick-categories{gap:5px}.acb-quick-categories button{padding:7px 2px}}
 
-\n/* Final polish: hero layering, compact discovery flow, consistent cards */\n.acb-showcase{isolation:isolate;position:relative;background-color:#0b2948;background-position:center 55%;}\n.acb-showcase-content{z-index:2;}\n.acb-showcase-shade{z-index:1;}\n.acb-quick-categories{position:relative;z-index:2;}\n.acb-quick-categories button{cursor:pointer;}\n.acb-quick-categories button:focus-visible,.acb-showcase button:focus-visible{outline:3px solid #f3b63f;outline-offset:3px;}\n@media(max-width:600px){.acb-showcase{min-height:220px;margin:10px 10px 12px}.acb-showcase-content{max-width:82%}.acb-quick-categories button{min-height:82px}}\n
+
+/* Final polish: hero layering, compact discovery flow, consistent cards */
+.acb-showcase{isolation:isolate;position:relative;background-color:#0b2948;background-position:center 55%;}
+.acb-showcase-content{z-index:2;}
+.acb-showcase-shade{z-index:1;}
+.acb-quick-categories{position:relative;z-index:2;}
+.acb-quick-categories button{cursor:pointer;}
+.acb-quick-categories button:focus-visible,.acb-showcase button:focus-visible{outline:3px solid #f3b63f;outline-offset:3px;}
+@media(max-width:600px){.acb-showcase{min-height:220px;margin:10px 10px 12px}.acb-showcase-content{max-width:82%}.acb-quick-categories button{min-height:82px}}
+
 /* Marketplace homepage: integrated hero search and six real categories */
 .acb-showcase{margin:14px auto 12px;min-height:290px;padding:34px 38px}
 .acb-showcase-content{max-width:660px;width:100%}
@@ -153,6 +159,271 @@ footer{background:#102b46}
 .acb-quick-categories button b{font-size:12px;text-align:center}
 @media(max-width:650px){.acb-home-search{width:calc(100% - 20px);margin:9px auto 11px}.acb-home-search .search{height:48px;font-size:14px}.acb-quick-categories{grid-template-columns:repeat(3,minmax(0,1fr));padding:0 10px;gap:8px}.acb-quick-categories button{min-height:76px}.acb-quick-categories button b{font-size:11px}}
 @media(max-width:360px){.acb-showcase{padding:20px 14px}.acb-quick-categories{gap:6px}}
+
+.acb-header-actions{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;margin:13px auto 0}
+.acb-header-actions button{min-height:42px;padding:10px 16px;border-radius:11px;font-weight:700;box-shadow:0 3px 10px #102b4614}
+#guestLoginBtn{background:#eaf2ff;color:#123b78;border:1px solid #cbdced}
+#installAppBtn{margin-top:0!important}
+.acb-quick-categories button{border-radius:15px;min-height:88px;background:linear-gradient(145deg,#fff 0%,#f2f7fd 100%);border:1px solid #d8e4ef;box-shadow:0 5px 16px #17395c0d}
+.acb-quick-categories button span{display:grid;place-items:center;width:43px;height:43px;border-radius:13px;background:#eaf3fc;color:#174b78}
+.acb-quick-categories button b{font-size:13px;color:#173b60}
+.acb-quick-categories button:active{transform:scale(.98)}
+@media(max-width:600px){.acb-header-actions{margin-top:10px}.acb-header-actions button{min-height:40px;padding:9px 13px;font-size:13px}.acb-quick-categories button{min-height:78px}.acb-quick-categories button span{width:37px;height:37px;font-size:21px!important}}
+
+/* Product card refinement and editable customer profile */
+.product-card{position:relative;display:flex;flex-direction:column}.product-card-media{height:190px;display:grid;place-items:center;background:linear-gradient(145deg,#f7faff,#e9f1f9);color:#9aafc3;font-size:48px;overflow:hidden}.product-card-media img{width:100%;height:100%;object-fit:contain;padding:10px}.product-info{display:flex;flex-direction:column;flex:1;gap:5px}.product-info h3{min-height:40px;margin:0;font-size:14px}.product-info .product-category,.product-info .product-location{font-size:11px;color:#687b8e;margin:0}.product-info .product-price{font-size:19px;margin:3px 0;color:#0b65a8}.product-card-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:auto}.product-card-actions button{margin:0;padding:9px 5px;font-size:12px}.product-card-actions button:first-child{grid-column:1/-1}.product-wish-btn{position:absolute;right:9px;top:9px;width:34px;height:34px;padding:0;border-radius:50%;background:#fff;color:#b43a62;box-shadow:0 2px 8px #0002;font-size:20px}.product-stock-pill{font-size:10px}.product-info>p:has(.product-stock-pill){margin:1px 0}@media(max-width:600px){.product-card-media{height:145px}.product-info{padding:10px}.product-info h3{font-size:13px}.product-info .product-price{font-size:17px}}
+
+ 
+/* Premium Modern purple-white theme refresh */
+:root{color-scheme:light;--acb-purple:#6d35c8;--acb-purple-dark:#4c2498;--acb-purple-soft:#f1eaff;--acb-ink:#28213d;--acb-muted:#756d86;--acb-line:#e6def2;--acb-page:#faf8ff;--acb-card:#fff}
+html{scroll-behavior:smooth}
+body{background:var(--acb-page)!important;color:var(--acb-ink)!important;font-family:system-ui,-apple-system,"Noto Sans Bengali",Arial,sans-serif}
+header[style]{background:rgba(255,255,255,.97)!important;color:var(--acb-ink)!important;border-bottom:1px solid var(--acb-line)!important;box-shadow:0 5px 24px #48218a12!important;backdrop-filter:blur(12px)}
+header[style] h1{color:var(--acb-purple-dark)!important}
+header[style] h1 span{color:var(--acb-purple)!important}
+.acb-header-actions button,#guestLoginBtn{background:var(--acb-purple-soft)!important;color:var(--acb-purple-dark)!important;border:1px solid #d9c9f4!important}
+button{border-radius:11px;transition:background .18s ease,transform .18s ease,box-shadow .18s ease}
+button:not(:disabled){cursor:pointer}
+button:not(:disabled):hover{filter:brightness(.98);box-shadow:0 5px 14px #4c24981c}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #b99be9;outline-offset:2px}
+.container{max-width:1180px!important}
+.acb-home-search .search,.container>.search{border:1px solid #ded3ef!important;border-radius:15px!important;box-shadow:0 7px 22px #4c24980c!important}
+.acb-search-note{color:var(--acb-muted)!important}
+.acb-search-note span{color:var(--acb-purple)!important}
+.acb-quick-categories button{background:linear-gradient(145deg,#fff,#f7f2ff)!important;border:1px solid #e5daf5!important;box-shadow:0 7px 20px #4c24980d!important}
+.acb-quick-categories button span{background:#efe7ff!important;color:var(--acb-purple)!important}
+.acb-quick-categories button b{color:var(--acb-purple-dark)!important}
+.acb-quick-categories button[aria-pressed="true"]{outline:2px solid var(--acb-purple)!important;background:#f1eaff!important}
+h2{color:var(--acb-purple-dark)!important}
+.product-toolbar input,.product-toolbar select,.search,input,textarea,select{border-color:#ded5eb}
+.product-toolbar{gap:9px}
+.product-toolbar button{background:var(--acb-purple)!important;color:#fff!important}
+.product-grid{gap:14px}
+.product-card{border:1px solid #e9e1f3!important;border-radius:17px!important;background:#fff!important;box-shadow:0 7px 24px #48218a0d!important}
+.product-card:hover{box-shadow:0 13px 30px #48218a18!important}
+.product-card-media{background:linear-gradient(145deg,#fbf9ff,#f0eaff)!important}
+.product-info h3{color:#302447}
+.product-info .product-price{color:var(--acb-purple)!important}
+.product-stock-pill{background:#e9f8ef!important;color:#197447!important}
+.product-stock-pill.out{background:#fff0f1!important;color:#a33!important}
+.product-card-actions button:first-child{background:var(--acb-purple)!important;color:#fff!important}
+.product-card-actions .product-compare-btn{background:#f1eaff!important;color:var(--acb-purple-dark)!important;border:1px solid #dfd1f5!important}
+.product-wish-btn{background:#fff!important;color:#a43c76!important}
+.account-menu,.acb-compare-tray,#cartPanel,#customerSupportPanel,#orderTrackPanel,#bookingTrackPanel{border:1px solid var(--acb-line)!important;border-radius:16px!important;background:#fff!important;box-shadow:0 7px 22px #48218a0a!important}
+.account-menu summary{color:var(--acb-purple-dark)!important}
+.account-menu-items button{background:#f1eaff!important;color:var(--acb-purple-dark)!important}
+#sellerDashboardSection,#garageDashboardSection{background:#fff!important;border-color:var(--acb-line)!important}
+.modal{backdrop-filter:blur(4px)}
+.modal-box{border:1px solid var(--acb-line);border-radius:18px!important;box-shadow:0 18px 55px #24123d30!important}
+.modal-box h2{color:var(--acb-purple-dark)!important}
+.modal-box button.full:not(.close){background:var(--acb-purple)!important;color:#fff!important}
+.modal-box button.close{background:#eee9f5!important;color:#514765!important}
+footer{background:#34204f!important;color:#fff!important}
+@media(max-width:600px){
+ .container{padding:14px 11px!important}
+ .acb-quick-categories{gap:8px!important}
+ .acb-quick-categories button{border-radius:13px!important;min-height:80px!important}
+ .product-grid{gap:9px!important}
+ .product-card{border-radius:14px!important}
+ .product-card-media{height:142px!important}
+ .product-info{padding:10px!important}
+ .product-info .product-price{font-size:17px!important}
+ .product-card-actions button{min-height:39px}
+ .product-toolbar{gap:7px}
+}
+
+/* Cart quantity controls and seller shop discovery */
+.acb-cart-row{border-color:#eee7f5!important}
+.acb-shop-link{display:inline-block!important;width:auto!important;margin:5px 0 0!important;padding:5px 9px!important;border-radius:8px!important;background:#f1eaff!important;color:#4c2498!important;border:1px solid #e1d3f5!important;font-size:11px!important;font-weight:700!important}
+.acb-shop-link:hover{background:#e9ddfb!important}
+#cartPanel #cartTotal{color:#6d35c8}
+#cartPanel .full{background:#6d35c8}
+@media(max-width:420px){.acb-cart-row{gap:6px!important}.acb-cart-row button{padding:7px 10px!important}}
+/* Cart usability polish */
+#cartPanel #cartItemCount{font-weight:700;color:#6d35c8!important}
+#cartPanel .acb-cart-row button:disabled{opacity:.35;cursor:not-allowed}
+#cartPanel .acb-cart-row small{line-height:1.5}
+
+/* Demo-inspired premium purple-white homepage and responsive dashboard styling */
+:root{--acb-purple:#6d35c8;--acb-purple-dark:#4c2498;--acb-purple-soft:#f1eaff;--acb-ink:#28213d;--acb-muted:#756d86;--acb-line:#e6def2;--acb-page:#faf8ff}
+body{background:var(--acb-page)!important;color:var(--acb-ink)!important;font-family:system-ui,-apple-system,"Noto Sans Bengali",Arial,sans-serif}
+header[style]{background:rgba(255,255,255,.97)!important;color:var(--acb-ink)!important;border-bottom:1px solid var(--acb-line)!important;box-shadow:0 5px 24px #48218a12!important;backdrop-filter:blur(12px)}
+header[style] h1{color:var(--acb-purple-dark)!important}header[style] h1 span{color:var(--acb-purple)!important}
+.acb-header-actions button,#guestLoginBtn{background:var(--acb-purple-soft)!important;color:var(--acb-purple-dark)!important;border:1px solid #d9c9f4!important}
+button{border-radius:11px;transition:background .18s ease,transform .18s ease,box-shadow .18s ease}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #b99be9;outline-offset:2px}
+.acb-showcase{position:relative;isolation:isolate;max-width:1160px;min-height:260px;margin:16px auto 12px;padding:34px 38px;border-radius:22px;overflow:hidden;color:#fff;background:#30145f url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1500&q=85') center 55%/cover no-repeat;box-shadow:0 14px 35px #48218a24}
+.acb-showcase-shade{position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,#261047f5 0%,#4c2498e8 55%,#4c249860 100%)}
+.acb-showcase-content{position:relative;z-index:1;max-width:650px}.acb-showcase-tag{font-size:11px;letter-spacing:2px;font-weight:800;color:#e4d5ff}.acb-showcase h2{color:#fff;text-align:left;font-size:clamp(28px,4vw,43px);line-height:1.16;margin:12px 0}.acb-showcase h2 em{font-style:normal;color:#e3caff}.acb-showcase p{color:#f0eaff;line-height:1.65;font-size:14px;margin:0 0 17px}.acb-showcase-actions{display:flex;gap:9px;flex-wrap:wrap}.acb-showcase-actions button{background:#fff;color:#4c2498;border-radius:10px;padding:12px 19px;font-weight:800}.acb-showcase-actions .acb-showcase-secondary{background:#ffffff18;color:#fff;border:1px solid #ffffff80}.acb-showcase-actions button span{font-size:18px;margin-left:7px}
+.acb-quick-categories button{background:linear-gradient(145deg,#fff,#f7f2ff)!important;border:1px solid #e5daf5!important;box-shadow:0 7px 20px #4c24980d!important;border-radius:15px!important}.acb-quick-categories button span{background:#efe7ff!important;color:var(--acb-purple)!important}.acb-quick-categories button b{color:var(--acb-purple-dark)!important}
+.container{max-width:1180px!important}.search,.product-toolbar input,.product-toolbar select{border:1px solid #ded3ef!important;border-radius:13px!important;box-shadow:0 5px 16px #4c24980a}.product-card{border:1px solid var(--acb-line)!important;border-radius:16px!important;box-shadow:0 7px 22px #48218a0d!important}.product-card:hover{box-shadow:0 12px 28px #48218a18!important}.product-price{color:var(--acb-purple)!important}
+.account-menu,#cartPanel,#customerSupportPanel,#orderTrackPanel,#bookingTrackPanel,#sellerDashboardSection,#garageDashboardSection{border:1px solid var(--acb-line)!important;border-radius:16px!important;background:#fff!important;box-shadow:0 7px 22px #48218a0a!important}
+footer{background:#30145f!important}
+@media(max-width:650px){.acb-showcase{margin:10px 10px 12px;padding:23px 18px;min-height:220px;border-radius:17px;background-position:58% center}.acb-showcase-shade{background:linear-gradient(90deg,#261047f5 0%,#4c2498e8 65%,#4c249880 100%)}.acb-showcase h2{font-size:27px}.acb-showcase p{font-size:12px;max-width:290px}.acb-showcase-tag{font-size:9px;letter-spacing:1.2px}.acb-quick-categories{padding:0 10px!important;gap:8px!important}.acb-quick-categories button{min-height:78px!important}.container{padding:15px 12px!important}}
+
+
+/* Product-first homepage spacing: compact categories and bring product cards higher */
+.acb-quick-categories{margin-bottom:8px!important;gap:8px!important}
+.acb-quick-categories button{min-height:72px!important;padding:7px 5px!important;gap:3px!important}
+.acb-quick-categories button span{width:36px!important;height:36px!important;font-size:20px!important}
+.acb-quick-categories button b{font-size:12px!important;line-height:1.2}
+.container>h2{margin:12px 0 9px!important}
+.acb-search-note{margin-bottom:4px!important}
+#search.search{margin-top:4px!important;margin-bottom:7px!important}
+.product-toolbar{gap:6px!important;margin:7px 0 9px!important}
+.product-toolbar input,.product-toolbar select,.product-toolbar button{padding:9px!important;font-size:13px!important}
+.product-grid{gap:9px!important}
+.product-card img{height:154px!important;padding:5px!important}
+.product-info{padding:9px!important}
+.product-info h3{font-size:13px!important}
+.product-info p{font-size:12px!important}
+@media(max-width:600px){
+ .acb-quick-categories{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;padding:0 10px!important;margin-bottom:7px!important}
+ .acb-quick-categories button{min-height:64px!important;padding:5px 3px!important;border-radius:10px!important}
+ .acb-quick-categories button span{width:30px!important;height:30px!important;font-size:18px!important;border-radius:8px!important}
+ .acb-quick-categories button span img{width:30px!important;height:30px!important}
+ .acb-quick-categories button b{font-size:11px!important}
+ .container{padding:10px!important}
+ .container>h2{margin:9px 0 7px!important;font-size:20px}
+ .product-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;margin:6px 0 8px!important}
+ .product-toolbar input,.product-toolbar select,.product-toolbar button{padding:8px!important;font-size:12px!important}
+ .product-card img{height:128px!important}
+ .product-grid{gap:7px!important}
+ .product-info{padding:8px!important}
+}
+
+/* Daraz-inspired product-first storefront: compact discovery, visible products */
+.acb-home-search{max-width:1180px!important;margin:12px auto 10px!important;padding:0 18px}
+.acb-home-search .acb-search-note{margin:0 0 6px!important;font-weight:650}
+.acb-home-search #search{height:50px!important;padding:0 17px!important;border-radius:14px!important;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%236d35c8' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") no-repeat 15px center!important;padding-left:43px!important}
+.acb-quick-categories{max-width:1180px!important;padding:0 18px!important;margin:0 auto 12px!important;gap:9px!important}
+.acb-quick-categories button{min-height:70px!important;padding:7px 4px!important;border-radius:13px!important}
+.acb-quick-categories button span{width:34px!important;height:34px!important;border-radius:10px!important}
+.acb-quick-categories button b{font-size:12px!important}
+.container{padding-top:8px!important}
+.container>h2{text-align:left!important;font-size:22px!important;margin:10px 0 8px!important}
+.container>h2:after{content:"";display:block;width:42px;height:3px;border-radius:9px;background:var(--acb-purple);margin-top:7px}
+.product-toolbar{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto!important;align-items:center!important;gap:8px!important;margin:8px 0 12px!important}
+.product-toolbar #wishlistToggle{min-height:42px!important;white-space:nowrap}
+.product-toolbar #productSort{min-height:42px!important;font-size:13px!important}
+.acb-filter-details{position:relative;min-width:88px}
+.acb-filter-details>summary{list-style:none;cursor:pointer;padding:12px 11px;border:1px solid #ded3ef;border-radius:11px;background:#fff;color:var(--acb-purple-dark);font-size:13px;font-weight:700;text-align:center;white-space:nowrap}
+.acb-filter-details>summary::-webkit-details-marker{display:none}
+.acb-filter-fields{position:absolute;right:0;top:calc(100% + 7px);z-index:25;width:min(285px,82vw);padding:12px;background:#fff;border:1px solid var(--acb-line);border-radius:13px;box-shadow:0 12px 32px #28134422;display:grid;gap:7px}
+.acb-filter-fields input[type=number]{width:100%;margin:0;padding:10px!important}
+.acb-filter-fields label{display:flex;align-items:center;gap:8px;padding:8px;background:#faf8ff;border-radius:8px;font-size:12px}
+.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
+.product-card{min-width:0;border-radius:14px!important;overflow:hidden}
+.product-card-media{height:174px!important}
+.product-card-media img{padding:8px!important}
+.product-info{padding:10px!important;gap:5px!important}
+.product-info h3{font-size:13px!important;line-height:1.4!important;min-height:36px!important}
+.product-info .product-price{font-size:18px!important;font-weight:800!important}
+.product-card-actions{gap:6px!important}
+.product-card-actions button{font-size:12px!important;min-height:38px}
+#publicProducts{scroll-margin-top:85px}
+@media(min-width:650px){.product-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}.product-card-media{height:205px!important}}
+@media(max-width:600px){
+ .acb-home-search{padding:0 10px!important;margin:8px auto!important}
+ .acb-home-search #search{height:46px!important;font-size:14px!important}
+ .acb-quick-categories{grid-template-columns:repeat(3,minmax(0,1fr))!important;padding:0 10px!important;gap:6px!important;margin-bottom:8px!important}
+ .acb-quick-categories button{min-height:65px!important}
+ .acb-quick-categories button span{width:30px!important;height:30px!important}
+ .acb-quick-categories button span img{width:30px!important;height:30px!important}
+ .acb-quick-categories button b{font-size:11px!important}
+ .container{padding:5px 10px 12px!important}
+ .container>h2{font-size:20px!important;margin:8px 0 6px!important}
+ .product-toolbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto!important;gap:5px!important;margin:7px 0 9px!important}
+ .product-toolbar #wishlistToggle,.product-toolbar #productSort{padding:9px 6px!important;font-size:11px!important;min-height:39px!important}
+ .acb-filter-details>summary{padding:11px 8px;font-size:11px}
+ .product-grid{gap:8px!important}
+ .product-card-media{height:145px!important}
+ .product-info{padding:8px!important}
+ .product-info h3{font-size:12px!important;min-height:34px!important}
+ .product-info .product-price{font-size:16px!important}
+ .product-card-actions button{font-size:11px!important;padding:8px 4px!important}
+}
+
+/* Mobile storefront corrections based on real-device preview */
+@media(max-width:600px){
+  body{font-size:15px}
+  header[style]{padding:12px 10px!important}
+  header[style] h1{font-size:clamp(19px,5.3vw,25px)!important;gap:5px!important}
+  header[style] img{width:46px!important;height:46px!important}
+  .acb-header-actions{margin:9px auto 0!important;gap:7px!important}
+  .acb-header-actions button{min-height:38px!important;padding:8px 12px!important;font-size:13px!important}
+  .acb-home-search{margin:8px auto 9px!important}
+  .acb-home-search .acb-search-note{font-size:12px!important;margin-bottom:5px!important}
+  .acb-home-search #search{height:45px!important;border-radius:13px!important}
+  .acb-quick-categories{margin-bottom:8px!important;gap:7px!important}
+  .acb-quick-categories button{min-height:67px!important;padding:6px 3px!important;border-radius:12px!important}
+  .acb-quick-categories button span{width:32px!important;height:32px!important;font-size:20px!important;border-radius:9px!important}
+  .acb-quick-categories button b{font-size:11px!important;line-height:1.2}
+  .container{padding:5px 11px 12px!important}
+  .container>h2{font-size:21px!important;margin:10px 0 8px!important}
+  .product-toolbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto!important;gap:6px!important;margin:7px 0 10px!important}
+  .product-toolbar #wishlistToggle,.product-toolbar #productSort{min-height:40px!important;padding:8px 5px!important;font-size:11px!important}
+  .acb-filter-details>summary{min-height:40px;padding:10px 8px!important;font-size:11px!important}
+  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+  .product-card{border-radius:13px!important}
+  .product-card-media{height:148px!important}
+  .product-info{padding:9px!important}
+  .product-info h3{font-size:12px!important;min-height:34px!important}
+  .product-info .product-price{font-size:17px!important}
+  .product-card-actions button{min-height:37px!important;font-size:11px!important}
+  /* A single real listing should not leave an awkward empty half-page column. */
+  #publicProducts:has(>.product-card:only-child){grid-template-columns:minmax(0,min(100%,360px))!important;justify-content:center!important}
+  #publicProducts:has(>.product-card:only-child)>.product-card{width:100%!important}
+  /* Keep marketplace services visible but secondary to product discovery. */
+  .container>section[style*="background"]{margin:12px 0!important;padding:13px!important;border-radius:15px!important}
+  .container>section[style*="background"] h2{font-size:19px!important;margin:0 0 6px!important;line-height:1.35}
+  .container>section[style*="background"] p{font-size:13px!important;line-height:1.55!important;margin:5px 0 10px!important}
+  .container>section[style*="background"] button.full{min-height:42px!important;margin-top:7px!important;padding:10px 12px!important;font-size:13px!important}
+  .account-menu{margin:12px 0!important;border-radius:14px!important}
+  .account-menu summary{padding:14px!important;font-size:16px!important}
+  #cartPanel,#customerSupportPanel,#orderTrackPanel,#bookingTrackPanel{padding:13px!important;margin-top:12px!important;border-radius:15px!important}
+  #cartPanel h2,#customerSupportPanel h2,#orderTrackPanel h2,#bookingTrackPanel h2{font-size:19px!important}
+  #cartPanel p,#customerSupportPanel p,#orderTrackPanel p,#bookingTrackPanel p{font-size:13px!important;line-height:1.5}
+}
+@media(min-width:601px){
+  #publicProducts:has(>.product-card:only-child){grid-template-columns:minmax(0,360px)!important;justify-content:start!important}
+}
+
+/* Compact app-like service hub; full forms open only when requested */
+.acb-service-hub{max-width:1160px;margin:16px auto 20px;padding:0 18px}
+.acb-service-hub h2{font-size:19px;margin:0 0 10px;color:#48218b}
+.acb-service-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.acb-service-grid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:82px;padding:10px 5px;background:#fff;color:#48218b;border:1px solid #e2d9f0;border-radius:14px;box-shadow:0 3px 12px #38205c0a;font:inherit;cursor:pointer}
+.acb-service-grid button span{font-size:24px;line-height:1.1}
+.acb-service-grid button b{font-size:12px;line-height:1.25;text-align:center}
+.acb-service-grid button:active{transform:scale(.98)}
+[hidden]{display:none!important}
+#accountMenu[hidden],#adMarketplacePanel[hidden],#myAdsPanel[hidden],#garageServicePanel[hidden],#cartPanel[hidden],#customerSupportPanel[hidden],#orderTrackPanel[hidden],#bookingTrackPanel[hidden]{display:none!important}
+@media(max-width:600px){
+ .acb-service-hub{padding:0 11px;margin:13px auto 16px}
+ .acb-service-hub h2{font-size:17px;margin-bottom:8px}
+ .acb-service-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+ .acb-service-grid button{min-height:70px;border-radius:12px;padding:8px 3px;gap:5px}
+ .acb-service-grid button span{font-size:21px}
+ .acb-service-grid button b{font-size:10px}
+}
+
+/* Vehicle marketplace section */
+.acb-vehicle-market{max-width:1160px;margin:18px auto;padding:0 18px}
+.acb-vehicle-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.acb-vehicle-heading h2{margin:0;color:#48218b;font-size:20px}
+.acb-vehicle-heading p{margin:4px 0 0;color:#667085;font-size:12px}
+.acb-vehicle-heading>button{border:0;border-radius:10px;background:#5b2ca0;color:#fff;padding:11px 13px;font-weight:700;white-space:nowrap}
+.acb-vehicle-tabs{display:flex;gap:7px;overflow:auto;margin:10px 0}
+.acb-vehicle-tabs button{border:1px solid #e0d7ee;border-radius:20px;background:#fff;color:#51258e;padding:8px 14px;white-space:nowrap}
+.acb-vehicle-tabs button.active{background:#51258e;color:#fff}
+.acb-vehicle-card>img{width:100%;height:160px;object-fit:cover}
+@media(max-width:600px){.acb-vehicle-market{padding:0 11px;margin:14px auto}.acb-vehicle-heading{align-items:flex-start}.acb-vehicle-heading h2{font-size:17px}.acb-vehicle-heading p{max-width:205px;line-height:1.4}.acb-vehicle-heading>button{font-size:11px;padding:10px 9px}.acb-vehicle-card>img{height:125px}}
+
+
+/* Garage category brand mark */
+.acb-quick-categories button .acb-garage-logo{display:flex;align-items:center;justify-content:center;width:58px;height:42px;line-height:1}
+.acb-quick-categories button .acb-garage-logo svg{display:block;width:58px;height:42px}
+@media(max-width:600px){.acb-quick-categories button .acb-garage-logo,.acb-quick-categories button .acb-garage-logo svg{width:48px;height:35px}}
 </style>
 </head>
 <body>
@@ -170,17 +441,19 @@ footer{background:#102b46}
 <button class="full" style="margin:2px 0;text-align:left;background:#a33b3b" onclick="logoutCurrentAccount()">↪ Logout</button>
 </div></div>
 </div>
-<button id="installAppBtn" type="button" style="display:none;margin-top:14px;background:#16834a">অ্যাপ ইনস্টল করুন</button>
+<div class='acb-header-actions'><button id='guestLoginBtn' type='button' onclick='openLogin("customer")'>লগইন / প্রোফাইল</button><button id='installAppBtn' type='button' style='display:none;background:#16834a'>অ্যাপ ইনস্টল</button></div>
 </header>
+
 <div id="acbHeroSearchSlot" class="acb-hero-search-slot acb-home-search"></div>
 <section class="acb-quick-categories" aria-label="প্রধান ক্যাটাগরি">
  <button type="button" data-category="বাইক পার্টস"><span>🏍️</span><b>বাইক পার্টস</b></button>
  <button type="button" data-category="গাড়ির পার্টস"><span>🚘</span><b>কার পার্টস</b></button>
  <button type="button" data-category="ইঞ্জিন অয়েল"><span>🛢️</span><b>ইঞ্জিন অয়েল</b></button>
  <button type="button" data-category="টায়ার ও ব্যাটারি"><span>🛞</span><b>টায়ার</b></button>
- <button type="button" data-category="গ্যারেজ সার্ভিস"><span>🔧</span><b>গ্যারেজ</b></button>
+ <button type="button" data-category="গ্যারেজ সার্ভিস" aria-label="গ্যারেজ সার্ভিস"><span class="acb-garage-logo" aria-hidden="true"><svg viewBox="0 0 96 64" role="img" xmlns="http://www.w3.org/2000/svg"><path d="M9 29 48 7l39 22v28H9z" fill="#f4edff" stroke="#6422b8" stroke-width="4" stroke-linejoin="round"/><path d="M19 30 48 14l29 16" fill="none" stroke="#9b5de5" stroke-width="3"/><path d="M22 34h52v23H22z" fill="#fff" stroke="#6422b8" stroke-width="3"/><path d="M29 39h38v18H29z" fill="#e7d7ff"/><path d="M35 57V43h26v14" fill="none" stroke="#6422b8" stroke-width="2"/><path d="M10 14 15 8l8 4-3 8-8 1z" fill="#f4b942" stroke="#6422b8" stroke-width="2"/><path d="m77 8 7-5 7 7-5 7-8-2z" fill="#f4b942" stroke="#6422b8" stroke-width="2"/><path d="M38 49h20" stroke="#6422b8" stroke-width="2" stroke-linecap="round"/></svg></span><b>গ্যারেজ</b></button>
  <button type="button" data-category="টুলস ও এক্সেসরিজ"><span>🧰</span><b>অন্যান্য</b></button>
 </section>
+<div id="accountProfileModal" role="dialog" aria-modal="true" aria-label="আমার Profile" style="display:none;position:fixed;inset:0;z-index:3000;background:#061a3180;align-items:center;justify-content:center;padding:18px"><div style="width:min(100%,430px);background:#fff;border-radius:16px;padding:20px;box-shadow:0 15px 45px #0004"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">👤 আমার Profile</h2><button type="button" onclick="closeAccountProfile()">✕</button></div><div id="accountProfileContent" style="margin-top:12px"></div><button class="full" type="button" onclick="closeAccountProfile()">বন্ধ করুন</button></div></div>
 <section id="accountBar" style="display:none;max-width:900px;margin:12px auto;padding:10px 16px;background:#eaf3fb;border:1px solid #cbdced;border-radius:10px;align-items:center;justify-content:space-between;gap:10px">
 <div><b id="accountUserName">ব্যবহারকারী</b><div id="accountRoleLabel" style="font-size:12px;color:#526579;margin-top:3px">অ্যাকাউন্ট</div></div>
 <div style="position:relative"><button type="button" aria-label="অ্যাকাউন্ট মেনু" onclick="toggleAccountThreeDotMenu()" style="font-size:25px;line-height:1;padding:5px 13px;background:#245b91">⋮</button>
@@ -196,22 +469,46 @@ footer{background:#102b46}
 <div class="container">
 
 <div class="acb-search-note"><span>⌕</span> পণ্য, পার্টস বা গ্যারেজ খুঁজুন</div>
-<input class="search" id="search" placeholder="পণ্য, পার্টস বা গ্যারেজ খুঁজুন">
+<input class="search" id="search" placeholder="পণ্যের নাম, Brand, Category বা দোকানের নাম লিখুন" aria-label="পণ্য খুঁজুন">
 
 <h2>সাম্প্রতিক পণ্য</h2>
 <div class="product-toolbar">
  <button id="wishlistToggle" type="button" style="background:#a33b63" onclick="toggleWishlistView()">♥ পছন্দের পণ্য (০)</button>
- <select id="productSort" aria-label="পণ্য সাজান" onchange="renderPublicProducts(document.getElementById('search').value)"><option value="newest">সাম্প্রতিক</option><option value="price_asc">দাম: কম থেকে বেশি</option><option value="price_desc">দাম: বেশি থেকে কম</option><option value="name">নাম অনুযায়ী</option></select>
+ <select id="productSort" aria-label="পণ্য সাজান" onchange="renderPublicProducts(document.getElementById('search').value)"><option value="newest">সাম্প্রতিক পণ্য</option><option value="price_asc">দাম: কম থেকে বেশি</option><option value="price_desc">দাম: বেশি থেকে কম</option><option value="name">নাম অনুযায়ী</option></select>
+ <details class="acb-filter-details"><summary>⚙️ ফিল্টার</summary><div class="acb-filter-fields">
  <input id="minProductPrice" type="number" min="0" placeholder="সর্বনিম্ন দাম (৳)" aria-label="সর্বনিম্ন দাম" oninput="renderPublicProducts(document.getElementById('search').value)">
  <input id="maxProductPrice" type="number" min="0" placeholder="সর্বোচ্চ দাম (৳)" aria-label="সর্বোচ্চ দাম" oninput="renderPublicProducts(document.getElementById('search').value)">
- <label style="grid-column:1/-1;display:flex;align-items:center;gap:8px;background:#fff;padding:10px;border:1px solid #dbe4ed;border-radius:8px"><input id="inStockOnly" type="checkbox" style="width:auto;margin:0" onchange="renderPublicProducts(document.getElementById('search').value)"> শুধু স্টকে থাকা পণ্য</label>
+ <select id="brandProductFilter" aria-label="ব্র্যান্ড অনুযায়ী ফিল্টার" onchange="renderPublicProducts(document.getElementById('search').value)"><option value="">সব ব্র্যান্ড</option></select>
+ <label><input id="inStockOnly" type="checkbox" style="width:auto;margin:0" onchange="renderPublicProducts(document.getElementById('search').value)"> শুধু স্টকে থাকা পণ্য</label>
+ </div></details>
 </div>
-<section class="acb-fitment" aria-label="গাড়ি অনুযায়ী পণ্য খুঁজুন"><div><span class="acb-fitment-kicker">SMART PARTS FINDER</span><h2>আপনার গাড়ির জন্য সঠিক পার্টস খুঁজুন</h2><p>পণ্যের Brand ও Model তথ্য দেওয়া থাকলে সেগুলো দিয়ে তালিকা ফিল্টার করুন।</p></div><div class="acb-fitment-fields"><select id="fitmentBrand" aria-label="গাড়ির Brand"><option value="">সব Brand</option></select><select id="fitmentModel" aria-label="গাড়ির Model" disabled><option value="">আগে Brand নির্বাচন করুন</option></select><button type="button" onclick="clearFitment()">সব পণ্য</button></div></section><div id="compareTray" class="acb-compare-tray" hidden><div><b>পণ্য তুলনা</b><small id="compareCount">০/৩টি নির্বাচন</small></div><div id="compareNames"></div><button type="button" onclick="showProductCompare()">তুলনা দেখুন</button><button type="button" class="acb-compare-clear" onclick="clearProductCompare()">মুছুন</button></div><div id="publicProducts" class="product-grid"><div class="product-empty">পণ্য লোড হচ্ছে...</div></div><div id="compareModal" class="acb-compare-modal" role="dialog" aria-modal="true" aria-label="পণ্য তুলনা" hidden><div class="acb-compare-box"><button type="button" class="acb-compare-close" onclick="closeProductCompare()">✕ বন্ধ</button><h2>পণ্যের তুলনা</h2><div id="compareTable"></div></div></div>
+<div id="compareTray" class="acb-compare-tray" hidden><div><b>পণ্য তুলনা</b><small id="compareCount">০/৩টি নির্বাচন</small></div><div id="compareNames"></div><button type="button" onclick="showProductCompare()">তুলনা দেখুন</button><button type="button" class="acb-compare-clear" onclick="clearProductCompare()">মুছুন</button></div><div id="publicProducts" class="product-grid"><div class="product-empty">পণ্য লোড হচ্ছে...</div></div><div id="compareModal" class="acb-compare-modal" role="dialog" aria-modal="true" aria-label="পণ্য তুলনা" hidden><div class="acb-compare-box"><button type="button" class="acb-compare-close" onclick="closeProductCompare()">✕ বন্ধ</button><h2>পণ্যের তুলনা</h2><div id="compareTable"></div></div></div>
 
-<details class="account-menu" id="accountMenu">
+<section id="vehicleMarketplace" class="acb-vehicle-market">
+ <div class="acb-vehicle-heading"><div><h2>🚘 গাড়ি ও বাইক কেনাবেচা</h2><p>নতুন ও ব্যবহৃত গাড়ি-বাইক খুঁজুন অথবা নিজেরটি বিক্রি করুন</p></div><button type="button" onclick="openVehicleAdForm()">＋ বিক্রির বিজ্ঞাপন</button></div>
+ <div class="acb-vehicle-tabs"><button type="button" class="active" data-vfilter="all" onclick="filterVehicleListings('all',this)">সব যানবাহন</button><button type="button" data-vfilter="car" onclick="filterVehicleListings('car',this)">🚘 গাড়ি</button><button type="button" data-vfilter="bike" onclick="filterVehicleListings('bike',this)">🏍️ বাইক</button></div>
+ <div id="vehicleListings" class="product-grid"><div class="product-empty">গাড়ি ও বাইকের বিজ্ঞাপন লোড হচ্ছে...</div></div>
+</section>
+
+<section class="acb-service-hub" aria-label="অন্যান্য সেবা">
+ <h2>অন্যান্য সেবা</h2>
+ <div class="acb-service-grid">
+  <button type="button" onclick="openAdForm()"><span>📢</span><b>বিজ্ঞাপন দিন</b></button>
+  <button type="button" onclick="acbOpenPanel('myAdsPanel','ads')"><span>📋</span><b>আমার বিজ্ঞাপন</b></button>
+  <button type="button" onclick="openGarageBooking()"><span>🔧</span><b>গ্যারেজ বুকিং</b></button>
+  <button type="button" onclick="acbOpenPanel('cartPanel')"><span>🛒</span><b>কার্ট</b></button>
+  <button type="button" onclick="acbOpenPanel('orderTrackPanel')"><span>📦</span><b>অর্ডার ট্র্যাক</b></button>
+  <button type="button" onclick="acbOpenPanel('bookingTrackPanel')"><span>🗓️</span><b>বুকিং ট্র্যাক</b></button>
+  <button type="button" onclick="acbOpenPanel('customerSupportPanel')"><span>☎️</span><b>সাপোর্ট</b></button>
+  <button type="button" onclick="acbOpenPanel('accountMenu')"><span>👤</span><b>অ্যাকাউন্ট</b></button>
+ </div>
+</section>
+
+<details class="account-menu" id="accountMenu" hidden>
 <summary>👤 আপনার অ্যাকাউন্ট ও লগইন</summary>
 <div class="account-menu-items">
-<button class="full" type="button" onclick="openLogin('seller')">১. Seller Login — বিক্রেতা লগইন</button>
+<button class="full" type="button" onclick="openLogin('customer')">১. Customer Login — ক্রেতা লগইন</button>
+<button class="full" type="button" onclick="openLogin('seller')">২. Seller Login — বিক্রেতা লগইন</button>
 <button class="full" type="button" onclick="openLogin('garage')">২. Garage Login — গ্যারেজ লগইন</button>
 <button class="full" type="button" onclick="openLogin('super_admin')">৩. Super Admin Login</button>
 <button class="full" type="button" onclick="openLogin('staff_admin')">৪. Staff Admin Login</button>
@@ -221,26 +518,12 @@ footer{background:#102b46}
 </div>
 </details>
 
-<h2>আমাদের ক্যাটাগরি</h2>
-
-<div class="categories" id="categoryButtons">
-<button class="category" type="button" data-category="বাইক পার্টস">🏍️ বাইক পার্টস</button>
-<button class="category" type="button" data-category="গাড়ির পার্টস">🚗 গাড়ির পার্টস</button>
-<button class="category" type="button" data-category="ইঞ্জিন অয়েল">🛢️ ইঞ্জিন অয়েল</button>
-<button class="category" type="button" data-category="টায়ার ও ব্যাটারি">🛞 টায়ার ও ব্যাটারি</button>
-<button class="category" type="button" data-category="গ্যারেজ সার্ভিস">🔧 গ্যারেজ সার্ভিস</button>
-<button class="category" type="button" data-category="গাড়ি ও বাইক">🚘 গাড়ি ও বাইক</button>
-<button class="category" type="button" data-category="টুলস ও এক্সেসরিজ">🧰 টুলস ও এক্সেসরিজ</button>
-<button class="category" type="button" data-category="কার ওয়াশ">🧽 কার ওয়াশ</button>
-<button class="category category-all" type="button" data-category="">সব পণ্য দেখুন</button>
-</div>
-
-<section style="margin:20px 0;background:#eaf3fb;padding:16px;border-radius:12px">
+<section id="adMarketplacePanel" hidden style="margin:20px 0;background:#eaf3fb;padding:16px;border-radius:12px">
 <h2 style="margin:0 0 8px">AutoCare বিজ্ঞাপন মার্কেটপ্লেস</h2>
 <p style="text-align:center;font-size:14px">পণ্য বা সার্ভিসের বিজ্ঞাপন দিন। Admin অনুমোদনের পর সবাই দেখতে পাবেন।</p>
 <button class="full" onclick="openAdForm()">＋ বিনামূল্যে বিজ্ঞাপন দিন</button>
 </section>
-<section style="background:#f0f5ff;padding:16px;border-radius:12px;margin:20px 0">
+<section id="myAdsPanel" hidden style="background:#f0f5ff;padding:16px;border-radius:12px;margin:20px 0">
 <h2 style="margin:0 0 8px">📋 আমার বিজ্ঞাপন</h2>
 <p style="font-size:14px;text-align:center">আপনার জমা দেওয়া বিজ্ঞাপন ও অনুমোদনের অবস্থা দেখুন। প্রয়োজন হলে নিজের বিজ্ঞাপন প্রত্যাহার করতে পারবেন।</p>
 <button class="full" style="background:#345a8a" onclick="loadMyClassifiedAds()">আমার বিজ্ঞাপন দেখুন</button>
@@ -259,7 +542,7 @@ footer{background:#102b46}
 <div id="garageOwnerBookings" style="margin-top:12px"></div>
 </section>
 
-<section style="background:#eef7f1;padding:16px;border-radius:12px;margin:20px 0">
+<section id="garageServicePanel" hidden style="background:#eef7f1;padding:16px;border-radius:12px;margin:20px 0">
 <h2 style="margin:0 0 8px">🔧 গ্যারেজ সার্ভিস বুকিং</h2>
 <p style="font-size:14px;text-align:center">অনুমোদিত গ্যারেজ নির্বাচন করে সার্ভিসের অনুরোধ পাঠান।</p>
 <button class="full" onclick="openGarageBooking()">গ্যারেজ সার্ভিস বুক করুন</button>
@@ -269,7 +552,11 @@ footer{background:#102b46}
 <h2>নতুন পণ্য জমা দিন</h2>
 <p style="font-size:13px;color:#555">শুধু অনুমোদিত Seller জমা দিতে পারবেন। Admin অনুমোদনের পর পণ্য প্রকাশ হবে।</p>
 <input id="sellerProductName" placeholder="পণ্যের নাম">
-<input id="sellerProductCategory" placeholder="ক্যাটাগরি">
+<label>ক্যাটাগরি<select id="sellerProductCategory" onchange="updateSellerProductOptions()" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><option value="">ক্যাটাগরি নির্বাচন করুন</option><option value="Engine Oil">ইঞ্জিন অয়েল</option><option value="Bike Parts">বাইক পার্টস</option><option value="Car Parts">কার পার্টস</option><option value="Tyre">টায়ার</option><option value="Garage">গ্যারেজ</option><option value="Other">অন্যান্য</option></select></label>
+<label>ব্র্যান্ড<select id="sellerProductBrand" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><option value="">ব্র্যান্ড নির্বাচন করুন</option></select></label>
+<label>সাব-ক্যাটাগরি<input id="sellerProductSubcategory" placeholder="যেমন: Engine Oil Filter / Brake Pad"></label>
+<div id="sellerVehicleFields" style="display:none"><input id="sellerProductVehicleBrand" placeholder="গাড়ি / বাইকের ব্র্যান্ড"><input id="sellerProductVehicleModel" placeholder="গাড়ি / বাইকের মডেল"></div>
+<div id="sellerOilFields" style="display:none"><input id="sellerProductOilGrade" placeholder="গ্রেড: 20W-50 / 10W-40"><input id="sellerProductPackSize" placeholder="প্যাক সাইজ: 1L / 4L"></div>
 <input id="sellerProductPrice" type="number" min="0.01" step="0.01" placeholder="বিক্রয় মূল্য (৳)">
 <input id="sellerProductStock" type="number" min="0" step="1" placeholder="Stock পরিমাণ">
 <input id="sellerProductDistrict" placeholder="জেলা">
@@ -320,21 +607,24 @@ footer{background:#102b46}
 <button class="full" onclick="submitClassifiedAd()">বিজ্ঞাপন জমা দিন</button>
 <button class="full close" onclick="document.getElementById('adModal').style.display='none'">বন্ধ করুন</button>
 <p id="adMessage"></p></div></div>
+<div class="modal" id="supportModal" onclick="if(event.target===this)this.style.display='none'"><div class="modal-box"><h2>Customer Support</h2><label>সমস্যার ধরন</label><select id="supportCategory"><option value="order">অর্ডার</option><option value="delivery">ডেলিভারি</option><option value="seller">Seller</option><option value="garage">Garage</option><option value="payment">পেমেন্ট</option><option value="account">অ্যাকাউন্ট</option><option value="general">অন্যান্য</option></select><input id="supportSubject" maxlength="160" placeholder="বিষয়ের শিরোনাম"><textarea id="supportMessage" rows="4" maxlength="4000" placeholder="সমস্যাটি বিস্তারিত লিখুন"></textarea><button class="full" onclick="submitSupportTicket()">জমা দিন</button><p id="supportFeedback"></p><button class="full close" onclick="document.getElementById('supportModal').style.display='none'">বন্ধ করুন</button></div></div>
+<div class="modal" id="productReviewModal" onclick="if(event.target===this)this.style.display='none'"><div class="modal-box"><h2>⭐ পণ্যের রিভিউ</h2><input type="hidden" id="reviewProductId"><label>রেটিং</label><select id="reviewRating"><option value="5">৫ — অসাধারণ</option><option value="4">৪ — ভালো</option><option value="3">৩ — মোটামুটি</option><option value="2">২ — ভালো নয়</option><option value="1">১ — খারাপ</option></select><textarea id="reviewText" rows="4" placeholder="আপনার অভিজ্ঞতা লিখুন"></textarea><button class="full" onclick="submitProductReview()">রিভিউ জমা দিন</button><p id="productReviewMessage"></p><button class="full close" onclick="document.getElementById('productReviewModal').style.display='none'">বন্ধ করুন</button></div></div>
 <div class="modal" id="productDetailsModal" onclick="if(event.target===this)closeProductDetails()"><div class="modal-box" style="max-height:90vh;overflow:auto"><button type="button" class="close" style="float:right" onclick="closeProductDetails()">বন্ধ করুন</button><div id="productDetailsContent"></div></div></div>
-<section id="cartPanel" style="background:white;border:1px solid #dce4ed;border-radius:10px;padding:15px;margin-top:18px">
+<section id="cartPanel" hidden style="background:white;border:1px solid #dce4ed;border-radius:10px;padding:15px;margin-top:18px">
 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 style="margin-top:0">🛒 আপনার কার্ট</h2><button type="button" onclick="clearCustomerCart()" style="background:#a33;padding:8px 12px">কার্ট খালি করুন</button></div><div id="cartItems">আপনার কার্ট খালি।</div>
-<p><b>মোট: <span id="cartTotal">৳ 0</span></b></p>
+<p style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span id="cartItemCount" style="color:#756d86;font-size:13px">০টি পণ্য</span><b>পণ্যের মোট: <span id="cartTotal">৳ 0</span></b></p><p style="font-size:11px;color:#756d86;margin:4px 0 10px">ডেলিভারি চার্জ ঠিকানা ও পণ্যের ভিত্তিতে অর্ডার নিশ্চিত করার সময় হিসাব হবে।</p>
 <button class="full" onclick="openOrderForm()">অর্ডার সম্পন্ন করুন</button>
 </section>
-<section id="orderTrackPanel" style="background:white;border:1px solid #dce4ed;border-radius:10px;padding:15px;margin-top:18px">
+<section id="customerSupportPanel" hidden style="background:#f2f7fc;border:1px solid #dce4ed;border-radius:10px;padding:15px;margin-top:18px"><h2 style="margin-top:0">☎ Customer Support</h2><p>অর্ডার, ডেলিভারি, পেমেন্ট, Seller বা Garage নিয়ে সমস্যা হলে আমাদের জানান।</p><button class="full" onclick="openSupportForm()">অভিযোগ / সহায়তার অনুরোধ</button></section>
+<section id="orderTrackPanel" hidden style="background:white;border:1px solid #dce4ed;border-radius:10px;padding:15px;margin-top:18px">
 <h2 style="margin-top:0">📦 অর্ডার ট্র্যাক করুন</h2>
 <p style="font-size:13px;color:#555">অর্ডার নম্বর ও অর্ডারের সময় দেওয়া মোবাইল নম্বর দিয়ে অর্ডারের অবস্থা দেখুন।</p>
 <input id="trackOrderId" placeholder="Order ID লিখুন">
 <input id="trackOrderPhone" inputmode="tel" placeholder="মোবাইল নম্বর লিখুন">
 <button class="full" onclick="trackGuestOrder()">অর্ডার ট্র্যাক করুন</button>
-<div id="guestOrderTrackResult" style="margin-top:12px"></div>
+<button type="button" class="full" style="background:#245b91;margin-top:8px" onclick="loadCustomerOrders()">আমার অ্যাকাউন্টের অর্ডার দেখুন</button><div id="customerOrdersList" style="margin-top:12px"></div><div id="guestOrderTrackResult" style="margin-top:12px"></div>
 </section>
-<section id="bookingTrackPanel" style="background:white;border:1px solid #dce4ed;border-radius:10px;padding:15px;margin-top:18px">
+<section id="bookingTrackPanel" hidden style="background:white;border:1px solid #dce4ed;border-radius:10px;padding:15px;margin-top:18px">
 <h2 style="margin-top:0">🔧 গ্যারেজ বুকিং ট্র্যাক করুন</h2>
 <p style="font-size:13px;color:#555">Booking ID ও বুকিংয়ের সময় দেওয়া মোবাইল নম্বর দিয়ে অবস্থা দেখুন।</p>
 <input id="trackBookingId" placeholder="Booking ID লিখুন">
@@ -440,7 +730,7 @@ let publicProductCache=[];
 let customerCart=[];
 let customerWishlist=[];
 let wishlistOnly=false;
-let selectedFitmentBrand="";let selectedFitmentModel="";let productCompareIds=[];
+let productCompareIds=[];
 const CUSTOMER_WISHLIST_KEY="acb_customer_wishlist_v1";
 function restoreCustomerWishlist(){try{const v=JSON.parse(localStorage.getItem(CUSTOMER_WISHLIST_KEY)||"[]");customerWishlist=Array.isArray(v)?v.filter(x=>typeof x==="string"):[];}catch(_){customerWishlist=[];}}
 function saveCustomerWishlist(){try{localStorage.setItem(CUSTOMER_WISHLIST_KEY,JSON.stringify(customerWishlist));}catch(error){console.warn("Wishlist could not be saved locally",error);}}
@@ -468,7 +758,7 @@ function setProductCategory(category){
  selectedProductCategory=category||"";
  const search=document.getElementById("search");
  search.value=selectedProductCategory;
- document.querySelectorAll("#categoryButtons [data-category]").forEach(button=>{
+ document.querySelectorAll(".acb-quick-categories [data-category]").forEach(button=>{
   const active=button.dataset.category===selectedProductCategory;
   button.style.outline=active?"2px solid #0875c9":"none";
   button.setAttribute("aria-pressed",active?"true":"false");
@@ -477,33 +767,42 @@ function setProductCategory(category){
  renderClassifiedAds(selectedProductCategory);
  document.getElementById("publicProducts").scrollIntoView({behavior:"smooth",block:"start"});
 }
-document.querySelector(".acb-quick-categories")?.addEventListener("click",event=>{\n const button=event.target.closest("button[data-category]");\n if(button)setProductCategory(button.dataset.category);\n});\ndocument.getElementById("categoryButtons").addEventListener("click",event=>{
- const button=event.target.closest("[data-category]");
+document.querySelector(".acb-quick-categories")?.addEventListener("click",event=>{
+ const button=event.target.closest("button[data-category]");
  if(button)setProductCategory(button.dataset.category);
 });
 function openProductDetails(productId){
  const product=publicProductCache.find(item=>item.id===productId);if(!product)return;
  const host=document.getElementById("productDetailsContent");host.replaceChildren();
  if(product.image_url){const image=document.createElement("img");image.src=product.image_url;image.alt=product.name||"পণ্যের ছবি";image.style.cssText="width:100%;max-height:260px;object-fit:contain;background:#f5f7fa;border-radius:8px";host.appendChild(image);}
- const title=document.createElement("h2");title.textContent=product.name||"পণ্যের বিস্তারিত";host.appendChild(title);
- const category=document.createElement("p");category.textContent="ক্যাটাগরি: "+(product.category||"অন্যান্য");host.appendChild(category);
+ const title=document.createElement("h2");title.textContent=product.name||"পণ্যের বিস্তারিত";host.appendChild(title);const reviewButton=document.createElement("button");reviewButton.type="button";reviewButton.className="full";reviewButton.style.background="#a66a00";reviewButton.textContent="⭐ পণ্য রিভিউ দিন";reviewButton.onclick=()=>openProductReview(product.id);host.appendChild(reviewButton);
+ const category=document.createElement("p");category.textContent="ক্যাটাগরি: "+(product.category||"অন্যান্য");host.appendChild(category);const productMeta=[product.brand,product.subcategory,product.vehicle_brand,product.vehicle_model,product.oil_grade,product.pack_size].filter(Boolean);if(productMeta.length){const meta=document.createElement("p");meta.textContent="বিস্তারিত: "+productMeta.join(" • ");host.appendChild(meta);}
  const price=document.createElement("p");price.style.cssText="font-size:22px;font-weight:700;color:#0875c9";price.textContent="মূল্য: ৳ "+Number(product.price||0).toLocaleString("en-BD");host.appendChild(price);
  const stock=document.createElement("p");stock.textContent=Number(product.stock)>0?"স্টকে আছে: "+product.stock:"বর্তমানে স্টক শেষ";host.appendChild(stock);if(product.condition_label){const condition=document.createElement("p");condition.textContent="অবস্থা: "+product.condition_label;host.appendChild(condition);}if(product.district){const district=document.createElement("p");district.textContent="অবস্থান: "+product.district;host.appendChild(district);}if(product.description){const description=document.createElement("p");description.style.whiteSpace="pre-wrap";description.textContent=product.description;host.appendChild(description);}
  const add=document.createElement("button");add.className="full";add.disabled=Number(product.stock)<=0;add.textContent=Number(product.stock)>0?"কার্টে যোগ করুন":"স্টক নেই";add.onclick=()=>{addToCart(product.id);closeProductDetails();};host.appendChild(add);
  document.getElementById("productDetailsModal").style.display="flex";
 }
+function openProductReview(productId){document.getElementById("reviewProductId").value=productId;document.getElementById("productReviewMessage").textContent="";document.getElementById("productReviewModal").style.display="flex";}
+async function submitProductReview(){const msg=document.getElementById("productReviewMessage");try{const {data:{user}}=await db.auth.getUser();if(!user){msg.textContent="রিভিউ দিতে Customer Login করুন।";return;}const targetId=document.getElementById("reviewProductId").value;const reviewText=document.getElementById("reviewText").value.trim();const rating=Number(document.getElementById("reviewRating").value);if(!targetId||!Number.isInteger(rating)||rating<1||rating>5){msg.textContent="পণ্য ও সঠিক রেটিং নির্বাচন করুন।";return;}if(reviewText.length>2000){msg.textContent="রিভিউ ২০০০ অক্ষরের মধ্যে লিখুন।";return;}const {error}=await db.from("acb_reviews").insert({reviewer_user_id:user.id,target_type:"product",target_id:targetId,rating,review_text:reviewText});if(error)throw error;msg.textContent="রিভিউ জমা হয়েছে। Admin অনুমোদনের পর প্রকাশ হবে।";document.getElementById("reviewText").value="";}catch(e){msg.textContent=e.message||"রিভিউ জমা হয়নি।";}}
+function openSupportForm(){document.getElementById("supportFeedback").textContent="";document.getElementById("supportModal").style.display="flex";}
+async function submitSupportTicket(){const msg=document.getElementById("supportFeedback");try{const {data:{user}}=await db.auth.getUser();if(!user){msg.textContent="সহায়তার অনুরোধ পাঠাতে Customer Login করুন।";return;}const subject=document.getElementById("supportSubject").value.trim(),message=document.getElementById("supportMessage").value.trim();if(!subject||subject.length>160){msg.textContent="বিষয়ের শিরোনাম ১–১৬০ অক্ষরের মধ্যে লিখুন।";return;}if(!message||message.length>4000){msg.textContent="সমস্যার বিবরণ ১–৪০০০ অক্ষরের মধ্যে লিখুন।";return;}const {error}=await db.from("acb_support_tickets").insert({customer_id:user.id,category:document.getElementById("supportCategory").value,subject,message});if(error)throw error;msg.textContent="আপনার অনুরোধ জমা হয়েছে। Support টিম উত্তর দিলে স্ট্যাটাস আপডেট হবে।";document.getElementById("supportSubject").value="";document.getElementById("supportMessage").value="";}catch(e){msg.textContent=e.message||"অনুরোধ জমা হয়নি।";}}
 function closeProductDetails(){document.getElementById("productDetailsModal").style.display="none";}
+async function loadCustomerOrders(){const host=document.getElementById("customerOrdersList");host.textContent="অর্ডার লোড হচ্ছে...";try{const {data,error}=await db.rpc("customer_list_my_orders");if(error)throw error;host.replaceChildren();if(!data||!data.length){host.textContent="আপনার কোনো অর্ডার পাওয়া যায়নি।";return;}data.forEach(o=>{const card=document.createElement("div");card.style.cssText="padding:12px;margin:8px 0;border:1px solid #dce4ed;border-radius:9px";const title=document.createElement("b");title.textContent="অর্ডার: "+o.order_id;const status=document.createElement("p");status.textContent="অর্ডার: "+(o.order_status||"Pending")+" | ডেলিভারি: "+(o.delivery_status||"অপেক্ষমাণ")+" | পেমেন্ট: "+(o.payment_status||"অপেক্ষমাণ");const date=document.createElement("small");date.textContent=new Date(o.created_at).toLocaleString("bn-BD");card.append(title,status,date);host.append(card);});}catch(e){host.textContent=e.message||"অর্ডার লোড হয়নি।";}}
 function renderPublicProducts(query=""){
  const host=document.getElementById("publicProducts");
  const q=query.trim().toLowerCase();
  const minRaw=document.getElementById("minProductPrice")?.value||"",maxRaw=document.getElementById("maxProductPrice")?.value||"";
  const min=minRaw===""?null:Number(minRaw),max=maxRaw===""?null:Number(maxRaw);
- let rows=publicProductCache.filter(p=>(!selectedProductCategory||String(p.category||"").toLowerCase().includes(selectedProductCategory.toLowerCase()))&&[p.name,p.category,p.brand,p.model,p.district,p.description].some(v=>String(v||"").toLowerCase().includes(q))&&(!wishlistOnly||customerWishlist.includes(p.id))&&(!selectedFitmentBrand||String(p.brand||"").toLowerCase()===selectedFitmentBrand.toLowerCase())&&(!selectedFitmentModel||String(p.model||"").toLowerCase()===selectedFitmentModel.toLowerCase())&&(min===null||Number(p.price)>=min)&&(max===null||Number(p.price)<=max)&&(!document.getElementById("inStockOnly")?.checked||Number(p.stock)>0));
+ const brandFilter=document.getElementById("brandProductFilter");
+ const selectedBrand=brandFilter?.value||"";
+ const brands=[...new Set(publicProductCache.map(p=>String(p.brand||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn"));
+ if(brandFilter){const current=brandFilter.value;brandFilter.replaceChildren(new Option("সব ব্র্যান্ড",""));brands.forEach(brand=>brandFilter.add(new Option(brand,brand)));brandFilter.value=brands.includes(current)?current:"";}
+ let rows=publicProductCache.filter(p=>(!selectedProductCategory||String(p.category||"").toLowerCase().includes(selectedProductCategory.toLowerCase()))&&(!selectedBrand||String(p.brand||"")===selectedBrand)&&[p.name,p.category,p.brand,p.subcategory,p.vehicle_brand,p.vehicle_model,p.oil_grade,p.pack_size,p.district,p.description,p.shop_name,p.seller_name,p.seller_shop_name,p.contact_phone].some(v=>String(v||"").toLowerCase().includes(q))&&(!wishlistOnly||customerWishlist.includes(p.id))&&(min===null||Number(p.price)>=min)&&(max===null||Number(p.price)<=max)&&(!document.getElementById("inStockOnly")?.checked||Number(p.stock)>0));
  const sort=document.getElementById("productSort")?.value||"newest";
  if(sort==="price_asc")rows.sort((a,b)=>Number(a.price)-Number(b.price));else if(sort==="price_desc")rows.sort((a,b)=>Number(b.price)-Number(a.price));else if(sort==="name")rows.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"bn"));
  host.replaceChildren();
  if(!rows.length){const empty=document.createElement("div");empty.className="product-empty";empty.textContent=wishlistOnly?"আপনার Wishlist-এ এখনো কোনো পণ্য নেই।":(q||min!==null||max!==null)?"আপনার ফিল্টারের সঙ্গে মেলে এমন পণ্য নেই।":"এখনো কোনো পণ্য প্রকাশ করা হয়নি।";host.appendChild(empty);return;}
- rows.forEach(p=>{const card=document.createElement("article");card.className="product-card";if(p.image_url){const img=document.createElement("img");img.src=p.image_url;img.alt=p.name||"পণ্যের ছবি";img.loading="lazy";img.decoding="async";img.onerror=()=>{img.remove();};card.appendChild(img);}const info=document.createElement("div");info.className="product-info";const name=document.createElement("h3");name.textContent=p.name||"নামহীন পণ্য";name.style.cursor="pointer";name.title="পণ্যের বিস্তারিত দেখুন";name.onclick=()=>openProductDetails(p.id);const category=document.createElement("p");category.textContent=p.category||"অন্যান্য";const price=document.createElement("p");price.className="product-price";price.textContent="৳ "+Number(p.price||0).toLocaleString("en-BD");const stock=document.createElement("p");stock.innerHTML="";const stockPill=document.createElement("span");stockPill.className="product-stock-pill"+(Number(p.stock)>0?"":" out");stockPill.textContent=Number(p.stock)>0?"স্টকে আছে":"স্টক শেষ";stock.appendChild(stockPill);const wish=document.createElement("button");wish.className="full";wish.style.background=customerWishlist.includes(p.id)?"#a33b63":"#f4eaf0";wish.style.color=customerWishlist.includes(p.id)?"#fff":"#8b3154";wish.textContent=customerWishlist.includes(p.id)?"♥ Wishlist থেকে সরান":"♡ Wishlist-এ রাখুন";wish.onclick=()=>toggleWishlist(p.id);const add=document.createElement("button");add.className="full";add.textContent=Number(p.stock)>0?"কার্টে যোগ করুন":"স্টক নেই";add.disabled=Number(p.stock)<=0;add.onclick=()=>addToCart(p.id);const details=document.createElement("button");details.className="full";details.style.background="#e8f2fb";details.style.color="#123b60";details.textContent="বিস্তারিত দেখুন";details.onclick=()=>openProductDetails(p.id);const compare=document.createElement("button");compare.className="full product-compare-btn";compare.textContent=productCompareIds.includes(p.id)?"✓ তুলনায় আছে":"⇄ তুলনা করুন";compare.onclick=()=>toggleProductCompare(p.id);const share=document.createElement("button");share.className="full product-compare-btn";share.textContent="↗ শেয়ার করুন";share.onclick=()=>sharePublicProduct(p);info.append(name,category,price,stock,wish,compare,details,add,share);card.appendChild(info);host.appendChild(card);});updateCompareTray();
+ rows.forEach(p=>{const card=document.createElement("article");card.className="product-card";const media=document.createElement("div");media.className="product-card-media";if(p.image_url){const img=document.createElement("img");img.src=p.image_url;img.alt=p.name||"পণ্যের ছবি";img.loading="lazy";img.decoding="async";img.onerror=()=>{media.textContent="🛠️";};media.appendChild(img);}else{media.textContent="🛠️";}card.appendChild(media);const info=document.createElement("div");info.className="product-info";const name=document.createElement("h3");name.textContent=p.name||"নামহীন পণ্য";name.style.cursor="pointer";name.title="পণ্যের বিস্তারিত দেখুন";name.onclick=()=>openProductDetails(p.id);const category=document.createElement("p");category.className="product-category";category.textContent=p.category||"অন্যান্য";const productMeta=document.createElement("p");productMeta.className="product-meta";productMeta.textContent=[p.brand,p.subcategory,p.vehicle_brand&&p.vehicle_model?p.vehicle_brand+" "+p.vehicle_model:(p.vehicle_brand||p.vehicle_model),p.oil_grade,p.pack_size].filter(Boolean).join(" • ");if(productMeta.textContent)info.appendChild(productMeta);const price=document.createElement("p");price.className="product-price";price.textContent="৳ "+Number(p.price||0).toLocaleString("en-BD");const meta=document.createElement("p");meta.className="product-location";meta.textContent=p.district?"📍 "+p.district:"বাংলাদেশ জুড়ে";const shopName=p.shop_name||p.seller_shop_name||"";if(shopName){const shop=document.createElement("button");shop.type="button";shop.className="acb-shop-link";shop.textContent="🏪 "+shopName;shop.title="এই দোকানের পণ্য দেখুন";shop.onclick=()=>{const search=document.getElementById("search");search.value=shopName;selectedProductCategory="";renderPublicProducts(shopName);document.getElementById("publicProducts").scrollIntoView({behavior:"smooth",block:"start"});};meta.appendChild(document.createElement("br"));meta.appendChild(shop);}const stock=document.createElement("p");const stockPill=document.createElement("span");stockPill.className="product-stock-pill"+(Number(p.stock)>0?"":" out");stockPill.textContent=Number(p.stock)>0?"স্টকে আছে":"স্টক শেষ";stock.appendChild(stockPill);const actions=document.createElement("div");actions.className="product-card-actions";const add=document.createElement("button");add.className="full";add.textContent=Number(p.stock)>0?"অর্ডার / কার্টে যোগ করুন":"স্টক নেই";add.disabled=Number(p.stock)<=0;add.onclick=()=>addToCart(p.id);const details=document.createElement("button");details.className="full product-compare-btn";details.textContent="বিস্তারিত দেখুন";details.onclick=()=>openProductDetails(p.id);const wish=document.createElement("button");wish.className="product-wish-btn";wish.textContent=customerWishlist.includes(p.id)?"♥":"♡";wish.title="Wishlist";wish.onclick=()=>toggleWishlist(p.id);info.append(name,category,price,stock,meta,actions);actions.append(add,details,wish);card.appendChild(info);host.appendChild(card);});updateCompareTray();
 }
 function addToCart(productId){
  const p=publicProductCache.find(x=>x.id===productId);if(!p||Number(p.stock)<1)return;
@@ -513,10 +812,27 @@ function addToCart(productId){
  saveCustomerCart();renderCart();document.getElementById("cartPanel").scrollIntoView({behavior:"smooth",block:"center"});
 }
 function renderCart(){
- const host=document.getElementById("cartItems");host.replaceChildren();let total=0;
- if(!customerCart.length){host.textContent="আপনার কার্ট খালি।";document.getElementById("cartTotal").textContent="৳ 0";return;}
- customerCart.forEach(item=>{const p=publicProductCache.find(x=>x.id===item.product_id);if(!p)return;const line=Number(p.price)*item.quantity;total+=line;const row=document.createElement("div");row.style.cssText="display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #e5eaf0;padding:9px 0";const label=document.createElement("span");label.textContent=p.name+" × "+item.quantity+" — ৳ "+line.toLocaleString("en-BD");const remove=document.createElement("button");remove.textContent="−";remove.style.cssText="padding:6px 12px;background:#777";remove.onclick=()=>{item.quantity--;if(item.quantity<=0)customerCart=customerCart.filter(x=>x!==item);saveCustomerCart();renderCart();};row.append(label,remove);host.appendChild(row);});
+ const host=document.getElementById("cartItems");host.replaceChildren();let total=0,count=0;
+ const countNode=document.getElementById("cartItemCount");
+ if(!customerCart.length){host.textContent="আপনার কার্ট খালি। পছন্দের পণ্য থেকে কার্টে যোগ করুন।";document.getElementById("cartTotal").textContent="৳ 0";if(countNode)countNode.textContent="০টি পণ্য";return;}
+ customerCart.forEach(item=>{
+  const p=publicProductCache.find(x=>x.id===item.product_id);
+  const row=document.createElement("div");row.className="acb-cart-row";row.style.cssText="display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #eee7f5;padding:12px 2px";
+  const label=document.createElement("div");label.style.cssText="min-width:0;flex:1";
+  const title=document.createElement("b");title.textContent=p?(p.name||"পণ্য"):"এই পণ্যটি আর পাওয়া যাচ্ছে না";
+  const amount=document.createElement("small");amount.style.cssText="display:block;color:#756d86;margin-top:4px";
+  if(p){const line=Number(p.price)*item.quantity;total+=line;count+=item.quantity;amount.textContent="৳ "+Number(p.price).toLocaleString("en-BD")+" × "+item.quantity+" = ৳ "+line.toLocaleString("en-BD");if(Number(p.stock)<item.quantity){amount.textContent+=" · স্টক এখন "+Number(p.stock);amount.style.color="#b42318";}}
+  else{amount.textContent="অর্ডারের আগে কার্ট থেকে সরিয়ে দিন";amount.style.color="#b42318";}
+  label.append(title,amount);
+  const controls=document.createElement("div");controls.style.cssText="display:flex;align-items:center;gap:6px;flex-shrink:0";
+  const minus=document.createElement("button");minus.type="button";minus.textContent="−";minus.setAttribute("aria-label","পরিমাণ কমান");minus.style.cssText="padding:7px 12px;background:#eee8f7;color:#4c2498";minus.onclick=()=>{item.quantity--;if(item.quantity<=0)customerCart=customerCart.filter(x=>x!==item);saveCustomerCart();renderCart();};
+  const qty=document.createElement("b");qty.textContent=String(item.quantity);
+  const plus=document.createElement("button");plus.type="button";plus.textContent="+";plus.setAttribute("aria-label","পরিমাণ বাড়ান");plus.style.cssText="padding:7px 12px;background:#6d35c8";plus.disabled=!p||item.quantity>=Number(p.stock);plus.onclick=()=>{if(!p||item.quantity>=Number(p.stock))return;item.quantity++;saveCustomerCart();renderCart();};
+  const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.title="কার্ট থেকে সরান";remove.style.cssText="padding:7px 10px;background:#fff0f0;color:#a33";remove.onclick=()=>{customerCart=customerCart.filter(x=>x!==item);saveCustomerCart();renderCart();};
+  controls.append(minus,qty,plus,remove);row.append(label,controls);host.appendChild(row);
+ });
  document.getElementById("cartTotal").textContent="৳ "+total.toLocaleString("en-BD");
+ if(countNode)countNode.textContent=count.toLocaleString("bn-BD")+"টি পণ্য";
 }
 async function openGarageBooking(){
  const modal=document.getElementById("garageBookingModal"),sel=document.getElementById("bookingGarage"),msg=document.getElementById("garageBookingMessage");
@@ -526,6 +842,22 @@ async function openGarageBooking(){
  if(error){msg.textContent="গ্যারেজ লোড হয়নি: "+error.message;return;}
  (data||[]).forEach(g=>sel.add(new Option(g.garage_name+" — "+[g.district,g.address].filter(Boolean).join(", "),g.id)));
  if(!data||!data.length)msg.textContent="এখনো কোনো অনুমোদিত গ্যারেজ নেই।";
+}
+function updateSellerProductOptions(){
+ const cat=document.getElementById("sellerProductCategory").value;
+ const brands={
+  "Engine Oil":["Mobil","Total","Shell","Caltex","Amsoil","Lubtech","Nitssoil","Castrol","অন্যান্য"],
+  "Bike Parts":["Honda","Yamaha","Suzuki","TVS","Bajaj","Hero","অন্যান্য"],
+  "Car Parts":["Toyota","Honda","Nissan","Mitsubishi","Hyundai","অন্যান্য"],
+  "Tyre":["MRF","CEAT","Bridgestone","Michelin","অন্যান্য"],
+  "Garage":["General Service","Engine Service","AC Service","অন্যান্য"],
+  "Other":["অন্যান্য"]
+ };
+ const sel=document.getElementById("sellerProductBrand");
+ sel.replaceChildren(new Option("ব্র্যান্ড নির্বাচন করুন",""));
+ (brands[cat]||[]).forEach(x=>sel.add(new Option(x,x)));
+ document.getElementById("sellerOilFields").style.display=cat==="Engine Oil"?"block":"none";
+ document.getElementById("sellerVehicleFields").style.display=["Bike Parts","Car Parts"].includes(cat)?"block":"none";
 }
 function openSellerProductForm(){
  document.getElementById("sellerProductModal").style.display="flex";
@@ -558,9 +890,16 @@ async function submitSellerProduct(){
   if(uploadError){msg.textContent="ছবি আপলোড হয়নি: "+uploadError.message;return;}
   imageUrl=db.storage.from("product-images").getPublicUrl(path).data.publicUrl;
  }
- const {error}=await db.rpc("seller_submit_product",{
-  p_name:name,p_category:category,p_price:price,p_stock:stock,
-  p_description:description,p_district:district,p_phone:phone,p_image_url:imageUrl
+ const brand=document.getElementById("sellerProductBrand").value;
+ const subcategory=document.getElementById("sellerProductSubcategory").value.trim();
+ const vehicleBrand=document.getElementById("sellerProductVehicleBrand").value.trim();
+ const vehicleModel=document.getElementById("sellerProductVehicleModel").value.trim();
+ const oilGrade=document.getElementById("sellerProductOilGrade").value.trim();
+ const packSize=document.getElementById("sellerProductPackSize").value.trim();
+ const {error}=await db.rpc("seller_submit_product_v2",{
+  p_name:name,p_category:category,p_price:price,p_stock:stock,p_description:description,
+  p_district:district,p_phone:phone,p_image_url:imageUrl,p_brand:brand,p_subcategory:subcategory,
+  p_vehicle_brand:vehicleBrand,p_vehicle_model:vehicleModel,p_oil_grade:oilGrade,p_pack_size:packSize
  });
  if(error){msg.textContent="পণ্য জমা হয়নি: "+error.message;return;}
  msg.textContent="পণ্য জমা হয়েছে। Super Admin অনুমোদনের পর মার্কেটপ্লেসে প্রকাশ হবে।";
@@ -837,23 +1176,7 @@ async function trackGuestOrder(){
 }
 function openOrderForm(){if(!customerCart.length){alert("আগে কার্টে পণ্য যোগ করুন।");return;}document.getElementById("orderModal").style.display="flex";document.getElementById("orderMessage").textContent="";}
 
-function initFitmentFinder(){
- const brand=document.getElementById("fitmentBrand"),model=document.getElementById("fitmentModel");if(!brand||!model)return;
- const brands=[...new Set(publicProductCache.map(p=>String(p.brand||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn"));
- brand.replaceChildren(new Option("সব Brand",""));brands.forEach(v=>brand.add(new Option(v,v)));
- brand.value=selectedFitmentBrand;model.replaceChildren(new Option("সব Model",""));
- const models=[...new Set(publicProductCache.filter(p=>!selectedFitmentBrand||String(p.brand||"").toLowerCase()===selectedFitmentBrand.toLowerCase()).map(p=>String(p.model||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn"));
- models.forEach(v=>model.add(new Option(v,v)));model.disabled=!selectedFitmentBrand;model.value=selectedFitmentModel;
- brand.onchange=()=>{selectedFitmentBrand=brand.value;selectedFitmentModel="";initFitmentFinder();renderPublicProducts(document.getElementById("search").value);};
- model.onchange=()=>{selectedFitmentModel=model.value;renderPublicProducts(document.getElementById("search").value);};
-}
-function clearFitment(){selectedFitmentBrand="";selectedFitmentModel="";initFitmentFinder();renderPublicProducts(document.getElementById("search").value);}
-function toggleProductCompare(id){
- if(productCompareIds.includes(id))productCompareIds=productCompareIds.filter(x=>x!==id);
- else if(productCompareIds.length>=3){alert("একসঙ্গে সর্বোচ্চ ৩টি পণ্য তুলনা করতে পারবেন।");return;}
- else productCompareIds.push(id);
- updateCompareTray();renderPublicProducts(document.getElementById("search").value);
-}
+
 function updateCompareTray(){
  const tray=document.getElementById("compareTray"),items=productCompareIds.map(id=>publicProductCache.find(p=>p.id===id)).filter(Boolean);
  if(!tray)return;tray.hidden=!items.length;document.getElementById("compareCount").textContent=items.length+"/৩টি নির্বাচন";
@@ -875,9 +1198,9 @@ async function sharePublicProduct(p){
 async function loadPublicProducts(){
  const host=document.getElementById("publicProducts");
  if(!db){host.textContent="পণ্য দেখাতে সংযোগ পাওয়া যাচ্ছে না।";return;}
- const {data,error}=await db.rpc("public_list_marketplace_products_v2");
+ let {data,error}=await db.rpc("public_list_marketplace_products_v3");if(error){const fallback=await db.rpc("public_list_marketplace_products_v2");data=fallback.data;error=fallback.error;}
  if(error){host.textContent="পণ্য লোড হয়নি। অনুগ্রহ করে পরে চেষ্টা করুন।";console.error(error);return;}
- publicProductCache=data||[];initFitmentFinder();restoreCustomerCart();customerCart=customerCart.filter(item=>publicProductCache.some(p=>p.id===item.product_id&&Number(p.stock)>0));customerCart.forEach(item=>{const p=publicProductCache.find(x=>x.id===item.product_id);if(p)item.quantity=Math.min(item.quantity,Number(p.stock));});saveCustomerCart();renderCart();renderPublicProducts(document.getElementById("search").value);
+ publicProductCache=data||[];restoreCustomerCart();customerCart=customerCart.filter(item=>publicProductCache.some(p=>p.id===item.product_id&&Number(p.stock)>0));customerCart.forEach(item=>{const p=publicProductCache.find(x=>x.id===item.product_id);if(p)item.quantity=Math.min(item.quantity,Number(p.stock));});saveCustomerCart();renderCart();renderPublicProducts(document.getElementById("search").value);
 }
 
 // Keep the original searchable product input and move it into the hero on page load.
@@ -933,11 +1256,44 @@ function toggleOtherVehicleModel(){
  const other=document.getElementById("vehicleModel").value==="__other__";
  document.getElementById("vehicleOtherModel").style.display=other?"block":"none";
 }
+let activeVehicleFilter="all";
+function openVehicleAdForm(){
+ const type=document.getElementById("adType");type.value="গাড়ি/বাইক";toggleVehicleFields();openAdForm();
+}
+function filterVehicleListings(filter,button){
+ activeVehicleFilter=filter;
+ document.querySelectorAll(".acb-vehicle-tabs button").forEach(b=>b.classList.toggle("active",b===button));
+ renderVehicleListings();
+}
+function renderVehicleListings(){
+ const host=document.getElementById("vehicleListings");if(!host)return;
+ const rows=(classifiedCache||[]).filter(ad=>{
+  const listing=String(ad.listing_type||ad.type||"").toLowerCase();
+  const text=[ad.name,ad.category,ad.description].join(" ").toLowerCase();
+  const isVehicle=listing.includes("গাড়ি/বাইক")||listing.includes("vehicle")||listing.includes("car")||listing.includes("bike")||String(ad.category||"").includes("যানবাহন")||text.includes("মডেল ইয়ার:")||text.includes("যানবাহন:");
+  if(!isVehicle)return false;
+  if(activeVehicleFilter==="car")return /car|গাড়ি|গাড়ি/.test(listing+" "+text);
+  if(activeVehicleFilter==="bike")return /bike|motorcycle|মোটরসাইকেল|বাইক/.test(listing+" "+text);
+  return true;
+ });
+ host.replaceChildren();
+ if(!rows.length){const empty=document.createElement("div");empty.className="product-empty";empty.textContent="এখনো কোনো অনুমোদিত গাড়ি বা বাইকের বিজ্ঞাপন নেই। আপনি চাইলে বিক্রির বিজ্ঞাপন দিতে পারেন।";host.appendChild(empty);return;}
+ rows.forEach(ad=>{
+  const card=document.createElement("article");card.className="product-card acb-vehicle-card";
+  if(ad.image_url){const img=document.createElement("img");img.src=ad.image_url;img.alt=ad.name||"যানবাহন";img.loading="lazy";img.onerror=()=>img.remove();card.appendChild(img);}
+  const info=document.createElement("div");info.className="product-info";
+  const title=document.createElement("h3");title.textContent=ad.name||"গাড়ি / বাইক";
+  const price=document.createElement("p");price.className="product-price";price.textContent="৳ "+Number(ad.price||0).toLocaleString("en-BD");
+  const meta=document.createElement("p");meta.textContent=[ad.condition_label,ad.district].filter(Boolean).join(" • ");
+  const call=document.createElement("a");call.href="tel:"+String(ad.contact_phone||"").replace(/[^+0-9]/g,"");call.textContent="বিক্রেতার সঙ্গে যোগাযোগ";call.style.cssText="display:block;text-align:center;background:#16834a;color:white;text-decoration:none;padding:10px;border-radius:8px;margin-top:8px";
+  info.append(title,price,meta,call);card.appendChild(info);host.appendChild(card);
+ });
+}
 async function loadClassifiedAds(query=""){
  const host=document.getElementById("classifiedAds");if(!host)return;
  const {data,error}=await db.rpc("public_list_classified_ads");
  if(error){host.textContent="বিজ্ঞাপন লোড হয়নি।";console.error(error);return;}
- classifiedCache=data||[];renderClassifiedAds(query);
+ classifiedCache=data||[];renderClassifiedAds(query);renderVehicleListings();
 }
 function renderClassifiedAds(query=""){
  const host=document.getElementById("classifiedAds");if(!host)return;
@@ -1026,27 +1382,32 @@ function applyRoleSections(role){
  if(seller)seller.style.display=role==="seller"?"block":"none";
  if(garage)garage.style.display=role==="garage"?"block":"none";
 }
+function setHeaderAccountButton(isLoggedIn){
+ const button=document.getElementById("guestLoginBtn");
+ if(!button)return;
+ button.textContent=isLoggedIn?"আমার অ্যাকাউন্ট":"লগইন / প্রোফাইল";
+ button.onclick=isLoggedIn?toggleSellerThreeDotMenu:()=>openLogin("customer");
+ button.setAttribute("aria-label",isLoggedIn?"আমার অ্যাকাউন্ট মেনু":"লগইন / প্রোফাইল");
+}
 async function refreshAccountBar(user=null){
  const bar=document.getElementById("accountBar");
  if(!db||!bar)return;
  if(!user){const result=await db.auth.getUser();user=result.data?.user||null;}
- if(!user){bar.style.display="none";applyRoleSections("");return;}
- const {data:profile,error}=await db.from("profiles").select("role,archived_at").eq("id",user.id).maybeSingle();
+ if(!user){setHeaderAccountButton(false);bar.style.display="none";const hm=document.getElementById("sellerHeaderMenu");if(hm)hm.style.display="none";applyRoleSections("");return;}
+ const {data:profile,error}=await db.from("profiles").select("full_name,phone,role,archived_at").eq("id",user.id).maybeSingle();
  if(error){bar.style.display="none";document.getElementById("accountRoleLabel").textContent="অ্যাকাউন্ট যাচাই করা যাচ্ছে না";return;}
- if(!profile||profile.archived_at||!["seller","garage"].includes(profile.role)){
-  await db.auth.signOut();
-  bar.style.display="none";applyRoleSections("");
-  return;
+ if(!profile||profile.archived_at||!["customer","seller","garage"].includes(profile.role)){
+  await db.auth.signOut();bar.style.display="none";const hm=document.getElementById("sellerHeaderMenu");if(hm)hm.style.display="none";applyRoleSections("");return;
  }
- const labels={seller:"Seller Dashboard",garage:"Garage Dashboard"};
+ const labels={customer:"Customer Account",seller:"Seller Dashboard",garage:"Garage Dashboard"};
  const meta=user.user_metadata||{};
- const displayName=meta.full_name||meta.name||user.phone||"ব্যবহারকারী";
- document.getElementById("accountUserName").textContent=displayName;
- document.getElementById("accountRoleLabel").textContent=labels[profile.role]+" · "+(user.phone||"");
- const sellerMenu=document.getElementById("sellerHeaderMenu");
- if(sellerMenu)sellerMenu.style.display=["seller","garage"].includes(profile.role)?"block":"none";
+ document.getElementById("accountUserName").textContent=profile.full_name||meta.full_name||meta.name||user.phone||"ব্যবহারকারী";
+ document.getElementById("accountRoleLabel").textContent=labels[profile.role]+" · "+(profile.phone||user.phone||"");
+ setHeaderAccountButton(true);
+ const hm=document.getElementById("sellerHeaderMenu");if(hm)hm.style.display=["customer","seller","garage"].includes(profile.role)?"block":"none";
  renderRoleDashboardMenu(profile.role);
- bar.style.display="none";applyRoleSections(profile.role);
+ bar.style.display="none";
+ applyRoleSections(profile.role);
 }
 function toggleAccountThreeDotMenu(){
  const menu=document.getElementById("accountThreeDotMenu");
@@ -1056,19 +1417,40 @@ function closeAccountThreeDotMenu(){
  const menu=document.getElementById("accountThreeDotMenu");
  if(menu)menu.style.display="none";
 }
-function openAccountProfile(){
+async function openAccountProfile(){
  closeAccountThreeDotMenu();
- const userName=document.getElementById("accountUserName")?.textContent||"ব্যবহারকারী";
- const role=document.getElementById("accountRoleLabel")?.textContent||"";
- alert("Profile\\nনাম: "+userName+"\\n"+role);
+ if(!db)return;
+ const auth=await db.auth.getUser(),user=auth.data?.user;
+ if(!user){alert("Profile দেখতে আগে Login করুন।");return;}
+ const result=await db.from("profiles").select("full_name,phone,role,district,address").eq("id",user.id).maybeSingle();
+ if(result.error||!result.data){alert("Profile তথ্য পাওয়া যায়নি। "+(result.error?.message||""));return;}
+ const modal=document.getElementById("accountProfileModal"),host=document.getElementById("accountProfileContent"),p=result.data;
+ host.replaceChildren();
+ const form=document.createElement("form");form.style.cssText="display:grid;gap:9px";
+ const field=(label,value,key,disabled=false)=>{const wrap=document.createElement("label");wrap.style.cssText="display:grid;gap:5px;font-size:13px;font-weight:700;color:#345";wrap.append(document.createTextNode(label));const input=document.createElement("input");input.value=value||"";input.name=key;input.disabled=disabled;input.style.cssText="width:100%;margin:0;padding:11px;border:1px solid #cbd8e5;border-radius:8px";wrap.append(input);form.append(wrap);};
+ field("নাম",p.full_name,"full_name");field("মোবাইল",p.phone||user.phone,"phone",true);field("জেলা",p.district,"district");field("ঠিকানা",p.address,"address");
+ const role=document.createElement("p");role.textContent="অ্যাকাউন্ট: "+({customer:"Customer",seller:"Seller",garage:"Garage"}[p.role]||p.role||"—");role.style.cssText="margin:2px 0;color:#647487;font-size:12px";form.append(role);
+ const save=document.createElement("button");save.type="submit";save.textContent="পরিবর্তন সংরক্ষণ করুন";save.style.cssText="width:100%;margin-top:5px";form.append(save);
+ const status=document.createElement("p");status.style.cssText="margin:0;font-size:13px";form.append(status);
+ form.onsubmit=async e=>{e.preventDefault();save.disabled=true;status.textContent="সংরক্ষণ হচ্ছে...";const values=Object.fromEntries(new FormData(form));const update=await db.from("profiles").update({full_name:values.full_name.trim(),district:values.district.trim(),address:values.address.trim()}).eq("id",user.id);save.disabled=false;if(update.error){status.textContent="সংরক্ষণ হয়নি: "+update.error.message;return;}status.textContent="Profile আপডেট হয়েছে।";const n=document.getElementById("accountUserName");if(n)n.textContent=values.full_name.trim()||"ব্যবহারকারী";};
+ host.append(form);modal.style.display="flex";
 }
+function closeAccountProfile(){document.getElementById("accountProfileModal").style.display="none";}
 function accountMenuGo(section){
  closeAccountThreeDotMenu();
- if(section==="orders"){
-  const target=document.getElementById("sellerOrdersSection")||document.getElementById("garageOwnerBookings");
-  if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
-  else document.getElementById("sellerDashboardSection")?.scrollIntoView({behavior:"smooth",block:"start"});
+ if(section!=="orders")return;
+ const role=(document.getElementById("accountRoleLabel")?.textContent||"").toLowerCase();
+ let targetId="orderTrackPanel";
+ if(role.includes("seller")){
+  targetId="sellerDashboardSection";
+  const dashboard=document.getElementById(targetId);
+  if(dashboard){dashboard.style.display="block";loadSellerWorkspace();}
+ }else if(role.includes("garage")){
+  targetId="garageDashboardSection";
+  const dashboard=document.getElementById(targetId);
+  if(dashboard){dashboard.style.display="block";loadGarageOwnerBookings();}
  }
+ if(targetId==="orderTrackPanel"&&document.getElementById("accountRoleLabel")?.textContent.toLowerCase().includes("customer"))loadCustomerOrders();document.getElementById(targetId)?.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function openAccountSettings(){
  closeAccountThreeDotMenu();
@@ -1082,7 +1464,6 @@ async function logoutCurrentAccount(){
  location.reload();
 }
 function openLogin(role) {
-  if(role==="customer") return;
   selectedRole=role;
   document.getElementById("loginModal").style.display="flex";
   document.getElementById("loginTitle").innerText=role.replace("_"," ").toUpperCase()+" LOGIN";
@@ -1315,16 +1696,6 @@ window.addEventListener("appinstalled", () => {
   if (autoCareInstallButton) autoCareInstallButton.style.display = "none";
 });
 
-if (!autoCareIsInstalled() && !sessionStorage.getItem("autocareInstallPromptShown")) {
-  window.addEventListener("load", () => {
-    setTimeout(() => {
-      if (autoCareIsInstalled()) return;
-      sessionStorage.setItem("autocareInstallPromptShown", "1");
-      autoCareShowInstallHelp();
-    }, 1800);
-  });
-}
-
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("/sw.js").catch(error => console.warn("AutoCare offline support unavailable:", error));
@@ -1342,17 +1713,49 @@ async function acbLoadManagedSiteAssets(){
   if(hero&&assets.hero)hero.style.backgroundImage="url("+JSON.stringify(assets.hero)+")";
   const logo=document.querySelector('header h1 img');
   if(logo&&assets.logo)logo.src=assets.logo;
-  const map={"বাইক পার্টস":"category-bike","গাড়ির পার্টস":"category-car","ইঞ্জিন অয়েল":"category-oil","টায়ার ও ব্যাটারি":"category-tyre","গ্যারেজ সার্ভিস":"category-garage","টুলস ও এক্সেসরিজ":"category-other"};
+  const map={"বাইক পার্টস":"category-bike","গাড়ির পার্টস":"category-car","ইঞ্জিন অয়েল":"category-oil","টায়ার ও ব্যাটারি":"category-tyre","গ্যারেজ সার্ভিস":"category-garage","টুলস ও এক্সেসরিজ":"category-other"};const defaults={"category-bike":"https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=160&q=75","category-car":"https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=160&q=75","category-oil":"https://images.unsplash.com/photo-1635776062127-d379bfcba9f8?auto=format&fit=crop&w=160&q=75","category-tyre":"https://images.unsplash.com/photo-1517524206127-48bbd363f3d7?auto=format&fit=crop&w=160&q=75","category-garage":"https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=160&q=75","category-other":"https://images.unsplash.com/photo-1581147036324-c1c89c2c8b5c?auto=format&fit=crop&w=160&q=75"};
   document.querySelectorAll(".acb-quick-categories button[data-category]").forEach(button=>{
-   const key=map[button.getAttribute("data-category")],url=assets[key],slot=button.querySelector("span");
+   const key=map[button.getAttribute("data-category")],url=assets[key]||defaults[key],slot=button.querySelector("span");
    if(!url||!slot)return;
    const img=document.createElement("img");img.src=url;img.alt="";img.loading="lazy";
-   img.style.cssText="width:38px;height:38px;object-fit:contain;border-radius:7px";
+   img.style.cssText="width:42px;height:42px;object-fit:cover;border-radius:10px;background:#eaf3fc";img.onerror=()=>{img.remove();};
    slot.replaceChildren(img);
   });
  }catch(error){console.warn("Managed site image setup failed:",error);}
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",acbLoadManagedSiteAssets);else acbLoadManagedSiteAssets();
+</script>
+
+<script>
+function acbOpenPanel(id,action){
+ const panel=document.getElementById(id);
+ if(!panel)return;
+ panel.hidden=false;
+ if(id==="accountMenu")panel.open=true;
+ if(action==="ads"&&typeof loadMyClassifiedAds==="function")loadMyClassifiedAds();
+ requestAnimationFrame(()=>panel.scrollIntoView({behavior:"smooth",block:"start"}));
+}
+</script>
+
+<script>
+(function(){
+ let rows=[],ready=false;
+ async function load(){if(ready)return;const {data,error}=await db.from("acb_product_suggestions").select("category,field_key,value,parent_value").eq("active",true);if(!error){rows=data||[];ready=true;}}
+ function options(cat,key,parent){return [...new Set(rows.filter(x=>x.category===cat&&x.field_key===key&&(!x.parent_value||!parent||x.parent_value.toLowerCase()===parent.toLowerCase())).map(x=>x.value))];}
+ function dl(input,id,values){if(!input)return;let list=document.getElementById(id);if(!list){list=document.createElement("datalist");list.id=id;input.insertAdjacentElement("afterend",list);input.setAttribute("list",id);}list.replaceChildren(...values.map(v=>{const o=document.createElement("option");o.value=v;return o;}));}
+ async function seller(){const cat=document.getElementById("sellerProductCategory"),brand=document.getElementById("sellerProductBrand");if(!cat||!brand)return;await load();const c=cat.value,b=brand.value;
+  const brands=options(c,"brand");brand.replaceChildren(new Option("ব্র্যান্ড নির্বাচন করুন",""),...brands.map(v=>new Option(v,v)));
+  const name=document.getElementById("sellerProductName"),sub=document.getElementById("sellerProductSubcategory");
+  dl(name,"acbSellerProductNames",options(c,"product",b));dl(sub,"acbSellerSubcategories",options(c,"subcategory",b));
+  dl(document.getElementById("sellerProductVehicleBrand"),"acbSellerVehicleBrands",options(c,"vehicle_brand"));
+  dl(document.getElementById("sellerProductVehicleModel"),"acbSellerVehicleModels",options(c,"vehicle_model",document.getElementById("sellerProductVehicleBrand")?.value||""));
+  dl(document.getElementById("sellerProductOilGrade"),"acbSellerOilGrades",options(c,"oil_grade",b));
+  dl(document.getElementById("sellerProductPackSize"),"acbSellerPackSizes",options(c,"pack_size",b));
+ }
+ document.addEventListener("change",e=>{if(["sellerProductCategory","sellerProductBrand","sellerProductVehicleBrand"].includes(e.target.id))seller();});
+ document.addEventListener("focusin",e=>{if(e.target.id==="sellerProductCategory")seller();});
+ document.addEventListener("DOMContentLoaded",()=>{seller();});
+})();
 </script>
 </body>
 </html>
