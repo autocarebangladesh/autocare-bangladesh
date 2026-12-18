@@ -886,16 +886,18 @@ function clearCustomerCart(){
 }
 let selectedProductCategory="";
 function setProductCategory(category){
- selectedProductCategory=category||"";
+ const aliases={"ইঞ্জিন অয়েল":"Engine Oil","ইঞ্জিন অয়েল":"Engine Oil","কার পার্টস":"Car Parts","বাইক পার্টস":"Bike Parts","টায়ার ও টিউব":"Tyre","টায়ার ও টিউব":"Tyre","টায়ার":"Tyre","টায়ার":"Tyre","গ্যারেজ":"Garage","গ্যারেজ সার্ভিস":"Garage","অন্যান্য":"Other","টুলস ও গ্যারেজ ইকুইপমেন্ট":"Other"};
+ const label=category||"";
+ selectedProductCategory=aliases[label]||label;
  const search=document.getElementById("search");
- search.value=selectedProductCategory;
+ if(search)search.value="";
  document.querySelectorAll(".acb-quick-categories [data-category]").forEach(button=>{
-  const active=button.dataset.category===selectedProductCategory;
-  button.style.outline=active?"2px solid #0875c9":"none";
+  const active=button.dataset.category===label;
+  button.style.outline=active?"2px solid #6d35c8":"none";
   button.setAttribute("aria-pressed",active?"true":"false");
  });
- renderPublicProducts(selectedProductCategory);
- renderClassifiedAds(selectedProductCategory);
+ renderPublicProducts("");
+ renderClassifiedAds(label);
  document.getElementById("publicProducts").scrollIntoView({behavior:"smooth",block:"start"});
 }
 document.querySelector(".acb-quick-categories")?.addEventListener("click",event=>{
@@ -1914,26 +1916,39 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 </script>
 
 <script>
+function acbEnsurePanelBack(panel){
+ if(!panel||panel.querySelector(":scope > .acb-panel-back"))return;
+ const back=document.createElement("button");
+ back.type="button";back.className="acb-panel-back";back.textContent="← ফিরে যান";
+ back.setAttribute("aria-label","আগের পেজে ফিরে যান");
+ back.addEventListener("click",()=>{
+  if(panel.tagName==="DETAILS")panel.open=false;
+  panel.hidden=true;panel.style.display="none";
+  window.scrollTo({top:0,behavior:"smooth"});
+ });
+ panel.insertBefore(back,panel.firstChild);
+}
 function acbOpenPanel(id,action){
  const panel=document.getElementById(id);
  if(!panel)return;
- panel.hidden=false;
+ panel.hidden=false;panel.style.display="";
  if(id==="accountMenu")panel.open=true;
- if(!panel.querySelector(":scope > .acb-panel-back")){
-  const back=document.createElement("button");
-  back.type="button";back.className="acb-panel-back";
-  back.textContent="← ফিরে যান";
-  back.setAttribute("aria-label","আগের পেজে ফিরে যান");
-  back.addEventListener("click",()=>{
-   panel.hidden=true;
-   if(id==="accountMenu")panel.open=false;
-   window.scrollTo({top:0,behavior:"smooth"});
-  });
-  panel.insertBefore(back,panel.firstChild);
- }
+ acbEnsurePanelBack(panel);
  if(action==="ads"&&typeof loadMyClassifiedAds==="function")loadMyClassifiedAds();
  requestAnimationFrame(()=>panel.scrollIntoView({behavior:"smooth",block:"start"}));
 }
+// Add a consistent Back button to every customer panel, including panels opened by older functions.
+(function(){
+ const scan=()=>{
+  document.querySelectorAll('[id$="Panel"]').forEach(panel=>{
+   if(panel.hidden)return;
+   const style=getComputedStyle(panel);
+   if(style.display!=="none"&&style.visibility!=="hidden")acbEnsurePanelBack(panel);
+  });
+ };
+ scan();
+ new MutationObserver(scan).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["style","hidden","open"]});
+})();
 </script>
 
 <script>
