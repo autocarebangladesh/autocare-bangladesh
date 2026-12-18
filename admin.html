@@ -20,6 +20,8 @@ button{border:0;border-radius:7px;padding:11px 15px;background:#0875c9;color:whi
 .status{margin-top:14px;padding:12px;background:#fff8e7;border-radius:8px;font-size:13px;line-height:1.5}
 #message{font-size:14px;line-height:1.5;margin-top:12px}
 @media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}}
+/* Mobile admin usability: prevent input focus zoom and keep approval controls reachable */
+@media(max-width:650px){input,select,textarea{font-size:16px!important}.wrap{padding:14px 10px 36px}.panel{padding:11px}.panel .table-scroll{overscroll-behavior-x:contain}.panel td:first-child{white-space:normal;min-width:170px}.panel td:first-child button{display:inline-flex;align-items:center;justify-content:center;white-space:normal;min-height:38px;margin:3px!important;padding:9px 10px;font-size:13px;line-height:1.25}.panel th,.panel td{padding:8px;font-size:12px}}
 
 /* Premium Admin Dashboard refresh — presentation only */
 :root{--admin-ink:#21133b;--admin-purple:#5b2ca0;--admin-purple-dark:#402078;--admin-soft:#f5f1fb;--admin-line:#e8e1f1;--admin-muted:#756b83}
