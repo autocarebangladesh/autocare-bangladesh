@@ -1516,8 +1516,9 @@ function renderClassifiedAds(query=""){
   const price=document.createElement("p");price.className="product-price";price.textContent="৳ "+Number(ad.price||0).toLocaleString("en-BD");
   const meta=document.createElement("p");meta.textContent=[ad.category,ad.condition_label,ad.district].filter(Boolean).join(" • ");
   const desc=document.createElement("p");desc.textContent=ad.description||"";
-  const call=document.createElement("a");call.href="tel:"+ad.contact_phone;call.textContent="বিক্রেতাকে ফোন করুন";call.style.cssText="display:block;text-align:center;background:#16834a;color:white;text-decoration:none;padding:11px;border-radius:7px;margin-top:8px";
-  info.append(title,price,meta,desc,call);card.appendChild(info);host.appendChild(card);
+  const order=document.createElement("button");order.type="button";order.textContent="ওয়েবসাইটে বিস্তারিত দেখুন ও অর্ডার করুন";order.style.cssText="display:block;width:100%;background:#16834a;color:white;padding:11px;border-radius:7px;margin-top:8px";
+  order.onclick=()=>{const product=publicProductCache.find(item=>item.id===ad.id);if(product)openProductDetails(product.id);else alert("এই বিজ্ঞাপনটির অনলাইন পণ্যতথ্য পাওয়া যায়নি।");};
+  info.append(title,price,meta,desc,order);card.appendChild(info);host.appendChild(card);
  });
 }
 async function submitClassifiedAd(){
