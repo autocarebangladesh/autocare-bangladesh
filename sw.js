@@ -1,4 +1,4 @@
-const CACHE_NAME = "autocare-shell-v9";
+const CACHE_NAME = "autocare-shell-v10";
 const APP_SHELL = ["/", "/index.html", "/admin.html", "/staff.html", "/manifest.json", "/icon.svg"];
 
 self.addEventListener("install", event => {
@@ -15,6 +15,36 @@ self.addEventListener("activate", event => {
       .then(keys => Promise.all(keys.filter(key => key.startsWith("autocare-shell-") && key !== CACHE_NAME).map(key => caches.delete(key))))
       .then(() => self.clients.claim())
   );
+});
+
+
+self.addEventListener("push", event => {
+  let payload = {};
+  try { payload = event.data ? event.data.json() : {}; } catch (_) {}
+  const title = payload.title || "AutoCare Bangladesh";
+  const options = {
+    body: payload.body || "আপনার জন্য নতুন আপডেট আছে।",
+    icon: "/icon.svg",
+    badge: "/icon.svg",
+    data: { url: payload.url || "/" },
+    vibrate: [120, 60, 120]
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "/", self.location.origin).href;
+  event.waitUntil((async () => {
+    const clientsList = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of clientsList) {
+      if (client.url.startsWith(self.location.origin) && "focus" in client) {
+        await client.navigate(target);
+        return client.focus();
+      }
+    }
+    return self.clients.openWindow(target);
+  })());
 });
 
 self.addEventListener("fetch", event => {
