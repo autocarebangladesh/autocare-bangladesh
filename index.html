@@ -486,6 +486,14 @@ body{background:#faf9fc;color:#33204f;padding-bottom:86px}
  .product-info p{font-size:13px}
 }
 
+
+.acb-contact-footer{background:#29134a;color:#fff;padding:22px 16px 100px;margin-top:28px;text-align:center}
+.acb-contact-footer a{color:#f1ddff;text-decoration:none;font-weight:700}
+.acb-contact-footer .contact-row{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:10px}
+.acb-contact-footer p{margin:7px 0;color:#eee4f8}
+#publicProducts{min-height:180px}
+#publicProducts:empty:after{content:"এখনো কোনো পণ্য দেখানো যাচ্ছে না। কিছুক্ষণ পর আবার চেষ্টা করুন।";display:block;padding:24px;text-align:center;color:#6b6076}
+
 </style>
 </head>
 <body>
@@ -786,9 +794,13 @@ body{background:#faf9fc;color:#33204f;padding-bottom:86px}
 <p id="garageMessage"></p>
 </div></div>
 
-<footer>
-AutoCare Bangladesh<br>
-সবার জন্য অটোমোটিভ মার্কেটপ্লেস
+<footer class="acb-contact-footer">
+<strong>AutoCare Bangladesh</strong>
+<p>সবার জন্য অটোমোটিভ মার্কেটপ্লেস</p>
+<p>☎ Admin / Support: <a href="tel:01968583350">01968583350</a></p>
+<p>WhatsApp: <a href="https://wa.me/8801968583350" target="_blank" rel="noopener">01968583350</a></p>
+<p>ইমেইল: <a href="mailto:autocarebangladesh612@gmail.com">autocarebangladesh612@gmail.com</a></p>
+<div class="contact-row"><a href="tel:01968583350">কল করুন</a><a href="https://wa.me/8801968583350" target="_blank" rel="noopener">WhatsApp</a><a href="mailto:autocarebangladesh612@gmail.com">ইমেইল করুন</a></div>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
