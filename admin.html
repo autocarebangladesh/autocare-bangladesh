@@ -251,7 +251,7 @@ const SUPABASE_URL="https://onhxgrhehktthnzjorhs.supabase.co";
 const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9uaHhncmhlaGt0dGhuempvcmhzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMjE5NDYsImV4cCI6MjExMjU5Nzk0Nn0.rLDUnF6C7bGaZ4-KEARYxstl8qNq3yNux16vNtU3pP0";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{ auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage } });
 
-async async function loadControlSummary(){
+async function loadControlSummary(){
  const health=document.getElementById("ccHealth");if(health){health.style.display="none";health.textContent="";}
  const errors=[];
  const targets=[
@@ -701,7 +701,7 @@ async function loadArchiveRecords(){
  }catch(e){box.textContent="Archive / Restore চালু করা যায়নি: "+(e?.message||String(e));}
 }
 
-async async function loadAdminReports(){
+async function loadAdminReports(){
  const panel=document.getElementById("reportPanel"),host=document.getElementById("reportResult");
  panel.style.display="block";panel.scrollIntoView({behavior:"smooth",block:"start"});
  host.textContent="রিপোর্টের তথ্য আনা হচ্ছে...";
@@ -840,7 +840,7 @@ async function loadWebsiteImages(){
 </script>
 <script>
 
-async async function loadPaidAdPackagesAdmin(){
+async function loadPaidAdPackagesAdmin(){
  const panel=document.getElementById("modulePanel"),result=document.getElementById("moduleResult");
  document.getElementById("moduleTitle").textContent="বিজ্ঞাপন প্যাকেজ ও মূল্য";
  panel.style.display="block";panel.scrollIntoView({behavior:"smooth",block:"start"});result.textContent="প্যাকেজ লোড হচ্ছে...";
