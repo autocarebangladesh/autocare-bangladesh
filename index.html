@@ -1520,7 +1520,8 @@ async function loadClassifiedAds(query=""){
   classifiedCache=Array.isArray(result.data)?result.data:[];
   renderClassifiedAds(query);renderVehicleListings();
  }catch(error){
-  host.textContent="বিজ্ঞাপন লোড হয়নি। আবার চেষ্টা করুন।";
+  const notice=document.createElement("div");notice.className="product-empty";notice.setAttribute("role","alert");notice.textContent="বিজ্ঞাপন লোড হয়নি: "+String(error.message||"সংযোগ সমস্যা");
+  const retry=document.createElement("button");retry.type="button";retry.textContent="আবার চেষ্টা করুন";retry.onclick=()=>loadClassifiedAds(query);notice.appendChild(document.createElement("br"));notice.appendChild(retry);host.replaceChildren(notice);
   console.error("Classified ads load failed:",error);
  }
 }
