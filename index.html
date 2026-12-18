@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#102b46">
+<meta name="theme-color" content="#5b21b6">
 <link rel="manifest" href="/manifest.json">
 <title>AutoCare Bangladesh</title>
 <style>
@@ -153,6 +152,45 @@ footer{background:#102b46}
 .acb-quick-categories button b{font-size:12px;text-align:center}
 @media(max-width:650px){.acb-home-search{width:calc(100% - 20px);margin:9px auto 11px}.acb-home-search .search{height:48px;font-size:14px}.acb-quick-categories{grid-template-columns:repeat(3,minmax(0,1fr));padding:0 10px;gap:8px}.acb-quick-categories button{min-height:76px}.acb-quick-categories button b{font-size:11px}}
 @media(max-width:360px){.acb-showcase{padding:20px 14px}.acb-quick-categories{gap:6px}}
+
+/* Approved Demo 2 visual theme: elegant purple marketplace */
+:root{--acb-purple:#5b21b6;--acb-purple-dark:#3b0764;--acb-purple-soft:#f3eaff;--acb-ink:#20143a;--acb-border:#e6dcf5}
+body{background:#faf8ff;color:var(--acb-ink)}
+header[style]{background:#fff!important;border-bottom:1px solid var(--acb-border)!important;box-shadow:0 4px 18px #4c1d9512!important}
+header[style] h1{color:#35106f!important}
+header[style] h1 span{color:#e32932!important}
+header[style] img{filter:drop-shadow(0 2px 4px #35106f18)}
+header[style] button{background:var(--acb-purple)!important;color:#fff!important}
+header[style]::before{content:"⬇ অ্যাপ ইনস্টল করুন     ☎ Admin Help Line: 01968583350     🟢 WhatsApp     ✉ autocarebangladesh612@gmail.com";display:block;max-width:1160px;margin:0 auto 12px;padding:8px 12px;background:linear-gradient(90deg,#4c168e,#7026bd);color:#fff;border-radius:0 0 10px 10px;font-size:12px;font-weight:700;text-align:center}
+.acb-home-search .search,.search{border-color:#d8c8f0!important;box-shadow:0 5px 18px #5b21b610!important;border-radius:14px!important}
+.acb-quick-categories button{background:linear-gradient(145deg,#fff,#f7f1ff)!important;border-color:#e4d7f5!important;color:#4c1d95!important;box-shadow:0 5px 16px #4c1d950d!important}
+.acb-quick-categories button:hover{border-color:#a78bfa!important}
+.acb-showcase{background-image:url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1800&q=88')!important;border:1px solid #e6dcf5}
+.acb-showcase-shade{background:linear-gradient(90deg,#2e075ff5 0%,#4c168ee8 48%,#4c168e30 100%)!important}
+.acb-showcase-tag{color:#e9d5ff!important}
+.acb-showcase button{background:#e32932!important}
+h2{color:#4c1d95}
+.container{max-width:1160px}
+.product-toolbar select,.product-toolbar input{border-color:#ded2ef!important;border-radius:10px!important}
+.product-toolbar button,.product-info button,.full,button{border-radius:10px}
+button{background:var(--acb-purple)}
+.product-card{border-color:var(--acb-border)!important;border-radius:15px!important;box-shadow:0 6px 20px #4c1d950d!important}
+.product-card img{background:linear-gradient(145deg,#fff,#f6f0ff)!important}
+.product-price{color:#6d28d9!important}
+.product-stock-pill{background:#e8f8ef!important;color:#167346!important}
+.acb-fitment{background:linear-gradient(120deg,#3b0764,#6d28d9)!important}
+.acb-fitment-fields button{background:#fff!important;color:#4c1d95!important}
+.account-menu,#cartPanel,#orderTrackPanel,#bookingTrackPanel{border-color:var(--acb-border)!important;box-shadow:0 5px 18px #4c1d9509}
+.account-menu summary{color:#4c1d95}
+.account-menu summary:after{color:#6d28d9}
+#sellerDashboardSection,#garageDashboardSection{border-color:var(--acb-border)!important}
+footer{background:linear-gradient(110deg,#31075d,#5b21b6)!important}
+@media(max-width:600px){
+ header[style]::before{font-size:10px;line-height:1.5;margin-bottom:9px;padding:7px 5px;border-radius:0}
+ .acb-showcase-shade{background:linear-gradient(90deg,#2e075ff5 0%,#4c168ee8 62%,#4c168e70 100%)!important}
+ .product-card img{height:150px}
+}
+
 </style>
 </head>
 <body>
@@ -347,8 +385,7 @@ footer{background:#102b46}
 
 <div class="modal" id="orderModal"><div class="modal-box">
 <h2>অর্ডার তথ্য</h2>
-<p style="font-size:13px;color:#555">অ্যাকাউন্ট ছাড়াই অর্ডার করতে আপনার নাম, মোবাইল নম্বর ও ডেলিভারি ঠিকানা দিন।</p>
-<input id="orderCustomerName" placeholder="আপনার নাম">
+<p style="font-size:13px;color:#555">অ্যাকাউন্ট ছাড়াই অর্ডার করতে আপনার নাম, মোবাইল নম্বর ও ডেলিভারি ঠিকানা দিন।</p><input id="orderCustomerName" placeholder="আপনার নাম">
 <input id="orderPhone" inputmode="tel" placeholder="মোবাইল নম্বর">
 <input id="orderAddress" placeholder="সম্পূর্ণ ডেলিভারি ঠিকানা">
 <input id="orderNote" placeholder="অতিরিক্ত নির্দেশনা (ঐচ্ছিক)">
@@ -697,8 +734,7 @@ async function loadSellerWorkspace(){
   const address=document.createElement("p");address.textContent="ঠিকানা: "+(d.delivery_address||"");
   const status=document.createElement("p");status.textContent="Delivery Status: "+d.delivery_status+" | Note: "+(d.tracking_note||"নেই");
   card.append(title,customer,address,status);
-  const choices=d.delivery_status==="pending"?["assigned"]:d.delivery_status==="assigned"?["picked_up","failed"]:d.delivery_status==="picked_up"?["in_transit","failed"]:d.delivery_status==="in_transit"?["delivered","failed"]:[];
-  if(choices.length){const select=document.createElement("select");select.style.cssText="width:100%;padding:10px;margin:6px 0";choices.forEach(v=>select.add(new Option(v,v)));const note=document.createElement("input");note.placeholder="Tracking note / ডেলিভারি তথ্য";note.style.cssText="width:100%;padding:10px;margin:6px 0";const btn=document.createElement("button");btn.textContent="Delivery Status আপডেট";btn.onclick=async()=>{btn.disabled=true;const x=await db.rpc("seller_update_my_delivery",{p_delivery_id:d.delivery_id,p_status:select.value,p_note:note.value.trim()});if(x.error){alert("আপডেট হয়নি: "+x.error.message);btn.disabled=false;}else loadSellerWorkspace();};card.append(select,note,btn);}
+  const choices=d.delivery_status==="pending"?["assigned"]:d.delivery_status==="assigned"?["picked_up","failed"]:d.delivery_status==="picked_up"?["in_transit","failed"]:d.delivery_status==="in_transit"?["delivered","failed"]:[];  if(choices.length){const select=document.createElement("select");select.style.cssText="width:100%;padding:10px;margin:6px 0";choices.forEach(v=>select.add(new Option(v,v)));const note=document.createElement("input");note.placeholder="Tracking note / ডেলিভারি তথ্য";note.style.cssText="width:100%;padding:10px;margin:6px 0";const btn=document.createElement("button");btn.textContent="Delivery Status আপডেট";btn.onclick=async()=>{btn.disabled=true;const x=await db.rpc("seller_update_my_delivery",{p_delivery_id:d.delivery_id,p_status:select.value,p_note:note.value.trim()});if(x.error){alert("আপডেট হয়নি: "+x.error.message);btn.disabled=false;}else loadSellerWorkspace();};card.append(select,note,btn);}
   host.appendChild(card);
  });
 }
@@ -1047,8 +1083,7 @@ async function refreshAccountBar(user=null){
  if(sellerMenu)sellerMenu.style.display=["seller","garage"].includes(profile.role)?"block":"none";
  renderRoleDashboardMenu(profile.role);
  bar.style.display="none";applyRoleSections(profile.role);
-}
-function toggleAccountThreeDotMenu(){
+}function toggleAccountThreeDotMenu(){
  const menu=document.getElementById("accountThreeDotMenu");
  if(menu)menu.style.display=menu.style.display==="block"?"none":"block";
 }
