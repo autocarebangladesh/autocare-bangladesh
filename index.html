@@ -886,7 +886,15 @@ function clearCustomerCart(){
 }
 let selectedProductCategory="";
 function setProductCategory(category){
- const aliases={"ইঞ্জিন অয়েল":"Engine Oil","ইঞ্জিন অয়েল":"Engine Oil","কার পার্টস":"Car Parts","বাইক পার্টস":"Bike Parts","টায়ার ও টিউব":"Tyre","টায়ার ও টিউব":"Tyre","টায়ার":"Tyre","টায়ার":"Tyre","গ্যারেজ":"Garage","গ্যারেজ সার্ভিস":"Garage","অন্যান্য":"Other","টুলস ও গ্যারেজ ইকুইপমেন্ট":"Other"};
+ const aliases={
+  "ইঞ্জিন অয়েল":"Engine Oil","ইঞ্জিন অয়েল":"Engine Oil","engine oil":"Engine Oil",
+  "কার পার্টস":"Car Parts","কার এক্সেসরিজ":"Car Parts","car accessories":"Car Parts","car parts":"Car Parts",
+  "বাইক পার্টস":"Bike Parts","বাইক এক্সেসরিজ":"Bike Parts","bike accessories":"Bike Parts","bike parts":"Bike Parts",
+  "টায়ার ও টিউব":"Tyre","টায়ার ও টিউব":"Tyre","টায়ার":"Tyre","টায়ার":"Tyre","tyre and tube":"Tyre","tires":"Tyre",
+  "ব্যাটারি":"Other","কার কেয়ার":"Other","কার কেয়ার":"Other","car care":"Other",
+  "গ্যারেজ":"Garage","গ্যারেজ সার্ভিস":"Garage","garage service":"Garage",
+  "টুলস ও গ্যারেজ ইকুইপমেন্ট":"Other","অন্যান্য":"Other"
+ };
  const label=category||"";
  selectedProductCategory=aliases[label]||label;
  const search=document.getElementById("search");
@@ -947,11 +955,22 @@ function renderPublicProducts(query=""){
  const selectedBrand=brandFilter?.value||"";
  const brands=[...new Set(publicProductCache.map(p=>String(p.brand||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"bn"));
  if(brandFilter){const current=brandFilter.value;brandFilter.replaceChildren(new Option("সব ব্র্যান্ড",""));brands.forEach(brand=>brandFilter.add(new Option(brand,brand)));brandFilter.value=brands.includes(current)?current:"";}
- let rows=publicProductCache.filter(p=>(!selectedProductCategory||String(p.category||"").toLowerCase().includes(selectedProductCategory.toLowerCase()))&&(!selectedBrand||String(p.brand||"")===selectedBrand)&&q.split(/\s+/).filter(Boolean).every(term=>[p.name,p.category,p.brand,p.subcategory,p.vehicle_brand,p.vehicle_model,p.oil_grade,p.pack_size,p.district,p.description,p.shop_name,p.seller_name,p.seller_shop_name,p.contact_phone].some(v=>String(v||"").toLowerCase().includes(term)))&&(!wishlistOnly||customerWishlist.includes(p.id))&&(min===null||Number(p.price)>=min)&&(max===null||Number(p.price)<=max)&&(!document.getElementById("inStockOnly")?.checked||Number(p.stock)>0));
+ const normalizeCategory=value=>String(value||"").normalize("NFKC").toLowerCase().replace(/[\\s_-]+/g," ").trim();
+ const categoryAliases={
+  "engine oil":["engine oil","lubricant","lubricants"],
+  "car parts":["car parts","car accessories","car accessory","battery","car care"],
+  "bike parts":["bike parts","bike accessories","motorcycle parts"],
+  "tyre":["tyre","tires","tyre and tube","tube"],
+  "garage":["garage","garage service","tools and garage equipment","garage equipment"],
+  "other":["other","others","battery","car care","tools and garage equipment"]
+ };
+ const wanted=normalizeCategory(selectedProductCategory);
+ const accepted=categoryAliases[wanted]||[wanted];
+ let rows=publicProductCache.filter(p=>(!wanted||accepted.some(v=>normalizeCategory(p.category).includes(v)))&&(!selectedBrand||String(p.brand||"")===selectedBrand)&&q.split(/\\s+/).filter(Boolean).every(term=>[p.name,p.category,p.brand,p.subcategory,p.vehicle_brand,p.vehicle_model,p.oil_grade,p.pack_size,p.district,p.description,p.shop_name,p.seller_name,p.seller_shop_name,p.contact_phone].some(v=>String(v||"").toLowerCase().includes(term)))&&(!wishlistOnly||customerWishlist.includes(p.id))&&(min===null||Number(p.price)>=min)&&(max===null||Number(p.price)<=max)&&(!document.getElementById("inStockOnly")?.checked||Number(p.stock)>0));
  const sort=document.getElementById("productSort")?.value||"newest";
  if(sort==="price_asc")rows.sort((a,b)=>Number(a.price)-Number(b.price));else if(sort==="price_desc")rows.sort((a,b)=>Number(b.price)-Number(a.price));else if(sort==="name")rows.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"bn"));
  host.replaceChildren();
- if(!rows.length){const empty=document.createElement("div");empty.className="product-empty";empty.textContent=wishlistOnly?"আপনার Wishlist-এ এখনো কোনো পণ্য নেই।":(q||min!==null||max!==null)?"আপনার ফিল্টারের সঙ্গে মেলে এমন পণ্য নেই।":"এখনো কোনো পণ্য প্রকাশ করা হয়নি।";host.appendChild(empty);return;}
+ if(!rows.length){const empty=document.createElement("div");empty.className="product-empty";empty.textContent=wishlistOnly?"আপনার Wishlist-এ এখনো কোনো পণ্য নেই।":(q||min!==null||max!==null)?"আপনার ফিল্টারের সঙ্গে মেলে এমন পণ্য নেই।":selectedProductCategory?"এই ক্যাটাগরিতে এখনো কোনো পণ্য প্রকাশিত হয়নি। বিক্রেতারা পণ্য যোগ করলে এখানে দেখা যাবে।":"এখনো কোনো পণ্য প্রকাশ করা হয়নি।";host.appendChild(empty);return;}
  rows.forEach(p=>{const card=document.createElement("article");card.className="product-card";const media=document.createElement("div");media.className="product-card-media";if(p.image_url){const img=document.createElement("img");img.src=p.image_url;img.alt=p.name||"পণ্যের ছবি";img.loading="lazy";img.decoding="async";img.onerror=()=>{media.textContent="🛠️";};media.appendChild(img);}else{media.textContent="🛠️";}card.appendChild(media);const info=document.createElement("div");info.className="product-info";const name=document.createElement("h3");name.textContent=p.name||"নামহীন পণ্য";name.style.cursor="pointer";name.title="পণ্যের বিস্তারিত দেখুন";name.onclick=()=>openProductDetails(p.id);const category=document.createElement("p");category.className="product-category";category.textContent=p.category||"অন্যান্য";const productMeta=document.createElement("p");productMeta.className="product-meta";productMeta.textContent=[p.brand,p.subcategory,p.vehicle_brand&&p.vehicle_model?p.vehicle_brand+" "+p.vehicle_model:(p.vehicle_brand||p.vehicle_model),p.oil_grade,p.pack_size].filter(Boolean).join(" • ");if(productMeta.textContent)info.appendChild(productMeta);const price=document.createElement("p");price.className="product-price";price.textContent="৳ "+Number(p.price||0).toLocaleString("en-BD");const meta=document.createElement("p");meta.className="product-location";meta.textContent=p.district?"📍 "+p.district:"বাংলাদেশ জুড়ে";const shopName=p.shop_name||p.seller_shop_name||"";if(shopName){const shop=document.createElement("button");shop.type="button";shop.className="acb-shop-link";shop.textContent="🏪 "+shopName;shop.title="এই দোকানের পণ্য দেখুন";shop.onclick=()=>{const search=document.getElementById("search");search.value=shopName;selectedProductCategory="";renderPublicProducts(shopName);document.getElementById("publicProducts").scrollIntoView({behavior:"smooth",block:"start"});};meta.appendChild(document.createElement("br"));meta.appendChild(shop);}const stock=document.createElement("p");const stockPill=document.createElement("span");stockPill.className="product-stock-pill"+(Number(p.stock)>0?"":" out");stockPill.textContent=Number(p.stock)>0?"স্টকে আছে":"স্টক শেষ";stock.appendChild(stockPill);const actions=document.createElement("div");actions.className="product-card-actions";const add=document.createElement("button");add.className="full";add.textContent=Number(p.stock)>0?"অর্ডার / কার্টে যোগ করুন":"স্টক নেই";add.disabled=Number(p.stock)<=0;add.onclick=()=>addToCart(p.id);const details=document.createElement("button");details.className="full product-compare-btn";details.textContent="বিস্তারিত দেখুন";details.onclick=()=>openProductDetails(p.id);const wish=document.createElement("button");wish.className="product-wish-btn";wish.textContent=customerWishlist.includes(p.id)?"♥":"♡";wish.title="Wishlist";wish.onclick=()=>toggleWishlist(p.id);info.append(name,category,price,stock,meta,actions);actions.append(add,details,wish);card.appendChild(info);host.appendChild(card);});updateCompareTray();
 }
 function addToCart(productId){
