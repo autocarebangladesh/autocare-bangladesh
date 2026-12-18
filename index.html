@@ -385,23 +385,25 @@ footer{background:linear-gradient(110deg,#31075d,#5b21b6)!important}
 
 <div class="modal" id="orderModal"><div class="modal-box">
 <h2>অর্ডার তথ্য</h2>
-<p style="font-size:13px;color:#555">অ্যাকাউন্ট ছাড়াই অর্ডার করতে আপনার নাম, মোবাইল নম্বর ও ডেলিভারি ঠিকানা দিন।</p><input id="orderCustomerName" placeholder="আপনার নাম">
+<p style="font-size:13px;color:#555">অ্যাকাউন্ট ছাড়াই অর্ডার করুন। পণ্য হাতে পেয়ে Cash on Delivery-তে টাকা পরিশোধ করবেন।</p><input id="orderCustomerName" placeholder="আপনার নাম">
 <input id="orderPhone" inputmode="tel" placeholder="মোবাইল নম্বর">
 <input id="orderAddress" placeholder="সম্পূর্ণ ডেলিভারি ঠিকানা">
+<label style="display:block;margin:8px 0;font-size:14px">ডেলিভারি এলাকা
+<select id="orderDeliveryArea" style="width:100%;padding:13px;border:1px solid #bbb;border-radius:7px;margin-top:5px"><option value="dhaka">ঢাকার ভিতরে — ডেলিভারি চার্জ ৳১০০</option><option value="outside_dhaka">ঢাকার বাইরে — ডেলিভারি চার্জ ৳১৫০</option></select></label>
+<div style="padding:10px;background:#f3eaff;border-radius:8px;color:#4c1d95;font-size:13px;font-weight:700">পেমেন্ট পদ্ধতি: Cash on Delivery (পণ্য হাতে পেয়ে টাকা দেবেন)</div>
 <input id="orderNote" placeholder="অতিরিক্ত নির্দেশনা (ঐচ্ছিক)">
 <button class="full" onclick="placeCustomerOrder()">অর্ডার জমা দিন</button>
 <button class="full close" onclick="document.getElementById('orderModal').style.display='none'">বন্ধ করুন</button>
 <p id="orderMessage"></p></div></div>
 <div class="modal" id="paymentModal"><div class="modal-box">
-<h2>পেমেন্ট তথ্য জমা দিন</h2>
-<p id="paymentOrderInfo" style="font-size:13px;color:#555"></p>
-<label>পেমেন্ট পদ্ধতি<select id="paymentMethod"><option value="Cash on Delivery">Cash on Delivery</option><option value="Mobile Banking">Mobile Banking</option><option value="Bank Transfer">Bank Transfer</option></select></label>
-<input id="paymentAmount" type="number" min="0" step="0.01" placeholder="পরিশোধের পরিমাণ">
-<input id="paymentReference" placeholder="Transaction ID / রেফারেন্স (ঐচ্ছিক)">
-<p style="font-size:12px;color:#666">এটি পেমেন্টের তথ্য জমা দেবে; কোনো টাকা স্বয়ংক্রিয়ভাবে কাটা হবে না।</p>
-<button class="full" onclick="submitOrderPayment()">পেমেন্ট তথ্য জমা দিন</button>
-<button class="full close" onclick="document.getElementById('paymentModal').style.display='none'">পরে করব</button>
-<p id="paymentMessage"></p></div></div>
+<h2>✅ অর্ডার গ্রহণ করা হয়েছে</h2>
+<p id="paymentOrderInfo" style="font-size:14px;color:#555"></p>
+<div style="padding:14px;background:#f3eaff;border:1px solid #dfcef5;border-radius:10px;color:#4c1d95;line-height:1.6">
+<b>পেমেন্ট পদ্ধতি: Cash on Delivery</b><br>পণ্য আপনার হাতে পৌঁছালে ডেলিভারি কর্মীকে টাকা দেবেন। এখনই কোনো টাকা পাঠানোর প্রয়োজন নেই।
+</div>
+<p id="paymentMessage" style="font-size:13px"></p>
+<button class="full" onclick="document.getElementById('paymentModal').style.display='none'">ঠিক আছে</button>
+</div></div>
 <div class="modal" id="loginModal">
 <div class="modal-box">
 <h2 id="loginTitle">Login</h2>
@@ -813,20 +815,19 @@ async function placeCustomerOrder(){
  const phone=document.getElementById("orderPhone").value.trim();
  const address=document.getElementById("orderAddress").value.trim();
  const note=document.getElementById("orderNote").value.trim();
+ const deliveryArea=document.getElementById("orderDeliveryArea").value;
  if(!customerName||!phone||!address){message.textContent="নাম, মোবাইল নম্বর ও ঠিকানা লিখুন।";return;}
  if(!db||!customerCart.length){message.textContent="কার্টে পণ্য নেই বা সার্ভার সংযোগ পাওয়া যাচ্ছে না।";return;}
  message.textContent="অর্ডার জমা হচ্ছে...";
  const items=customerCart.map(x=>({product_id:x.product_id,quantity:x.quantity}));
  try{
-  const orderData=await callGuestApi("order",{customer_name:customerName,phone,address,note,items});
+  const orderData=await callGuestApi("order",{customer_name:customerName,phone,address,note,items,delivery_area:deliveryArea});
   const orderId=orderData.order_id;
   const orderTotal=Number(orderData.total_amount||0);
-  customerCart=[];renderCart();document.getElementById("orderModal").style.display="none";
-  window.lastSubmittedOrderId=orderId;window.lastSubmittedOrderPhone=phone;
-  document.getElementById("paymentOrderInfo").textContent="Order ID: "+orderId+" | মোট: ৳ "+orderTotal.toLocaleString("en-BD");
-  document.getElementById("paymentAmount").value=orderTotal.toFixed(2);
-  document.getElementById("paymentReference").value="";
-  document.getElementById("paymentMessage").textContent="";
+  const deliveryFee=Number(orderData.delivery_fee||0);
+  customerCart=[];saveCustomerCart();renderCart();document.getElementById("orderModal").style.display="none";
+  document.getElementById("paymentOrderInfo").textContent="Order ID: "+orderId+" | সর্বমোট: ৳ "+orderTotal.toLocaleString("en-BD")+" (ডেলিভারি চার্জ ৳ "+deliveryFee.toLocaleString("en-BD")+")";
+  document.getElementById("paymentMessage").textContent="আপনার অর্ডার নম্বরটি সংরক্ষণ করুন।";
   document.getElementById("paymentModal").style.display="flex";
   document.getElementById("trackOrderId").value=orderId;
   document.getElementById("trackOrderPhone").value=phone;
@@ -867,7 +868,7 @@ async function trackGuestOrder(){
   const status=document.createElement("p");status.textContent="অর্ডার: "+(labels[order.order_status]||order.order_status);
   const payment=document.createElement("p");payment.textContent="পেমেন্ট: "+(paymentLabels[order.payment_status]||order.payment_status||"তথ্য জমা হয়নি");
   const delivery=document.createElement("p");delivery.textContent="ডেলিভারি: "+(deliveryLabels[order.delivery_status]||order.delivery_status||"আপডেট অপেক্ষমাণ");
-  host.append(title,amount,status,payment,delivery);
+  const cod=document.createElement("p");cod.textContent="পেমেন্ট পদ্ধতি: Cash on Delivery";host.append(title,amount,status,payment,delivery,cod);
   (order.items||[]).forEach(item=>{const row=document.createElement("p");row.textContent=item.product_name+" × "+item.quantity+" — ৳ "+Number(item.line_total||0).toLocaleString("en-BD");host.appendChild(row);});
  }catch(error){host.textContent=error.message;}
 }
