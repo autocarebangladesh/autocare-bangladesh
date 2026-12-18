@@ -805,7 +805,6 @@ async function loadWebsiteImages(){
   back.setAttribute("aria-label","আগের Admin পেজে ফিরে যান");
   back.addEventListener("click",()=>{
    panel.style.display="none";
-   panel.hidden=true;
    window.scrollTo({top:0,behavior:"smooth"});
   });
   panel.insertBefore(back,panel.firstChild);
