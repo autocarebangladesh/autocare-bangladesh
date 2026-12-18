@@ -708,6 +708,7 @@ AutoCare Bangladesh<br>
 <script>
 let db = null;
 let selectedRole = "";
+let acbSellerOrderWatchTimer = null;
 
 const SUPABASE_URL = "https://onhxgrhehktthnzjorhs.supabase.co";
 
@@ -950,6 +951,28 @@ function sellerMenuGo(section){
  if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
  else {loadSellerWorkspace();setTimeout(()=>document.getElementById(ids[section])?.scrollIntoView({behavior:"smooth",block:"start"}),500);}
 }
+
+function acbUpdateSellerOrderAlert(userId,rows,hasError){
+ const badge=document.getElementById("sellerOrderBadge"),alertBox=document.getElementById("sellerOrderAlert");
+ if(!badge||!alertBox)return;
+ if(hasError){badge.textContent="অর্ডার আপডেট পাওয়া যাচ্ছে না";return;}
+ const pending=(rows||[]).filter(x=>(x.seller_status||"pending")==="pending"&&x.order_status!=="cancelled"&&x.order_status!=="delivered");
+ badge.textContent="নতুন অর্ডার: "+pending.length.toLocaleString("bn-BD");
+ const key="acb_seller_seen_order_items_"+userId;
+ const ids=(rows||[]).map(x=>String(x.order_item_id||"")).filter(Boolean);
+ let previous=null;try{previous=JSON.parse(sessionStorage.getItem(key)||"null");}catch(_){}
+ if(Array.isArray(previous)){
+  const fresh=ids.filter(id=>!previous.includes(id));
+  if(fresh.length){
+   alertBox.textContent="🔔 আপনার দোকানে "+fresh.length.toLocaleString("bn-BD")+"টি নতুন অর্ডার এসেছে। নিচে অর্ডার তালিকা দেখুন।";
+   alertBox.style.display="block";
+  }
+ }else{
+  alertBox.style.display="none";
+ }
+ try{sessionStorage.setItem(key,JSON.stringify(ids));}catch(_){}
+}
+
 async function loadSellerWorkspace(){
  const host=document.getElementById("sellerWorkspace");
  host.textContent="Seller তথ্য লোড হচ্ছে...";
