@@ -1392,10 +1392,31 @@ async function sharePublicProduct(p){
 
 async function loadPublicProducts(){
  const host=document.getElementById("publicProducts");
+ if(!host)return;
  if(!db){host.textContent="পণ্য দেখাতে সংযোগ পাওয়া যাচ্ছে না।";return;}
- let {data,error}=await db.rpc("public_list_marketplace_products_v3");if(error){const fallback=await db.rpc("public_list_marketplace_products_v2");data=fallback.data;error=fallback.error;}
- if(error){host.innerHTML='<div class="product-empty" role="alert">পণ্য লোড হয়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।<br><button type="button" onclick="loadPublicProducts()">আবার চেষ্টা করুন</button></div>';console.error("Public product loading failed:",error);return;}
- publicProductCache=data||[];restoreCustomerCart();customerCart=customerCart.filter(item=>publicProductCache.some(p=>p.id===item.product_id&&Number(p.stock)>0));customerCart.forEach(item=>{const p=publicProductCache.find(x=>x.id===item.product_id);if(p)item.quantity=Math.min(item.quantity,Number(p.stock));});saveCustomerCart();renderCart();renderPublicProducts(document.getElementById("search").value);
+ try{
+  const result=await Promise.race([
+   db.rpc("public_list_marketplace_products_v3"),
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error("পণ্য লোড করতে সময় বেশি লাগছে। আবার চেষ্টা করুন।")),15000))
+  ]);
+  let {data,error}=result;
+  if(error){
+   const fallback=await Promise.race([
+    db.rpc("public_list_marketplace_products_v2"),
+    new Promise((_,reject)=>setTimeout(()=>reject(new Error("পণ্য লোড করতে সময় বেশি লাগছে। আবার চেষ্টা করুন।")),15000))
+   ]);
+   data=fallback.data;error=fallback.error;
+  }
+  if(error)throw error;
+  publicProductCache=Array.isArray(data)?data:[];
+  restoreCustomerCart();
+  customerCart=customerCart.filter(item=>publicProductCache.some(p=>p.id===item.product_id&&Number(p.stock)>0));
+  customerCart.forEach(item=>{const p=publicProductCache.find(x=>x.id===item.product_id);if(p)item.quantity=Math.min(item.quantity,Number(p.stock));});
+  saveCustomerCart();renderCart();renderPublicProducts(document.getElementById("search")?.value||"");
+ }catch(error){
+  host.innerHTML='<div class="product-empty" role="alert">পণ্য লোড হয়নি: '+String(error.message||"সংযোগ সমস্যা")+'<br><button type="button" onclick="loadPublicProducts()">আবার চেষ্টা করুন</button></div>';
+  console.error("Public product loading failed:",error);
+ }
 }
 
 // Keep the original searchable product input and move it into the hero on page load.
