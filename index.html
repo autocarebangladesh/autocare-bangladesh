@@ -1052,7 +1052,7 @@ async function loadMyClassifiedAds(){
   const status=document.createElement("p");status.textContent=ad.active?"প্রকাশিত":"অনুমোদনের অপেক্ষায়";
   card.append(title,detail,status);
   const btn=document.createElement("button");btn.textContent="নিজের বিজ্ঞাপন মুছে ফেলুন";btn.style.background="#a33";
-  btn.onclick=async()=>{if(!confirm("আপনার বিজ্ঞাপনটি তালিকা থেকে সরিয়ে মুছে ফেলবেন? পরে Admin Archive থেকে ফিরিয়ে আনা যাবে না।"))return;btn.disabled=true;const x=await db.rpc("acb_withdraw_my_classified_ad",{p_id:ad.id});if(x.error){alert("প্রত্যাহার হয়নি: "+x.error.message);btn.disabled=false;}else{await loadMyClassifiedAds();await loadClassifiedAds(document.getElementById("search").value);}};
+  btn.onclick=async()=>{if(!confirm("আপনার বিজ্ঞাপনটি তালিকা থেকে সরিয়ে মুছে ফেলবেন? প্রয়োজনে Admin Archive থেকে Restore করা যাবে।"))return;btn.disabled=true;const x=await db.rpc("acb_withdraw_my_classified_ad",{p_id:ad.id});if(x.error){alert("প্রত্যাহার হয়নি: "+x.error.message);btn.disabled=false;}else{await loadMyClassifiedAds();await loadClassifiedAds(document.getElementById("search").value);}};
   card.appendChild(btn);host.appendChild(card);
  });
 }
