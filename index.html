@@ -528,9 +528,9 @@ body{background:#faf9fc;color:#33204f;padding-bottom:86px}
 <button class="full" style="margin:2px 0;text-align:left;background:#a33b3b" onclick="logoutCurrentAccount()">↪ Logout</button>
 </div></div>
 </div>
-<div class='acb-header-actions'><button id='guestLoginBtn' type='button' onclick='openLogin("customer")'>লগইন / প্রোফাইল</button><button id='installAppBtn' type='button' style='display:none;background:#16834a'>অ্যাপ ইনস্টল</button></div>
+<div class='acb-header-actions'><button id="acbNotificationBtn" type="button" onclick="acbEnableNotifications()" aria-label="নোটিফিকেশন চালু করুন">🔔 নোটিফিকেশন</button><button id='guestLoginBtn' type='button' onclick='openLogin("customer")'>লগইন / প্রোফাইল</button><button id='installAppBtn' type='button' style='display:none;background:#16834a'>অ্যাপ ইনস্টল</button></div>
 </header>
-
+<div id="acbNotificationToast" role="status" aria-live="polite" style="display:none;position:fixed;right:14px;top:14px;z-index:5000;max-width:min(360px,calc(100vw - 28px));background:#172b48;color:#fff;border-radius:12px;padding:13px 16px;box-shadow:0 8px 28px #0004"></div>
 <section class="acb-quick-categories" aria-label="প্রধান ক্যাটাগরি">
  <button type="button" data-category="ইঞ্জিন অয়েল"><span>🛢️</span><b>ইঞ্জিন অয়েল</b></button>
  <button type="button" data-category="কার পার্টস"><span>🚘</span><b>কার পার্টস</b></button>
@@ -1998,5 +1998,60 @@ function acbOpenPanel(id,action){
  <button type="button" onclick="acbOpenPanel('accountMenu')"><span>♙</span><b>অ্যাকাউন্ট</b></button>
 </nav>
 <script src="/seller-tools.js"></script>
+<script>
+(function(){
+ let channel=null,toastTimer=null,lastUid=null;
+ function toast(title,body){
+  const box=document.getElementById("acbNotificationToast");if(!box)return;
+  box.replaceChildren();
+  const strong=document.createElement("strong");strong.textContent=title||"নতুন নোটিফিকেশন";
+  const line=document.createElement("div");line.textContent=body||"";line.style.cssText="font-size:13px;margin-top:4px";
+  box.append(strong,line);box.style.display="block";
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>{box.style.display="none";},6500);
+ }
+ async function showDeviceNotice(title,body){
+  if(!("Notification" in window)||Notification.permission!=="granted")return;
+  try{
+   if(document.visibilityState==="visible"){new Notification(title,{body,icon:"/icon.svg",tag:"acb-message"});return;}
+   const reg=await navigator.serviceWorker?.ready;
+   if(reg?.showNotification)await reg.showNotification(title,{body,icon:"/icon.svg",tag:"acb-message"});
+  }catch(e){console.warn("Device notification unavailable:",e);}
+ }
+ async function start(uid){
+  if(!uid||!db||uid===lastUid)return;
+  if(channel){try{await db.removeChannel(channel);}catch(e){}channel=null;}
+  lastUid=uid;
+  channel=db.channel("acb-user-notifications-"+uid)
+   .on("postgres_changes",{event:"INSERT",schema:"public",table:"acb_messages",filter:"recipient_user_id=eq."+uid},payload=>{
+    const row=payload.new||{};
+    const body=String(row.body||"আপনার কাছে নতুন মেসেজ এসেছে।").slice(0,180);
+    toast("💬 নতুন মেসেজ",body);
+    showDeviceNotice("AutoCare Bangladesh — নতুন মেসেজ",body);
+   })
+   .subscribe(status=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Notification channel status:",status);});
+ }
+ async function sync(){
+  if(!db)return;
+  const {data:{user},error}=await db.auth.getUser();
+  if(error||!user){if(channel){try{await db.removeChannel(channel);}catch(e){}channel=null;}lastUid=null;return;}
+  await start(user.id);
+ }
+ window.acbEnableNotifications=async function(){
+  if(!("Notification" in window)){toast("নোটিফিকেশন সমর্থিত নয়","এই ব্রাউজারে নোটিফিকেশন সুবিধা নেই।");return;}
+  try{
+   const permission=await Notification.requestPermission();
+   const btn=document.getElementById("acbNotificationBtn");
+   if(permission==="granted"){if(btn)btn.textContent="🔔 নোটিফিকেশন চালু";toast("নোটিফিকেশন চালু হয়েছে","নতুন মেসেজ এলে জানানো হবে।");await sync();}
+   else{if(btn)btn.textContent="🔕 নোটিফিকেশন বন্ধ";toast("অনুমতি পাওয়া যায়নি","ব্রাউজারের Site Settings থেকে Notifications Allow করুন।");}
+  }catch(e){toast("নোটিফিকেশন চালু হয়নি","ব্রাউজারের অনুমতি সেটিংস পরীক্ষা করুন।");}
+ };
+ document.addEventListener("DOMContentLoaded",()=>{
+  const btn=document.getElementById("acbNotificationBtn");
+  if(btn&&"Notification" in window&&Notification.permission==="granted")btn.textContent="🔔 নোটিফিকেশন চালু";
+  sync();
+  if(db?.auth?.onAuthStateChange)db.auth.onAuthStateChange((event,session)=>{if(session?.user)start(session.user.id);else{if(channel)db.removeChannel(channel);channel=null;lastUid=null;}});
+ });
+})();
+</script>
 </body>
 </html>
