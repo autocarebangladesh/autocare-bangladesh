@@ -424,6 +424,68 @@ footer{background:#30145f!important}
 .acb-quick-categories button .acb-garage-logo{display:flex;align-items:center;justify-content:center;width:58px;height:42px;line-height:1}
 .acb-quick-categories button .acb-garage-logo svg{display:block;width:58px;height:42px}
 @media(max-width:600px){.acb-quick-categories button .acb-garage-logo,.acb-quick-categories button .acb-garage-logo svg{width:48px;height:35px}}
+
+/* Reference-matched AutoCare home layout */
+body{background:#faf9fc;color:#33204f;padding-bottom:86px}
+.acb-home-search{max-width:1160px;margin:14px auto 10px;padding:0 18px}
+.acb-home-search .acb-search-note{font-size:15px;color:#655b70;margin:0 0 7px}
+.acb-home-search .search{border-radius:14px;min-height:50px;border:1px solid #e2dce9;background:#fff}
+.acb-showcase{max-width:1124px;min-height:205px;margin:12px auto 14px;padding:28px 30px;border-radius:18px;background:#3e176e url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat}
+.acb-showcase-shade{background:linear-gradient(90deg,#2d1259f0,#421b70d9 65%,#421b7055)}
+.acb-showcase-tag{color:#f0e6ff;font-size:12px;letter-spacing:1px}
+.acb-showcase h2{font-size:clamp(25px,4vw,38px);color:#fff}
+.acb-showcase h2 em{color:#f1dfff}
+.acb-showcase p{font-size:16px}
+.acb-showcase button{background:#fff;color:#4b2180}
+.acb-quick-categories{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px auto 18px}
+.acb-quick-categories button{min-height:82px;border-radius:15px;background:#fff;color:#38205c;border-color:#e4deeb;box-shadow:0 4px 15px #3114540b}
+.acb-quick-categories button span{font-size:27px}
+.acb-quick-categories button b{font-size:13px}
+.acb-trust{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:18px}
+.acb-trust-item{border-radius:13px;padding:12px 9px;color:#492878}
+.acb-trust-item>span{font-size:23px}
+.acb-trust-item b{color:#39205f;font-size:13px}
+.acb-trust-item small{font-size:11px}
+.container{max-width:1160px}
+.container h2{color:#39205f}
+.product-grid{gap:12px}
+.product-card{border-radius:15px;border-color:#e4deeb}
+.product-card img{height:190px;object-fit:contain;background:#fff;padding:12px}
+.product-info{padding:13px}
+.product-price{color:#6b32b8}
+.acb-service-hub,.acb-vehicle-market,.acb-promotion{margin:22px auto;padding:18px;background:#fff;border:1px solid #e6dfed;border-radius:18px;max-width:1124px;box-shadow:0 5px 18px #31145408}
+.acb-service-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.acb-service-grid button{background:#fff;color:#3b205e;border:1px solid #e4deeb;border-radius:14px;min-height:92px;display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center}
+.acb-service-grid button span{font-size:26px}
+.acb-service-grid button b{font-size:13px}
+.acb-vehicle-heading h2,.acb-promotion h2{color:#39205f;text-align:left;margin:0 0 8px}
+.acb-vehicle-heading p,.acb-promotion p{color:#77717e;line-height:1.6}
+.acb-vehicle-heading>button,.acb-promotion-actions button{background:#54218a;border-radius:12px}
+.acb-promotion-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.acb-promotion-actions .secondary{background:#eee7f7;color:#492878}
+.acb-promotion .product-empty{background:#faf9fc;border-radius:12px;margin-top:12px;padding:22px}
+.acb-bottom-nav{position:fixed;z-index:1500;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid #e6dfed;padding:7px 5px max(7px,env(safe-area-inset-bottom));box-shadow:0 -4px 18px #24113b12}
+.acb-bottom-nav button{background:transparent;color:#5d5666;border-radius:12px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.acb-bottom-nav button span{font-size:22px;line-height:1.2}
+.acb-bottom-nav button b{font-size:11px}
+.acb-bottom-nav button.active{background:#f2eafb;color:#5d2696}
+@media(max-width:600px){
+ .acb-home-search{padding:0 14px;margin-top:10px}
+ .acb-showcase{margin:10px 14px 12px;padding:22px 19px;min-height:190px;border-radius:16px}
+ .acb-quick-categories{padding:0 14px;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+ .acb-quick-categories button{min-height:82px;padding:8px 3px}
+ .acb-quick-categories button b{font-size:11px}
+ .acb-trust{padding:0 14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .acb-trust-item{padding:11px 8px}
+ .acb-service-hub,.acb-vehicle-market,.acb-promotion{margin:18px 12px;padding:15px}
+ .acb-service-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+ .acb-service-grid button{min-height:82px;padding:6px 2px}
+ .acb-service-grid button b{font-size:10px}
+ .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .product-card img{height:160px}
+ .product-info p{font-size:13px}
+}
+
 </style>
 </head>
 <body>
@@ -445,22 +507,26 @@ footer{background:#30145f!important}
 </header>
 
 <section class="acb-quick-categories" aria-label="প্রধান ক্যাটাগরি">
- <button type="button" data-category="বাইক পার্টস"><span>🏍️</span><b>বাইক পার্টস</b></button>
- <button type="button" data-category="গাড়ির পার্টস"><span>🚘</span><b>কার পার্টস</b></button>
  <button type="button" data-category="ইঞ্জিন অয়েল"><span>🛢️</span><b>ইঞ্জিন অয়েল</b></button>
- <button type="button" data-category="টায়ার ও ব্যাটারি"><span>🛞</span><b>টায়ার</b></button>
- <button type="button" data-category="গ্যারেজ সার্ভিস" aria-label="গ্যারেজ সার্ভিস"><span class="acb-garage-logo" aria-hidden="true"><svg viewBox="0 0 96 64" role="img" xmlns="http://www.w3.org/2000/svg"><path d="M9 29 48 7l39 22v28H9z" fill="#f4edff" stroke="#6422b8" stroke-width="4" stroke-linejoin="round"/><path d="M19 30 48 14l29 16" fill="none" stroke="#9b5de5" stroke-width="3"/><path d="M22 34h52v23H22z" fill="#fff" stroke="#6422b8" stroke-width="3"/><path d="M29 39h38v18H29z" fill="#e7d7ff"/><path d="M35 57V43h26v14" fill="none" stroke="#6422b8" stroke-width="2"/><path d="M10 14 15 8l8 4-3 8-8 1z" fill="#f4b942" stroke="#6422b8" stroke-width="2"/><path d="m77 8 7-5 7 7-5 7-8-2z" fill="#f4b942" stroke="#6422b8" stroke-width="2"/><path d="M38 49h20" stroke="#6422b8" stroke-width="2" stroke-linecap="round"/></svg></span><b>গ্যারেজ</b></button>
- <button type="button" data-category="টুলস ও এক্সেসরিজ"><span>🧰</span><b>অন্যান্য</b></button>
+ <button type="button" data-category="কার পার্টস"><span>🚘</span><b>কার পার্টস</b></button>
+ <button type="button" data-category="কার এক্সেসরিজ"><span>🚗</span><b>কার এক্সেসরিজ</b></button>
+ <button type="button" data-category="টায়ার ও টিউব"><span>🛞</span><b>টায়ার ও টিউব</b></button>
+ <button type="button" data-category="ব্যাটারি"><span>🔋</span><b>ব্যাটারি</b></button>
+ <button type="button" data-category="কার কেয়ার"><span>✨</span><b>কার কেয়ার</b></button>
+ <button type="button" data-category="বাইক পার্টস"><span>🏍️</span><b>বাইক পার্টস</b></button>
+ <button type="button" data-category="বাইক এক্সেসরিজ"><span>🪖</span><b>বাইক এক্সেসরিজ</b></button>
+ <button type="button" data-category="টুলস ও গ্যারেজ ইকুইপমেন্ট"><span>🧰</span><b>টুলস ও গ্যারেজ ইকুইপমেন্ট</b></button>
+ <button type="button" data-category="গ্যারেজ সার্ভিস"><span>🔧</span><b>গ্যারেজ</b></button>
+ <button type="button" data-category="অন্যান্য"><span>🧰</span><b>অন্যান্য</b></button>
 </section>
+<div class="acb-home-search"><div class="acb-search-note"><span>⌕</span> পণ্য, পার্টস বা গ্যারেজ খুঁজুন</div><input class="search" id="search" placeholder="⌕ পণ্য, পার্টস বা গ্যারেজ খুঁজুন" aria-label="পণ্য, পার্টস বা গ্যারেজ খুঁজুন"></div>
 <section class="acb-showcase" aria-label="AutoCare Bangladesh পরিচিতি">
  <div class="acb-showcase-content">
   <span class="acb-showcase-tag">AUTOCARE BANGLADESH</span>
-  <h2>গাড়ি ও বাইকের<br><em>সব পার্টস</em></h2>
+  <h2>আপনার গাড়ি ও বাইকের<br><em>সব সমাধান এক জায়গায়!</em></h2>
   <p>সেরা পণ্য খুঁজুন, সহজে অর্ডার করুন</p>
   <button type="button" onclick="document.getElementById('search')?.focus()">পণ্য দেখুন →</button>
-  <div id="acbHeroSearchSlot" class="acb-hero-search-slot acb-home-search"></div>
- </div>
- <div class="acb-showcase-shade"></div>
+ </div><div class="acb-showcase-shade"></div>
 </section>
 <div id="accountProfileModal" role="dialog" aria-modal="true" aria-label="আমার Profile" style="display:none;position:fixed;inset:0;z-index:3000;background:#061a3180;align-items:center;justify-content:center;padding:18px"><div style="width:min(100%,430px);background:#fff;border-radius:16px;padding:20px;box-shadow:0 15px 45px #0004"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">👤 আমার Profile</h2><button type="button" onclick="closeAccountProfile()">✕</button></div><div id="accountProfileContent" style="margin-top:12px"></div><button class="full" type="button" onclick="closeAccountProfile()">বন্ধ করুন</button></div></div>
 <section id="accountBar" style="display:none;max-width:900px;margin:12px auto;padding:10px 16px;background:#eaf3fb;border:1px solid #cbdced;border-radius:10px;align-items:center;justify-content:space-between;gap:10px">
@@ -475,10 +541,15 @@ footer{background:#30145f!important}
 </div></div>
 </section>
 
+<section class="acb-trust" aria-label="কেনাকাটার সুবিধা">
+ <div class="acb-trust-item"><span>🛡️</span><div><b>নিরাপদ কেনাকাটা</b><small>বিশ্বস্ত মার্কেটপ্লেস</small></div></div>
+ <div class="acb-trust-item"><span>🚚</span><div><b>সারা বাংলাদেশে</b><small>ডেলিভারি সুবিধা</small></div></div>
+ <div class="acb-trust-item"><span>🎧</span><div><b>কাস্টমার সাপোর্ট</b><small>সহায়তা পেতে যোগাযোগ</small></div></div>
+ <div class="acb-trust-item"><span>⭐</span><div><b>বিভিন্ন বিক্রেতা</b><small>পছন্দমতো পণ্য বাছাই</small></div></div>
+</section>
 <div class="container">
 
-<div class="acb-search-note"><span>⌕</span> পণ্য, পার্টস বা গ্যারেজ খুঁজুন</div>
-<input class="search" id="search" placeholder="পণ্যের নাম, Brand, Category বা দোকানের নাম লিখুন" aria-label="পণ্য খুঁজুন">
+
 
 <h2>সাম্প্রতিক পণ্য</h2>
 <div class="product-toolbar">
@@ -493,6 +564,19 @@ footer{background:#30145f!important}
 </div>
 <div id="compareTray" class="acb-compare-tray" hidden><div><b>পণ্য তুলনা</b><small id="compareCount">০/৩টি নির্বাচন</small></div><div id="compareNames"></div><button type="button" onclick="showProductCompare()">তুলনা দেখুন</button><button type="button" class="acb-compare-clear" onclick="clearProductCompare()">মুছুন</button></div><div id="publicProducts" class="product-grid"><div class="product-empty">পণ্য লোড হচ্ছে...</div></div><div id="compareModal" class="acb-compare-modal" role="dialog" aria-modal="true" aria-label="পণ্য তুলনা" hidden><div class="acb-compare-box"><button type="button" class="acb-compare-close" onclick="closeProductCompare()">✕ বন্ধ</button><h2>পণ্যের তুলনা</h2><div id="compareTable"></div></div></div>
 
+<section class="acb-service-hub" aria-label="অন্যান্য সেবা">
+ <h2>অন্যান্য সেবা</h2>
+ <div class="acb-service-grid">
+  <button type="button" onclick="openAdForm()"><span>📢</span><b>বিজ্ঞাপন দিন</b></button>
+  <button type="button" onclick="acbOpenPanel('myAdsPanel','ads')"><span>📋</span><b>আমার বিজ্ঞাপন</b></button>
+  <button type="button" onclick="openGarageBooking()"><span>🔧</span><b>গ্যারেজ বুকিং</b></button>
+  <button type="button" onclick="acbOpenPanel('cartPanel')"><span>🛒</span><b>কার্ট</b></button>
+  <button type="button" onclick="acbOpenPanel('orderTrackPanel')"><span>📦</span><b>অর্ডার ট্র্যাক</b></button>
+  <button type="button" onclick="acbOpenPanel('bookingTrackPanel')"><span>🗓️</span><b>বুকিং ট্র্যাক</b></button>
+  <button type="button" onclick="acbOpenPanel('customerSupportPanel')"><span>☎️</span><b>সাপোর্ট</b></button>
+  <button type="button" onclick="acbOpenPanel('accountMenu')"><span>👤</span><b>অ্যাকাউন্ট</b></button>
+ </div>
+</section>
 <section id="vehicleMarketplace" class="acb-vehicle-market">
  <div class="acb-vehicle-heading"><div><h2>🚘 গাড়ি ও বাইক কেনাবেচা</h2><p>নতুন ও ব্যবহৃত গাড়ি-বাইক খুঁজুন অথবা নিজেরটি বিক্রি করুন</p></div><button type="button" onclick="openVehicleAdForm()">＋ বিক্রির বিজ্ঞাপন</button></div>
  <div class="acb-vehicle-tabs"><button type="button" class="active" data-vfilter="all" onclick="filterVehicleListings('all',this)">সব যানবাহন</button><button type="button" data-vfilter="car" onclick="filterVehicleListings('car',this)">🚘 গাড়ি</button><button type="button" data-vfilter="bike" onclick="filterVehicleListings('bike',this)">🏍️ বাইক</button></div>
@@ -588,6 +672,11 @@ footer{background:#30145f!important}
 <button class="full close" onclick="document.getElementById('garageBookingModal').style.display='none'">বন্ধ করুন</button>
 <p id="garageBookingMessage"></p>
 </div></div>
+<section class="acb-promotion" id="featuredPromotion">
+ <div class="acb-promotion-head"><div><h2>📣 Featured ও Business Promotion</h2><p>আপনার গাড়ি/বাইক বিজ্ঞাপনকে Featured করুন অথবা ব্যবসার ব্যানার প্রচার করুন। Admin পেমেন্ট যাচাই ও অনুমোদনের পর বিজ্ঞাপন চালু হবে।</p></div></div>
+ <div id="featuredPromotionListings" class="product-empty">প্রচারমূলক বিজ্ঞাপন লোড হচ্ছে...</div>
+ <div class="acb-promotion-actions"><button type="button" onclick="openAdForm()">＋ বিজ্ঞাপন প্রচার করুন</button><button type="button" class="secondary" onclick="acbOpenPanel('myAdsPanel','ads')">আমার বিজ্ঞাপন</button></div>
+</section>
 <h2>সাম্প্রতিক বিজ্ঞাপন</h2>
 <div id="classifiedAds" class="product-grid"><div class="product-empty">বিজ্ঞাপন লোড হচ্ছে...</div></div>
 <div class="modal" id="adModal"><div class="modal-box" style="max-height:90vh;overflow:auto">
@@ -1789,5 +1878,12 @@ function acbOpenPanel(id,action){
  document.addEventListener("DOMContentLoaded",()=>{seller();});
 })();
 </script>
+<nav class="acb-bottom-nav" aria-label="প্রধান নেভিগেশন">
+ <button type="button" class="active" onclick="window.scrollTo({top:0,behavior:'smooth'})"><span>⌂</span><b>হোম</b></button>
+ <button type="button" onclick="document.querySelector('.acb-quick-categories')?.scrollIntoView({behavior:'smooth'})"><span>▦</span><b>ক্যাটাগরি</b></button>
+ <button type="button" onclick="acbOpenPanel('cartPanel')"><span>🛒</span><b>কার্ট</b></button>
+ <button type="button" onclick="acbOpenPanel('orderTrackPanel')"><span>▤</span><b>অর্ডার</b></button>
+ <button type="button" onclick="acbOpenPanel('accountMenu')"><span>♙</span><b>অ্যাকাউন্ট</b></button>
+</nav>
 </body>
 </html>
