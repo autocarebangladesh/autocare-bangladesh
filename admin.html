@@ -791,5 +791,35 @@ async function loadWebsiteImages(){
  });
 })();
 </script>
+
+<style>
+.admin-panel-back{display:inline-flex;align-items:center;gap:7px;margin:0 0 12px;padding:9px 14px;border:1px solid #ded2f0;border-radius:10px;background:#f1eaff;color:#4c2498;font-size:14px;font-weight:700;cursor:pointer}
+.admin-panel-back:focus-visible{outline:3px solid #b99be9;outline-offset:2px}
+</style>
+<script>
+(function(){
+ function addBack(panel){
+  if(!panel||panel.querySelector(":scope > .admin-panel-back"))return;
+  const back=document.createElement("button");
+  back.type="button";back.className="admin-panel-back";back.textContent="← ফিরে যান";
+  back.setAttribute("aria-label","আগের Admin পেজে ফিরে যান");
+  back.addEventListener("click",()=>{
+   panel.style.display="none";
+   panel.hidden=true;
+   window.scrollTo({top:0,behavior:"smooth"});
+  });
+  panel.insertBefore(back,panel.firstChild);
+ }
+ function scan(){
+  document.querySelectorAll(".panel,[id$='Panel']").forEach(panel=>{
+   if(panel.hidden)return;
+   const st=getComputedStyle(panel);
+   if(st.display!=="none"&&st.visibility!=="hidden")addBack(panel);
+  });
+ }
+ scan();
+ new MutationObserver(scan).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["style","hidden","open"]});
+})();
+</script>
 </body>
 </html>
