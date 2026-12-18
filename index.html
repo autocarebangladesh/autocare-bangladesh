@@ -559,6 +559,52 @@ header[style] h1 img{width:42px!important;height:42px!important;flex:0 0 42px!im
 #acbChatComposer button{align-self:stretch}
 @media(max-width:560px){#acbMessageBody{grid-template-columns:105px minmax(0,1fr)}#acbThreadList button{font-size:11px;padding:8px}#acbChatComposer{flex-direction:column}#acbChatComposer button{width:100%}}
 
+
+/* Approved homepage refresh: purple marketplace palette and clear mobile-first hierarchy */
+:root{--acb-purple:#6422b8;--acb-purple-dark:#3b126f;--acb-red:#e52532}
+body{background:#f7f5fb;color:#20152f}
+header[style]{background:#fff!important;color:#27133f!important;border-bottom:1px solid #eadff7!important;box-shadow:0 4px 18px #35105f12!important}
+header[style] h1{color:#35106f!important}
+header[style] h1 span{color:#e52532!important}
+.acb-header-actions #guestLoginBtn{background:#f2eaff!important;color:#4b168c!important;border-color:#dfcff4!important}
+.acb-hero-search-slot .search{border-color:#d9c7f0!important;box-shadow:0 5px 18px #54218b12!important}
+.acb-mobile-hero{min-height:260px;margin:18px 0 18px;padding:30px 34px;border-radius:20px;background:linear-gradient(100deg,#32105f 0%,#6422b8 58%,#8d4bd0 100%)!important;box-shadow:0 12px 30px #4b167b25}
+.acb-mobile-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#2c0b58f5 0%,#4a168bdc 48%,#4a168b35 100%),url("https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1500&q=85") center 56%/cover no-repeat;z-index:0}
+.acb-mobile-hero-copy{width:62%;max-width:560px}
+.acb-mobile-hero h2{font-size:clamp(27px,4vw,42px)!important;line-height:1.13!important}
+.acb-mobile-hero p{font-size:14px!important;line-height:1.5}
+.acb-mobile-hero button{background:#e52532!important;color:#fff!important;padding:12px 19px!important;border-radius:22px!important}
+.acb-mobile-hero-art{display:none}
+.acb-quick-categories{margin-top:12px!important;margin-bottom:20px!important}
+.acb-quick-categories button{background:linear-gradient(145deg,#fff,#f7f1ff)!important;border-color:#e6d9f5!important;box-shadow:0 5px 16px #4b167b12!important;color:#3b126f!important}
+.acb-quick-categories button span{background:#efe5ff!important;color:#6422b8!important}
+.acb-quick-categories button b{color:#321064!important}
+.acb-home-trust{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 22px}
+.acb-home-trust-item{display:flex;align-items:center;gap:10px;min-width:0;padding:13px 12px;background:#fff;border:1px solid #e8def5;border-radius:14px;box-shadow:0 4px 14px #35105f0a}
+.acb-home-trust-item .ico{font-size:25px;flex:0 0 auto}
+.acb-home-trust-item b{display:block;font-size:13px;color:#35106f}
+.acb-home-trust-item small{display:block;color:#746780;font-size:11px;margin-top:3px}
+.container>h2{color:#35106f!important}
+.product-card{border-color:#e8def5!important;box-shadow:0 5px 18px #35105f10!important}
+.product-info .product-price,.product-price{color:#e52532!important}
+.product-info button,.product-card-actions button:first-child{background:#6422b8!important}
+.acb-service-hub{border-radius:16px}
+.acb-service-hub h2{color:#35106f!important}
+footer{background:#32105f!important}
+@media(max-width:650px){
+ .acb-mobile-hero{min-height:224px!important;margin:12px 0 14px!important;padding:22px 18px!important;border-radius:16px!important}
+ .acb-mobile-hero:before{background:linear-gradient(90deg,#2c0b58f5 0%,#4a168be8 62%,#4a168b70 100%),url("https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=900&q=80") 60% center/cover no-repeat}
+ .acb-mobile-hero-copy{width:82%!important}
+ .acb-mobile-hero h2{font-size:27px!important}
+ .acb-mobile-hero p{font-size:12px!important;max-width:260px}
+ .acb-home-trust{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:16px}
+ .acb-home-trust-item{padding:10px 8px;gap:7px}
+ .acb-home-trust-item .ico{font-size:21px}
+ .acb-home-trust-item b{font-size:11px}
+ .acb-home-trust-item small{font-size:9px}
+ .acb-quick-categories{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+
 </style>
 </head>
 <body>
@@ -613,7 +659,7 @@ header[style] h1 img{width:42px!important;height:42px!important;flex:0 0 42px!im
 <section class="acb-mobile-hero" aria-label="AutoCare বিশেষ অফার">
  <div class="acb-mobile-hero-copy">
   <span class="acb-hero-kicker">AUTOCARE BANGLADESH</span>
-  <h2>গাড়ি ও বাইকের সব পার্টস</h2>
+  <h2>আপনার গাড়ি ও বাইকের সব সমাধান এক জায়গায়!</h2>
   <p>সেরা পণ্য খুঁজুন, সহজে অর্ডার করুন</p>
   <button type="button" onclick="document.getElementById('publicProducts').scrollIntoView({behavior:'smooth',block:'start'})">পণ্য দেখুন →</button>
  </div>
@@ -2480,5 +2526,25 @@ async function sendChatMessage(event){
 }
 
 </script>
+
+<script>
+/* Keep the main journey simple: hero, categories, trust points, then products. */
+document.addEventListener("DOMContentLoaded",function(){
+  const hero=document.querySelector(".acb-mobile-hero");
+  const quick=document.querySelector(".acb-quick-categories");
+  if(hero&&quick){hero.insertAdjacentElement("afterend",quick);}
+  const container=document.querySelector(".container");
+  const productHeading=document.getElementById("wishlistToggle");
+  if(container&&productHeading&&!document.querySelector(".acb-home-trust")){
+    const trust=document.createElement("section");
+    trust.className="acb-home-trust";
+    trust.setAttribute("aria-label","আমাদের সেবার সুবিধা");
+    trust.innerHTML='<div class="acb-home-trust-item"><span class="ico">🛡️</span><div><b>নিরাপদ কেনাকাটা</b><small>বিশ্বস্ত মার্কেটপ্লেস</small></div></div><div class="acb-home-trust-item"><span class="ico">🚚</span><div><b>সারা বাংলাদেশে</b><small>ডেলিভারি সুবিধা</small></div></div><div class="acb-home-trust-item"><span class="ico">🎧</span><div><b>কাস্টমার সাপোর্ট</b><small>সহায়তা পেতে যোগাযোগ</small></div></div><div class="acb-home-trust-item"><span class="ico">⭐</span><div><b>বিভিন্ন বিক্রেতা</b><small>পছন্দমতো পণ্য বাছাই</small></div></div>';
+    if(productHeading) productHeading.closest("div[style]")?.before(trust);
+    else container.appendChild(trust);
+  }
+});
+</script>
+
 </body>
 </html>
