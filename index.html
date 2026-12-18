@@ -939,6 +939,20 @@ function closeShopModal(){document.getElementById("shopModal").style.display="no
 async function loadSitePromotions(){
  const host=document.getElementById("sitePromotions");if(!host||!db)return;
  const {data,error}=await db.rpc("public_list_site_promotions");host.replaceChildren();
+ const businessAds=await db.rpc("public_list_paid_business_ads");
+ (businessAds.data||[]).forEach(ad=>{
+  const card=document.createElement("article");card.className="product-card";
+  if(ad.image_url){const img=document.createElement("img");img.src=ad.image_url;img.alt=ad.title||"Paid Ad";img.loading="lazy";card.appendChild(img);}
+  const info=document.createElement("div");info.className="product-info";
+  const tag=document.createElement("span");tag.textContent="📢 Sponsored Business";tag.style.cssText="display:inline-block;background:#fff4d8;color:#8a5700;padding:4px 8px;border-radius:15px;font-size:11px;font-weight:700";
+  const title=document.createElement("h3");title.textContent=ad.title||ad.business_name||"Business Promotion";
+  const business=document.createElement("p");business.textContent=ad.business_name||"";
+  const desc=document.createElement("p");desc.textContent=ad.description||"";
+  info.append(tag,title,business,desc);
+  if(ad.target_url){const link=document.createElement("a");link.href=ad.target_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="বিস্তারিত দেখুন";link.style.cssText="display:block;text-align:center;padding:10px;background:#5b21b6;color:white;text-decoration:none;border-radius:9px;margin-top:8px";info.appendChild(link);}
+  if(ad.contact_phone){const call=document.createElement("a");call.href="tel:"+ad.contact_phone;call.textContent="ফোন করুন";call.style.cssText="display:block;text-align:center;padding:10px;background:#16834a;color:white;text-decoration:none;border-radius:9px;margin-top:7px";info.appendChild(call);}
+  card.appendChild(info);host.appendChild(card);
+ });
  const bannerResult=await db.from("site_assets").select("asset_key,image_url").in("asset_key",["promo-banner-1","promo-banner-2"]);
  (bannerResult.data||[]).filter(x=>x.image_url).forEach(asset=>{
   const card=document.createElement("article");card.className="product-card";
