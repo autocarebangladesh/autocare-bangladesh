@@ -1414,7 +1414,8 @@ async function loadPublicProducts(){
   customerCart.forEach(item=>{const p=publicProductCache.find(x=>x.id===item.product_id);if(p)item.quantity=Math.min(item.quantity,Number(p.stock));});
   saveCustomerCart();renderCart();renderPublicProducts(document.getElementById("search")?.value||"");
  }catch(error){
-  host.innerHTML='<div class="product-empty" role="alert">পণ্য লোড হয়নি: '+String(error.message||"সংযোগ সমস্যা")+'<br><button type="button" onclick="loadPublicProducts()">আবার চেষ্টা করুন</button></div>';
+  const notice=document.createElement("div");notice.className="product-empty";notice.setAttribute("role","alert");notice.textContent="পণ্য লোড হয়নি: "+String(error.message||"সংযোগ সমস্যা");
+  const retry=document.createElement("button");retry.type="button";retry.textContent="আবার চেষ্টা করুন";retry.onclick=loadPublicProducts;notice.appendChild(document.createElement("br"));notice.appendChild(retry);host.replaceChildren(notice);
   console.error("Public product loading failed:",error);
  }
 }
