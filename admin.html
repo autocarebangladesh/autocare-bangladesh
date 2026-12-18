@@ -130,6 +130,7 @@ header p{color:#c6d9d9}
  <div class="cc-actions">
   <button class="cc-action" type="button" onclick="loadModule('orders')"><span class="cc-icon">🧾</span><b>অর্ডার পরিচালনা</b><small>নতুন অর্ডার, স্ট্যাটাস ও পণ্যের বিবরণ</small><em>Order Center</em></button>
   <button class="cc-action" type="button" onclick="loadModule('classified')"><span class="cc-icon">🚘</span><b>গাড়ি-বাইক ও বিজ্ঞাপন</b><small>যানবাহন ও অন্যান্য বিজ্ঞাপন যাচাই</small><em>Approval</em></button>
+  <button class="cc-action" type="button" onclick="loadModule('paid_ads')"><span class="cc-icon">📣</span><b>Featured ও Paid Ads</b><small>বিজ্ঞাপন আবেদন, প্যাকেজ ও পেমেন্ট যাচাই</small><em>Ad Center</em></button>
   <button class="cc-action" type="button" onclick="loadModule('reviews')"><span class="cc-icon">⭐</span><b>পণ্য রিভিউ</b><small>গ্রাহকের রিভিউ যাচাই ও প্রকাশ</small><em>Reviews</em></button>
   <button class="cc-action" type="button" onclick="loadModule('support')"><span class="cc-icon">🎧</span><b>Customer Support</b><small>গ্রাহকের অভিযোগ ও সহায়তা অনুরোধ</small><em>Support Desk</em></button>
   <button class="cc-action" type="button" onclick="loadModule('products')"><span class="cc-icon">📦</span><b>পণ্য ব্যবস্থাপনা</b><small>পণ্য তালিকা, স্টক ও অনুমোদন</small><em>Products</em></button>
@@ -169,6 +170,7 @@ header p{color:#c6d9d9}
 <div class="tile"><strong>🏪 Seller</strong><span>বিক্রেতা ও অনুমোদন ব্যবস্থাপনা</span><button type="button" onclick="loadSellers()">Seller তালিকা দেখুন</button></div>
 <div class="tile"><strong>🔧 Garage</strong><span>গ্যারেজ আবেদন ও অনুমোদন</span><button type="button" onclick="loadModule('garage')">খুলুন</button></div>
 <div class="tile"><strong>📅 Garage Bookings</strong><span>গ্যারেজ সার্ভিস বুকিং পরিচালনা</span><button type="button" onclick="loadModule('garage_bookings')">খুলুন</button></div>
+<div class="tile"><strong>📣 Paid Ads</strong><span>Featured Car/Bike ও Business Ads আবেদন</span><button type="button" onclick="loadModule('paid_ads')">খুলুন</button></div>
 <div class="tile"><strong>📢 Classified Ads</strong><span>নতুন বিজ্ঞাপন যাচাই ও অনুমোদন</span><button type="button" onclick="loadModule('classified')">খুলুন</button></div>
 <div class="tile"><strong>📦 Products</strong><span>পণ্য যোগ ও তালিকা</span><button type="button" onclick="loadModule('products')">খুলুন</button></div>
 <div class="tile"><strong>🧾 Orders</strong><span>অর্ডার ও Status</span><button type="button" onclick="loadModule('orders')">খুলুন</button></div>
@@ -239,6 +241,7 @@ async function verifyAdmin(){
 }
 const MODULES={
  vehicle_catalog:{title:"Vehicle Brand & Model",rpc:"admin_get_vehicle_catalog",cols:[]},
+ paid_ads:{title:"Featured Car/Bike ও Paid Business Ads",rpc:"admin_list_paid_ad_requests",cols:[]},
  classified:{title:"বিজ্ঞাপন যাচাই ও অনুমোদন",rpc:"admin_list_classified_ads",cols:["name","category","price","status","image_url","description","condition_label","district","contact_phone","listing_type","created_at"]},
  reviews:{title:"পণ্য রিভিউ যাচাই",rpc:"admin_list_reviews",cols:["reviewer_name","reviewer_phone","product_name","rating","review_text","status","admin_note","created_at"]},
  support:{title:"Customer Support অনুরোধ",rpc:"admin_list_support_tickets",cols:["customer_name","customer_phone","category","subject","message","status","admin_note","created_at"]},
@@ -257,6 +260,38 @@ async function loadModule(key){
  document.getElementById("moduleTitle").textContent=cfg.title;
  panel.style.display="block";result.textContent="তথ্য আনা হচ্ছে...";
  panel.scrollIntoView({behavior:"smooth",block:"start"});
+
+ if(key==="paid_ads"){
+  result.innerHTML='<p>Featured Car/Bike এবং Paid Business Ads-এর আবেদন যাচাই করুন। পেমেন্ট রেফারেন্স দেখে অনুমোদন বা প্রত্যাখ্যান করুন।</p><h4>বিজ্ঞাপন প্যাকেজ</h4><div id="adPackageRows">প্যাকেজ লোড হচ্ছে...</div><h4 style="margin-top:18px">বিজ্ঞাপন আবেদন</h4><div id="paidAdRows">আবেদন লোড হচ্ছে...</div>';
+  const packageHost=document.getElementById("adPackageRows"),adHost=document.getElementById("paidAdRows");
+  const [packages,ads]=await Promise.all([db.from("acb_ad_packages").select("id,name,price,duration_days,active").order("price"),db.rpc("admin_list_paid_ad_requests")]);
+  if(packages.error)packageHost.textContent="প্যাকেজ লোড হয়নি: "+packages.error.message;
+  else if(!packages.data?.length)packageHost.textContent="কোনো বিজ্ঞাপন প্যাকেজ পাওয়া যায়নি।";
+  else{
+   const table=document.createElement("table"),head=document.createElement("tr");
+   ["প্যাকেজ","মূল্য","দিন","অবস্থা","Action"].forEach(v=>{const th=document.createElement("th");th.textContent=v;head.appendChild(th);});table.appendChild(head);
+   const body=document.createElement("tbody");
+   packages.data.forEach(p=>{const tr=document.createElement("tr");[p.name,"৳"+p.price,String(p.duration_days),p.active?"চালু":"বন্ধ"].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td);});
+    const td=document.createElement("td"),edit=document.createElement("button");edit.textContent="Edit Package";
+    edit.onclick=async()=>{const name=prompt("প্যাকেজের নাম",p.name);if(name===null)return;const price=prompt("মূল্য (৳)",String(p.price));if(price===null)return;const days=prompt("মেয়াদ (দিন)",String(p.duration_days));if(days===null)return;const active=confirm("প্যাকেজটি চালু রাখবেন? OK = চালু, Cancel = বন্ধ");const n=Number(price),d=Number(days);if(!name.trim()||!Number.isFinite(n)||n<0||!Number.isInteger(d)||d<1||d>365){alert("প্যাকেজের তথ্য সঠিক নয়।");return;}edit.disabled=true;const saved=await db.rpc("admin_save_ad_package",{p_id:p.id,p_name:name.trim(),p_price:n,p_days:d,p_active:active});edit.disabled=false;if(saved.error){alert("প্যাকেজ সংরক্ষণ হয়নি: "+saved.error.message);return;}alert("প্যাকেজ আপডেট হয়েছে।");loadModule("paid_ads");};
+    td.appendChild(edit);tr.appendChild(td);body.appendChild(tr);
+   });table.appendChild(body);const scroll=document.createElement("div");scroll.className="table-scroll";scroll.appendChild(table);packageHost.replaceChildren(scroll);
+  }
+  if(ads.error)adHost.textContent="বিজ্ঞাপন আবেদন লোড হয়নি: "+ads.error.message;
+  else if(!ads.data?.length)adHost.textContent="এখনো কোনো Paid Ad আবেদন নেই।";
+  else{
+   const table=document.createElement("table"),head=document.createElement("tr");
+   ["ধরন","ব্যবসা / শিরোনাম","প্যাকেজ ও মূল্য","পেমেন্ট","যোগাযোগ","Status","ছবি","Action"].forEach(v=>{const th=document.createElement("th");th.textContent=v;head.appendChild(th);});table.appendChild(head);
+   const body=document.createElement("tbody");
+   ads.data.forEach(a=>{const tr=document.createElement("tr");const vals=[a.ad_type==="vehicle_featured"?"Featured Car/Bike":"Paid Business Ad",[a.business_name,a.title,a.description].filter(Boolean).join(" — "),[a.package_name,"৳"+a.amount].join(" / "),[a.payment_method,a.payment_reference].filter(Boolean).join(" — "),a.contact_phone||"",a.status||""];
+    vals.forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td);});
+    const imageCell=document.createElement("td");if(a.image_url){const img=document.createElement("img");img.src=a.image_url;img.alt="বিজ্ঞাপনের ছবি";img.loading="lazy";img.style.cssText="width:90px;height:70px;object-fit:contain";imageCell.appendChild(img);}tr.appendChild(imageCell);
+    const action=document.createElement("td");if(a.status==="pending"){[["approved","অনুমোদন"],["rejected","প্রত্যাখ্যান"]].forEach(([decision,label])=>{const b=document.createElement("button");b.textContent=label;b.style.margin="2px";b.style.background=decision==="approved"?"#16834a":"#b42318";b.onclick=async()=>{const note=prompt("Admin note (ঐচ্ছিক)",a.admin_note||"");if(note===null)return;if(!confirm(label+" করবেন?"))return;b.disabled=true;const x=await db.rpc("admin_review_paid_ad_request",{p_request_id:a.id,p_decision:decision,p_note:note});b.disabled=false;if(x.error){alert("আবেদন আপডেট হয়নি: "+x.error.message);return;}alert(decision==="approved"?"বিজ্ঞাপন অনুমোদিত হয়েছে।":"বিজ্ঞাপন প্রত্যাখ্যান হয়েছে।");loadModule("paid_ads");};action.appendChild(b);});}else{const note=document.createElement("small");note.textContent=a.admin_note||"পর্যালোচনা সম্পন্ন";action.appendChild(note);}
+    tr.appendChild(action);body.appendChild(tr);
+   });table.appendChild(body);const scroll=document.createElement("div");scroll.className="table-scroll";scroll.appendChild(table);adHost.replaceChildren(scroll);
+  }
+  return;
+ }
  if(key==="vehicle_catalog"){
   result.innerHTML='<p>নিচের তালিকায় গাড়ির ধরন, Brand এবং Model সম্পাদনা করুন। JSON-এর কাঠামো ঠিক রেখে পরিবর্তন করবেন।</p><textarea id="vehicleCatalogEditor" rows="22" spellcheck="false" style="width:100%;padding:12px;border:1px solid #b8c6d5;border-radius:8px;font-family:monospace;font-size:13px"></textarea><button type="button" id="saveVehicleCatalogButton">তালিকা সংরক্ষণ করুন</button><p id="vehicleCatalogMessage"></p>';
   const editor=document.getElementById("vehicleCatalogEditor"),message=document.getElementById("vehicleCatalogMessage"),save=document.getElementById("saveVehicleCatalogButton");
@@ -378,8 +413,10 @@ async function loadModule(key){
   }
   if(key==="staff"&&!row.archived_at){const revoke=document.createElement("button");revoke.textContent="Staff Admin বাতিল";revoke.style.background="#b42318";revoke.onclick=async()=>{if(!confirm("এই Staff Admin role বাতিল করে Customer role-এ ফিরিয়ে দেবেন?"))return;const x=await db.rpc("admin_revoke_staff_admin",{p_user_id:row.user_id});if(x.error)alert("Role বাতিল হয়নি: "+x.error.message);else{alert("Staff Admin role বাতিল হয়েছে।");loadModule(key);}};action.appendChild(revoke);}
   if(key==="classified"){
-   const approve=document.createElement("button");approve.textContent="অনুমোদন ও প্রকাশ";approve.style.background="#16834a";approve.style.margin="2px";approve.onclick=async()=>{if(!confirm("এই বিজ্ঞাপনটি প্রকাশ করবেন?"))return;const x=await db.rpc("admin_set_classified_status",{p_id:row.id,p_active:true});if(x.error)alert("অনুমোদন হয়নি: "+x.error.message);else{alert("বিজ্ঞাপন প্রকাশ হয়েছে।");loadModule(key);}};action.appendChild(approve);
-   const reject=document.createElement("button");reject.textContent="প্রত্যাখ্যান";reject.style.background="#b42318";reject.style.margin="2px";reject.onclick=async()=>{if(!confirm("বিজ্ঞাপনটি প্রত্যাখ্যান করে প্রকাশ বন্ধ করবেন?"))return;const x=await db.rpc("admin_set_classified_status",{p_id:row.id,p_active:false});if(x.error)alert("প্রত্যাখ্যান হয়নি: "+x.error.message);else{alert("বিজ্ঞাপনটি প্রকাশ করা হয়নি।");loadModule(key);}};action.appendChild(reject);
+   const approved=row.status==="approved";
+   const toggle=document.createElement("button");toggle.textContent=approved?"প্রকাশ বন্ধ করুন":(row.status==="rejected"?"আবার প্রকাশ":"অনুমোদন ও প্রকাশ");toggle.style.background=approved?"#b45309":"#16834a";toggle.style.margin="2px";
+   toggle.onclick=async()=>{const next=!approved;if(!confirm(next?"এই বিজ্ঞাপনটি অনুমোদন করে প্রকাশ করবেন?":"এই বিজ্ঞাপনের প্রকাশ বন্ধ করবেন?"))return;const x=await db.rpc("admin_set_classified_status",{p_id:row.id,p_active:next});if(x.error)alert("Status পরিবর্তন হয়নি: "+x.error.message);else{alert(next?"বিজ্ঞাপন প্রকাশ হয়েছে।":"বিজ্ঞাপন স্থগিত হয়েছে।");loadModule(key);}};
+   action.appendChild(toggle);
    const archive=document.createElement("button");archive.textContent="Archive";archive.style.background="#b45309";archive.style.margin="2px";archive.onclick=()=>setArchiveRecord("products",row.id,true,()=>loadModule(key));action.appendChild(archive);
   }
   if(key==="reviews"){
