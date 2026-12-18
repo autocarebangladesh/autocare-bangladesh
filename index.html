@@ -645,7 +645,9 @@ body{background:#faf9fc;color:#33204f;padding-bottom:86px}
 </section>
 <section id="sellerDashboardSection" style="display:none;background:#edf5ff;padding:16px;border-radius:12px;margin:20px 0">
 <h2 style="margin:0 0 8px;text-align:left">🏬 Seller Dashboard</h2>
-<p style="font-size:14px;text-align:center">তিন ডট মেনু থেকে নিজের দোকান, পণ্য, পোস্ট, অর্ডার ও ডেলিভারির তথ্য দেখুন।</p>
+<p style="font-size:14px;text-align:center">Customer অর্ডার করলেই এখানে নতুন অর্ডার দেখাবে। অর্ডার গ্রহণ, প্রস্তুত ও ডেলিভারি প্রস্তুতির Status আপডেট করুন।</p>
+<div id="sellerOrderBadge" style="background:#f1eaff;color:#4c2498;border:1px solid #d9c9f4;border-radius:9px;padding:10px;font-weight:700;text-align:center">নতুন অর্ডার: ০</div>
+<div id="sellerOrderAlert" role="status" aria-live="polite" style="display:none;background:#fff4d8;color:#704b00;border:1px solid #f0d58b;border-radius:9px;padding:10px;margin-top:8px;font-weight:700"></div>
 <button class="full" style="background:#245b91" onclick="loadSellerWorkspace()">ড্যাশবোর্ড রিফ্রেশ করুন</button>
 <div id="sellerWorkspace" style="margin-top:12px"></div>
 </section>
@@ -1113,6 +1115,21 @@ function acbUpdateSellerOrderAlert(userId,rows,hasError){
  try{sessionStorage.setItem(key,JSON.stringify(ids));}catch(_){}
 }
 
+let acbSellerOrderRefreshTimer=null;
+function acbStartSellerOrderRefresh(){
+ if(acbSellerOrderRefreshTimer!==null)return;
+ acbSellerOrderRefreshTimer=setInterval(async()=>{
+  try{
+   if(!db)return;
+   const {data:{user}}=await db.auth.getUser();
+   if(!user)return;
+   const {data:profile}=await db.from("profiles").select("role,archived_at").eq("id",user.id).maybeSingle();
+   if(profile?.role==="seller"&&!profile.archived_at)await loadSellerWorkspace();
+   else{clearInterval(acbSellerOrderRefreshTimer);acbSellerOrderRefreshTimer=null;}
+  }catch(error){console.warn("Seller order refresh failed:",error);}
+ },30000);
+}
+
 async function loadSellerWorkspace(){
  const host=document.getElementById("sellerWorkspace");
  host.textContent="Seller তথ্য লোড হচ্ছে...";
@@ -1127,6 +1144,7 @@ async function loadSellerWorkspace(){
   db.rpc("seller_list_my_delivery_jobs"),
   db.rpc("seller_get_my_sales_summary")
  ]);
+ acbUpdateSellerOrderAlert(user.id,ordersResult.data||[],!!ordersResult.error);
  if(productsResult.error){host.textContent="পণ্য আনা যায়নি: "+productsResult.error.message;return;}
  host.replaceChildren();
  const shopBox=document.createElement("div");
@@ -1571,6 +1589,7 @@ async function refreshAccountBar(user=null){
  renderRoleDashboardMenu(profile.role);
  bar.style.display="none";
  applyRoleSections(profile.role);
+ if(profile.role==="seller"){loadSellerWorkspace();acbStartSellerOrderRefresh();}
 }
 function toggleAccountThreeDotMenu(){
  const menu=document.getElementById("accountThreeDotMenu");
