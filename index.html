@@ -507,6 +507,11 @@ body{background:#faf9fc;color:#33204f;padding-bottom:86px}
 #publicProducts:empty:after{content:"এখনো কোনো পণ্য দেখানো যাচ্ছে না। কিছুক্ষণ পর আবার চেষ্টা করুন।";display:block;padding:24px;text-align:center;color:#6b6076}
 
 </style>
+
+<style>
+.acb-panel-back{display:inline-flex;align-items:center;gap:7px;margin:0 0 12px;padding:9px 14px;border:1px solid #ded2f0;border-radius:10px;background:#f1eaff;color:#4c2498;font-size:14px;font-weight:700;cursor:pointer}
+.acb-panel-back:focus-visible{outline:3px solid #b99be9;outline-offset:2px}
+</style>
 </head>
 <body>
 
@@ -1914,6 +1919,18 @@ function acbOpenPanel(id,action){
  if(!panel)return;
  panel.hidden=false;
  if(id==="accountMenu")panel.open=true;
+ if(!panel.querySelector(":scope > .acb-panel-back")){
+  const back=document.createElement("button");
+  back.type="button";back.className="acb-panel-back";
+  back.textContent="← ফিরে যান";
+  back.setAttribute("aria-label","আগের পেজে ফিরে যান");
+  back.addEventListener("click",()=>{
+   panel.hidden=true;
+   if(id==="accountMenu")panel.open=false;
+   window.scrollTo({top:0,behavior:"smooth"});
+  });
+  panel.insertBefore(back,panel.firstChild);
+ }
  if(action==="ads"&&typeof loadMyClassifiedAds==="function")loadMyClassifiedAds();
  requestAnimationFrame(()=>panel.scrollIntoView({behavior:"smooth",block:"start"}));
 }
