@@ -1431,7 +1431,7 @@ document.getElementById("search").addEventListener("input",e=>{selectedProductCa
 
 window.addEventListener("load",async()=>{
  // Start public listings immediately; the vehicle catalog must not block advertisements.
- restoreCustomerWishlist();updateWishlistButton();loadPublicProducts();loadClassifiedAds();
+ restoreCustomerWishlist();updateWishlistButton();loadPublicProducts();loadClassifiedAds();loadFeaturedPromotions();
  try{
   const catalogResult=await db.rpc("acb_get_public_vehicle_catalog");
   if(!catalogResult.error&&catalogResult.data&&typeof catalogResult.data==="object"){
@@ -1525,6 +1525,63 @@ async function loadClassifiedAds(query=""){
   console.error("Classified ads load failed:",error);
  }
 }
+async function loadFeaturedPromotions(){
+ const host=document.getElementById("featuredPromotionListings");
+ if(!host)return;
+ if(!db){host.textContent="প্রচার বিজ্ঞাপন দেখাতে সংযোগ পাওয়া যাচ্ছে না।";return;}
+ host.textContent="Business Promotion বিজ্ঞাপন লোড হচ্ছে...";
+ try{
+  const result=await Promise.race([
+   db.rpc("public_list_paid_business_ads"),
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error("প্রচার বিজ্ঞাপন লোড করতে সময় বেশি লাগছে।")),15000))
+  ]);
+  if(result.error)throw result.error;
+  const rows=Array.isArray(result.data)?result.data:[];
+  host.replaceChildren();
+  if(!rows.length){
+   host.className="product-empty";
+   host.textContent="এখনো কোনো অনুমোদিত Business Promotion বিজ্ঞাপন নেই।";
+   return;
+  }
+  host.className="product-grid";
+  rows.forEach(ad=>{
+   const card=document.createElement("article");
+   card.className="product-card";
+   if(ad.image_url){
+    const image=document.createElement("img");
+    image.src=ad.image_url;image.alt=ad.business_name||"Business Promotion";
+    image.loading="lazy";image.decoding="async";
+    image.style.cssText="width:100%;height:170px;object-fit:cover;background:#f5f7fa";
+    image.onerror=()=>image.remove();
+    card.appendChild(image);
+   }
+   const info=document.createElement("div");info.className="product-info";
+   const business=document.createElement("p");business.className="product-category";business.textContent=ad.business_name||"ব্যবসা";
+   const title=document.createElement("h3");title.textContent=ad.title||"Business Promotion";
+   const description=document.createElement("p");description.textContent=ad.description||"";
+   info.append(business,title,description);
+   if(ad.target_url){
+    try{
+     const url=new URL(ad.target_url,location.origin);
+     if(url.protocol==="https:"||url.protocol==="http:"){
+      const link=document.createElement("a");
+      link.href=url.href;link.target="_blank";link.rel="noopener noreferrer";
+      link.textContent="বিস্তারিত দেখুন";
+      link.style.cssText="display:block;text-align:center;background:#0875c9;color:white;text-decoration:none;padding:10px;border-radius:8px;margin-top:8px";
+      info.appendChild(link);
+     }
+    }catch(_){}
+   }
+   card.appendChild(info);host.appendChild(card);
+  });
+ }catch(error){
+  host.className="product-empty";host.replaceChildren();
+  const message=document.createElement("p");message.textContent="প্রচার বিজ্ঞাপন লোড হয়নি: "+String(error.message||"সংযোগ সমস্যা");
+  const retry=document.createElement("button");retry.type="button";retry.textContent="আবার চেষ্টা করুন";retry.onclick=loadFeaturedPromotions;
+  host.append(message,retry);
+ }
+}
+
 function renderClassifiedAds(query=""){
  const host=document.getElementById("classifiedAds");if(!host)return;
  const q=String(query||"").trim().toLowerCase();
