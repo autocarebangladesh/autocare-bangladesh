@@ -1408,6 +1408,8 @@ async function loadPublicProducts(){
 document.getElementById("search").addEventListener("input",e=>{selectedProductCategory="";document.querySelectorAll("#categoryButtons [data-category]").forEach(button=>{button.style.outline="none";button.setAttribute("aria-pressed","false");});renderPublicProducts(e.target.value);renderClassifiedAds(e.target.value);});
 
 window.addEventListener("load",async()=>{
+ // Start public listings immediately; the vehicle catalog must not block advertisements.
+ restoreCustomerWishlist();updateWishlistButton();loadPublicProducts();loadClassifiedAds();
  try{
   const catalogResult=await db.rpc("acb_get_public_vehicle_catalog");
   if(!catalogResult.error&&catalogResult.data&&typeof catalogResult.data==="object"){
@@ -1415,7 +1417,7 @@ window.addEventListener("load",async()=>{
    window.ACB_VEHICLE_TYPES=Object.keys(catalogResult.data);
   }
  }catch(error){console.warn("Using built-in vehicle catalog",error);}
- restoreCustomerWishlist();updateWishlistButton();loadPublicProducts();loadClassifiedAds();await refreshAccountBar();
+ await refreshAccountBar();
 });
 
 let classifiedCache=[];
@@ -1486,9 +1488,19 @@ function renderVehicleListings(){
 }
 async function loadClassifiedAds(query=""){
  const host=document.getElementById("classifiedAds");if(!host)return;
- const {data,error}=await db.rpc("public_list_classified_ads");
- if(error){host.textContent="বিজ্ঞাপন লোড হয়নি।";console.error(error);return;}
- classifiedCache=data||[];renderClassifiedAds(query);renderVehicleListings();
+ if(!db){host.textContent="বিজ্ঞাপন লোড করা যাচ্ছে না। পেজটি রিফ্রেশ করুন।";return;}
+ try{
+  const result=await Promise.race([
+   db.rpc("public_list_classified_ads"),
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error("Classified ads request timed out")),15000))
+  ]);
+  if(result.error)throw result.error;
+  classifiedCache=Array.isArray(result.data)?result.data:[];
+  renderClassifiedAds(query);renderVehicleListings();
+ }catch(error){
+  host.textContent="বিজ্ঞাপন লোড হয়নি। আবার চেষ্টা করুন।";
+  console.error("Classified ads load failed:",error);
+ }
 }
 function renderClassifiedAds(query=""){
  const host=document.getElementById("classifiedAds");if(!host)return;
