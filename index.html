@@ -939,6 +939,12 @@ function closeShopModal(){document.getElementById("shopModal").style.display="no
 async function loadSitePromotions(){
  const host=document.getElementById("sitePromotions");if(!host||!db)return;
  const {data,error}=await db.rpc("public_list_site_promotions");host.replaceChildren();
+ const bannerResult=await db.from("site_assets").select("asset_key,image_url").in("asset_key",["promo-banner-1","promo-banner-2"]);
+ (bannerResult.data||[]).filter(x=>x.image_url).forEach(asset=>{
+  const card=document.createElement("article");card.className="product-card";
+  const img=document.createElement("img");img.src=asset.image_url;img.alt="AutoCare Promotion";img.loading="lazy";
+  const info=document.createElement("div");info.className="product-info";const title=document.createElement("h3");title.textContent=asset.asset_key==="promo-banner-1"?"বিশেষ অফার":"ব্যবসায়িক প্রচার";info.appendChild(title);card.append(img,info);host.appendChild(card);
+ });
  if(error||!data||!data.length){const e=document.createElement("div");e.className="product-empty";e.textContent="এখনো কোনো চলমান অফার নেই।";host.appendChild(e);return;}
  data.forEach(p=>{
   const card=document.createElement("article");card.className="product-card";
