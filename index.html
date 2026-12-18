@@ -311,16 +311,6 @@ footer{background:#30145f!important}
 .acb-filter-fields{position:absolute;right:0;top:calc(100% + 7px);z-index:25;width:min(285px,82vw);padding:12px;background:#fff;border:1px solid var(--acb-line);border-radius:13px;box-shadow:0 12px 32px #28134422;display:grid;gap:7px}
 .acb-filter-fields input[type=number]{width:100%;margin:0;padding:10px!important}
 .acb-filter-fields label{display:flex;align-items:center;gap:8px;padding:8px;background:#faf8ff;border-radius:8px;font-size:12px}
-.acb-smart-finder{margin:12px 0 14px;padding:15px;border:1px solid #dfd3f1;border-radius:15px;background:linear-gradient(135deg,#fbf8ff,#f1eaff)}
-.acb-smart-finder-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.acb-smart-finder-head>span{font-size:27px}
-.acb-smart-finder h3{margin:0;color:#42206e;font-size:17px}
-.acb-smart-finder p{margin:4px 0 0;color:#6d607b;font-size:12px}
-.acb-smart-finder-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.acb-smart-finder-fields label{display:grid;gap:5px;color:#57466e;font-size:12px;font-weight:700}
-.acb-smart-finder-fields input{width:100%;min-width:0;padding:11px;border:1px solid #d8c9ed;border-radius:9px;background:#fff;font-size:14px}
-.acb-smart-finder-fields button{grid-column:1/-1;background:#6735a5;color:#fff;border:0;border-radius:9px;padding:12px;font-weight:700}
-.acb-finder-reset{margin-top:8px;background:transparent;border:0;color:#6735a5;font-weight:700;padding:5px 0}
 .acb-smart-finder>small{display:block;color:#776b83;font-size:10px;margin-top:5px}
 @media(max-width:380px){.acb-smart-finder-fields{grid-template-columns:1fr}}
 .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}
@@ -568,16 +558,7 @@ body{background:#faf9fc;color:#33204f;padding-bottom:86px}
 
 
 <h2>সাম্প্রতিক পণ্য</h2>
-<section class="acb-smart-finder" aria-label="Smart Parts Finder">
- <div class="acb-smart-finder-head"><span>🚘</span><div><h3>Smart Parts Finder</h3><p>আপনার গাড়ি বা বাইকের Brand ও Model দিয়ে উপযোগী পার্টস খুঁজুন</p></div></div>
- <div class="acb-smart-finder-fields">
-  <label>গাড়ি / বাইকের Brand<input id="acbFinderBrand" type="text" placeholder="যেমন Toyota, Honda, Yamaha"></label>
-  <label>Model<input id="acbFinderModel" type="text" placeholder="যেমন Axio, Vezel, FZ"></label>
-  <button type="button" onclick="acbSmartPartsSearch()">উপযোগী পার্টস খুঁজুন</button>
- </div>
- <button class="acb-finder-reset" type="button" onclick="acbResetPartsFinder()">সব পণ্য দেখুন</button>
- <small>ফলাফল প্রকাশিত পণ্যের গাড়ির Brand/Model ও বিবরণ থেকে দেখানো হবে।</small>
-</section>
+
 <div class="product-toolbar">
  <button id="wishlistToggle" type="button" style="background:#a33b63" onclick="toggleWishlistView()">♥ পছন্দের পণ্য (০)</button>
  <select id="productSort" aria-label="পণ্য সাজান" onchange="renderPublicProducts(document.getElementById('search').value)"><option value="newest">সাম্প্রতিক পণ্য</option><option value="price_asc">দাম: কম থেকে বেশি</option><option value="price_desc">দাম: বেশি থেকে কম</option><option value="name">নাম অনুযায়ী</option></select>
@@ -917,23 +898,8 @@ function openSupportForm(){document.getElementById("supportFeedback").textConten
 async function submitSupportTicket(){const msg=document.getElementById("supportFeedback");try{const {data:{user}}=await db.auth.getUser();if(!user){msg.textContent="সহায়তার অনুরোধ পাঠাতে Customer Login করুন।";return;}const subject=document.getElementById("supportSubject").value.trim(),message=document.getElementById("supportMessage").value.trim();if(!subject||subject.length>160){msg.textContent="বিষয়ের শিরোনাম ১–১৬০ অক্ষরের মধ্যে লিখুন।";return;}if(!message||message.length>4000){msg.textContent="সমস্যার বিবরণ ১–৪০০০ অক্ষরের মধ্যে লিখুন।";return;}const {error}=await db.from("acb_support_tickets").insert({customer_id:user.id,category:document.getElementById("supportCategory").value,subject,message});if(error)throw error;msg.textContent="আপনার অনুরোধ জমা হয়েছে। Support টিম উত্তর দিলে স্ট্যাটাস আপডেট হবে।";document.getElementById("supportSubject").value="";document.getElementById("supportMessage").value="";}catch(e){msg.textContent=e.message||"অনুরোধ জমা হয়নি।";}}
 function closeProductDetails(){document.getElementById("productDetailsModal").style.display="none";}
 async function loadCustomerOrders(){const host=document.getElementById("customerOrdersList");host.textContent="অর্ডার লোড হচ্ছে...";try{const {data,error}=await db.rpc("customer_list_my_orders");if(error)throw error;host.replaceChildren();if(!data||!data.length){host.textContent="আপনার কোনো অর্ডার পাওয়া যায়নি।";return;}data.forEach(o=>{const card=document.createElement("div");card.style.cssText="padding:12px;margin:8px 0;border:1px solid #dce4ed;border-radius:9px";const title=document.createElement("b");title.textContent="অর্ডার: "+o.order_id;const status=document.createElement("p");status.textContent="অর্ডার: "+(o.order_status||"Pending")+" | ডেলিভারি: "+(o.delivery_status||"অপেক্ষমাণ")+" | পেমেন্ট: "+(o.payment_status||"অপেক্ষমাণ");const date=document.createElement("small");date.textContent=new Date(o.created_at).toLocaleString("bn-BD");card.append(title,status,date);host.append(card);});}catch(e){host.textContent=e.message||"অর্ডার লোড হয়নি।";}}
-function acbSmartPartsSearch(){
- const brand=(document.getElementById("acbFinderBrand")?.value||"").trim();
- const model=(document.getElementById("acbFinderModel")?.value||"").trim();
- const query=[brand,model].filter(Boolean).join(" ");
- if(!query){alert("গাড়ি বা বাইকের Brand অথবা Model লিখুন।");return;}
- const search=document.getElementById("search");
- if(search)search.value=query;
- selectedProductCategory="";
- document.querySelectorAll("#categoryButtons [data-category]").forEach(button=>{button.style.outline="none";button.setAttribute("aria-pressed","false");});
- renderPublicProducts(query);
- document.getElementById("publicProducts")?.scrollIntoView({behavior:"smooth",block:"start"});
-}
-function acbResetPartsFinder(){
- ["acbFinderBrand","acbFinderModel"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
- const search=document.getElementById("search");if(search)search.value="";
- selectedProductCategory="";renderPublicProducts("");
-}
+
+
 function renderPublicProducts(query=""){
  const host=document.getElementById("publicProducts");
  const q=query.trim().toLowerCase();
