@@ -1261,7 +1261,60 @@ async function submitSellerProduct(){
  document.getElementById("sellerCommissionTerms").checked=false;
  loadSellerWorkspace();
 }
-function renderRoleDashboardMenu(role){
+function ensureSellerProductEditor(){
+ if(document.getElementById("sellerProductEditModal"))return;
+ const modal=document.createElement("div");modal.id="sellerProductEditModal";modal.className="modal";
+ modal.innerHTML='<div class="modal-box" style="max-height:92vh;overflow:auto"><h2>✏️ পণ্য Edit করুন</h2><p style="font-size:13px;color:#65758a">আপনার নিজের পণ্যের তথ্য, দাম, Stock ও ছবি পরিবর্তন করুন। অন্য Seller-এর পণ্য পরিবর্তন করা যাবে না।</p><input id="editSellerProductId" type="hidden"><label>পণ্যের নাম<input id="editSellerProductName" maxlength="180" placeholder="পণ্যের নাম"></label><label>ক্যাটাগরি<select id="editSellerProductCategory" style="width:100%;padding:12px;margin:8px 0"><option value="Engine Oil">ইঞ্জিন অয়েল</option><option value="Bike Parts">বাইক পার্টস</option><option value="Bike Accessories">বাইক এক্সেসরিজ</option><option value="Car Parts">কার পার্টস</option><option value="Car Accessories">কার এক্সেসরিজ</option><option value="Car Care Products">কার কেয়ার প্রোডাক্টস</option><option value="Tyre">টায়ার ও টিউব</option><option value="Battery">ব্যাটারি</option><option value="Tools & Garage Equipment">টুলস ও গ্যারেজ ইকুইপমেন্ট</option><option value="Garage">গ্যারেজ</option><option value="Other">অন্যান্য</option></select></label><label>ব্র্যান্ড<input id="editSellerProductBrand" placeholder="ব্র্যান্ড"></label><label>সাব-ক্যাটাগরি<input id="editSellerProductSubcategory" placeholder="সাব-ক্যাটাগরি"></label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label>গাড়ি/বাইকের ব্র্যান্ড<input id="editSellerVehicleBrand" placeholder="ব্র্যান্ড"></label><label>মডেল<input id="editSellerVehicleModel" placeholder="মডেল"></label><label>Oil Grade<input id="editSellerOilGrade" placeholder="যেমন 20W-50"></label><label>Pack Size<input id="editSellerPackSize" placeholder="যেমন 4L"></label></div><label>মূল্য (৳)<input id="editSellerProductPrice" type="number" min="0.01" step="0.01"></label><label>Stock<input id="editSellerProductStock" type="number" min="0" step="1"></label><label>জেলা<input id="editSellerProductDistrict"></label><label>যোগাযোগের মোবাইল<input id="editSellerProductPhone" inputmode="tel"></label><label>পণ্যের অবস্থা<input id="editSellerProductCondition" placeholder="নতুন / ব্যবহৃত"></label><label>বিস্তারিত বিবরণ<textarea id="editSellerProductDescription" style="width:100%;min-height:95px;padding:12px"></textarea></label><div id="editSellerCurrentImage" style="margin:10px 0"></div><label>নতুন ছবি (ঐচ্ছিক)<input id="editSellerProductImage" type="file" accept="image/*"></label><p id="editSellerProductMessage" style="font-size:13px"></p><button id="editSellerProductSave" class="full" type="button" onclick="saveSellerProductEdits()">পরিবর্তন সংরক্ষণ করুন</button><button class="full close" type="button" onclick="closeSellerProductEditor()">বন্ধ করুন</button></div>';
+ modal.addEventListener("click",e=>{if(e.target===modal)closeSellerProductEditor();});
+ document.body.appendChild(modal);
+}
+function closeSellerProductEditor(){const m=document.getElementById("sellerProductEditModal");if(m)m.style.display="none";}
+async function openSellerProductEditor(productId){
+ ensureSellerProductEditor();
+ const msg=document.getElementById("editSellerProductMessage");msg.textContent="পণ্যের তথ্য আনা হচ্ছে...";
+ const modal=document.getElementById("sellerProductEditModal");modal.style.display="flex";
+ document.getElementById("editSellerProductSave").disabled=true;
+ const {data,error}=await db.rpc("seller_get_my_product_for_edit",{p_product_id:productId});
+ if(error||!data||!data.length){msg.textContent="পণ্যের তথ্য আনা যায়নি: "+(error?.message||"পণ্য পাওয়া যায়নি");return;}
+ const p=data[0],set=(id,v)=>{document.getElementById(id).value=v??"";};
+ set("editSellerProductId",p.product_id);set("editSellerProductName",p.product_name);set("editSellerProductCategory",p.category);set("editSellerProductBrand",p.brand);set("editSellerProductSubcategory",p.subcategory);set("editSellerVehicleBrand",p.vehicle_brand);set("editSellerVehicleModel",p.vehicle_model);set("editSellerOilGrade",p.oil_grade);set("editSellerPackSize",p.pack_size);set("editSellerProductPrice",p.price);set("editSellerProductStock",p.stock);set("editSellerProductDistrict",p.district);set("editSellerProductPhone",p.contact_phone);set("editSellerProductCondition",p.condition_label);set("editSellerProductDescription",p.description);
+ document.getElementById("editSellerProductImage").value="";
+ const image=document.getElementById("editSellerCurrentImage");image.replaceChildren();
+ if(p.image_url){const img=document.createElement("img");img.src=p.image_url;img.alt="বর্তমান পণ্যের ছবি";img.style.cssText="max-width:120px;max-height:100px;object-fit:contain;border:1px solid #ddd;border-radius:8px";image.append(img);}
+ image.dataset.url=p.image_url||"";
+ msg.textContent="তথ্য পরিবর্তন করে সংরক্ষণ করুন। নতুন ছবি না দিলে আগের ছবিই থাকবে।";
+ document.getElementById("editSellerProductSave").disabled=false;
+}
+async function saveSellerProductEdits(){
+ const val=id=>document.getElementById(id).value.trim(),num=id=>Number(document.getElementById(id).value);
+ const msg=document.getElementById("editSellerProductMessage"),btn=document.getElementById("editSellerProductSave");
+ const productId=val("editSellerProductId"),name=val("editSellerProductName"),category=val("editSellerProductCategory"),price=num("editSellerProductPrice"),stock=num("editSellerProductStock");
+ const description=val("editSellerProductDescription"),district=val("editSellerProductDistrict"),phone=val("editSellerProductPhone");
+ const file=document.getElementById("editSellerProductImage").files[0];
+ if(!productId||!name||!category||!Number.isFinite(price)||price<=0||!Number.isInteger(stock)||stock<0||!description||!district||!phone){msg.textContent="সব প্রয়োজনীয় তথ্য সঠিকভাবে পূরণ করুন।";return;}
+ if(file&&(!file.type.startsWith("image/")||file.size>5*1024*1024)){msg.textContent="ছবি ৫ MB-এর মধ্যে হতে হবে।";return;}
+ btn.disabled=true;msg.textContent="পরিবর্তন সংরক্ষণ হচ্ছে...";
+ let imageUrl=document.getElementById("editSellerCurrentImage").dataset.url||"";
+ const {data:{user},error:userError}=await db.auth.getUser();
+ if(userError||!user){msg.textContent="আবার Seller Login করুন।";btn.disabled=false;return;}
+ if(file){
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_"),path=user.id+"/"+Date.now()+"-"+safeName;
+  const {error:uploadError}=await db.storage.from("product-images").upload(path,file,{upsert:false,contentType:file.type});
+  if(uploadError){msg.textContent="নতুন ছবি আপলোড হয়নি: "+uploadError.message;btn.disabled=false;return;}
+  imageUrl=db.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+ }
+ const {error}=await db.rpc("seller_update_my_product_details",{
+  p_product_id:productId,p_name:name,p_category:category,p_price:price,p_stock:stock,p_description:description,
+  p_district:district,p_phone:phone,p_image_url:imageUrl,p_brand:val("editSellerProductBrand"),
+  p_subcategory:val("editSellerProductSubcategory"),p_vehicle_brand:val("editSellerVehicleBrand"),
+  p_vehicle_model:val("editSellerVehicleModel"),p_oil_grade:val("editSellerOilGrade"),
+  p_pack_size:val("editSellerPackSize"),p_condition_label:val("editSellerProductCondition")
+ });
+ if(error){msg.textContent="পণ্য আপডেট হয়নি: "+error.message;btn.disabled=false;return;}
+ msg.textContent="পণ্যের সব পরিবর্তন সফলভাবে সংরক্ষণ হয়েছে।";
+ closeSellerProductEditor();await loadSellerWorkspace();
+}
+\nfunction renderRoleDashboardMenu(role){
  const host=document.getElementById("roleDashboardMenuItems");if(!host)return;
  const item=(label,handler,style="")=>'<button class="full" style="margin:2px 0;text-align:left;'+style+'" onclick="'+handler+'">'+label+'</button>';
  let html="";
@@ -1384,11 +1437,9 @@ async function loadSellerWorkspace(){
    const title=document.createElement("b");title.textContent=p.product_name;
    const detail=document.createElement("p");detail.textContent="ক্যাটাগরি: "+p.category+" | মূল্য: ৳"+Number(p.price).toLocaleString("en-BD")+" | Stock: "+p.stock;
    const status=document.createElement("p");status.textContent=(p.is_active?"প্রকাশিত":"অনুমোদনের অপেক্ষায়")+" | "+(p.listing_type||"পণ্য")+" | "+(p.district||"");
-   const priceInput=document.createElement("input");priceInput.type="number";priceInput.min="0.01";priceInput.step="0.01";priceInput.value=Number(p.price||0);priceInput.placeholder="নতুন মূল্য";
-   const stockInput=document.createElement("input");stockInput.type="number";stockInput.min="0";stockInput.step="1";stockInput.value=Number(p.stock||0);stockInput.placeholder="নতুন Stock";
-   const save=document.createElement("button");save.className="full";save.textContent="মূল্য ও Stock আপডেট";
-   save.onclick=async()=>{const price=Number(priceInput.value),stock=Number(stockInput.value);if(!Number.isFinite(price)||price<=0||!Number.isInteger(stock)||stock<0){alert("সঠিক মূল্য ও Stock লিখুন।");return;}save.disabled=true;const x=await db.rpc("seller_update_my_product",{p_product_id:p.product_id,p_price:price,p_stock:stock});if(x.error){alert("আপডেট হয়নি: "+x.error.message);save.disabled=false;}else{alert("পণ্যের মূল্য ও Stock আপডেট হয়েছে।");loadSellerWorkspace();}};
-   card.append(title,detail,status,priceInput,stockInput,save);host.appendChild(card);
+   const edit=document.createElement("button");edit.className="full";edit.textContent="✏️ পণ্য Edit করুন";edit.style.cssText="margin-top:8px;background:#6422b8";
+   edit.onclick=()=>openSellerProductEditor(p.product_id);
+   card.append(title,detail,status,edit);host.appendChild(card);
   });
  }
  const orderTitle=document.createElement("h3");orderTitle.id="sellerOrdersSection";orderTitle.textContent="আমার পণ্যের অর্ডার";host.appendChild(orderTitle);
