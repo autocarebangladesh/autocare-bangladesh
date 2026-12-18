@@ -671,7 +671,7 @@ body{background:#faf9fc;color:#33204f;padding-bottom:86px}
 </section>
 <div class="modal" id="sellerProductModal"><div class="modal-box" style="max-height:90vh;overflow:auto">
 <h2>নতুন পণ্য জমা দিন</h2>
-<p style="font-size:13px;color:#555">শুধু অনুমোদিত Seller জমা দিতে পারবেন। Admin অনুমোদনের পর পণ্য প্রকাশ হবে।</p>
+<p style="font-size:13px;color:#555">শুধু সক্রিয় Seller অ্যাকাউন্ট থেকেই পণ্য যোগ করা যাবে। পণ্য যোগ করার সঙ্গে সঙ্গেই মার্কেটপ্লেসে প্রকাশ হবে—Admin-এর আগাম অনুমোদন লাগবে না। নিয়মভঙ্গ হলে Admin পরে পণ্য স্থগিত করতে পারবেন।</p>
 <input id="sellerProductName" placeholder="পণ্যের নাম">
 <label>ক্যাটাগরি<select id="sellerProductCategory" onchange="updateSellerProductOptions()" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><option value="">ক্যাটাগরি নির্বাচন করুন</option><option value="Engine Oil">ইঞ্জিন অয়েল</option><option value="Bike Parts">বাইক পার্টস</option><option value="Car Parts">কার পার্টস</option><option value="Tyre">টায়ার</option><option value="Garage">গ্যারেজ</option><option value="Other">অন্যান্য</option></select></label>
 <label>ব্র্যান্ড<select id="sellerProductBrand" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><option value="">ব্র্যান্ড নির্বাচন করুন</option></select></label>
@@ -1050,7 +1050,7 @@ async function submitSellerProduct(){
   p_vehicle_brand:vehicleBrand,p_vehicle_model:vehicleModel,p_oil_grade:oilGrade,p_pack_size:packSize
  });
  if(error){msg.textContent="পণ্য জমা হয়নি: "+error.message;return;}
- msg.textContent="পণ্য জমা হয়েছে। Super Admin অনুমোদনের পর মার্কেটপ্লেসে প্রকাশ হবে।";
+ msg.textContent="পণ্য সফলভাবে যোগ হয়েছে এবং এখনই মার্কেটপ্লেসে প্রকাশিত হয়েছে।";
  document.getElementById("sellerProductName").value="";
  document.getElementById("sellerProductCategory").value="";
  document.getElementById("sellerProductPrice").value="";
@@ -1177,13 +1177,13 @@ async function loadSellerWorkspace(){
  const productTitle=document.createElement("h3");productTitle.id="sellerProductsSection";productTitle.textContent="আমার পণ্য";
  host.appendChild(productTitle);
  if(!productsResult.data||!productsResult.data.length){
-  const empty=document.createElement("p");empty.textContent="আপনার কোনো পণ্য/বিজ্ঞাপন নেই। নতুন বিজ্ঞাপন জমা দিয়ে Admin অনুমোদনের অপেক্ষা করুন।";host.appendChild(empty);
+  const empty=document.createElement("p");empty.textContent="আপনার এখনো কোনো পণ্য নেই। “নতুন পণ্য যোগ” থেকে পণ্য যোগ করুন—সঙ্গে সঙ্গেই প্রকাশ হবে।";host.appendChild(empty);
  }else{
   productsResult.data.forEach(p=>{
    const card=document.createElement("article");card.style.cssText="background:white;border:1px solid #dce4ed;border-radius:8px;padding:10px;margin:8px 0";
    const title=document.createElement("b");title.textContent=p.product_name;
    const detail=document.createElement("p");detail.textContent="ক্যাটাগরি: "+p.category+" | মূল্য: ৳"+Number(p.price).toLocaleString("en-BD")+" | Stock: "+p.stock;
-   const status=document.createElement("p");status.textContent=(p.is_active?"প্রকাশিত":"অনুমোদনের অপেক্ষায়")+" | "+(p.listing_type||"পণ্য")+" | "+(p.district||"");
+   const status=document.createElement("p");status.textContent=(p.is_active?"প্রকাশিত":"Admin স্থগিত করেছেন")+" | "+(p.listing_type||"পণ্য")+" | "+(p.district||"");
    const priceInput=document.createElement("input");priceInput.type="number";priceInput.min="0.01";priceInput.step="0.01";priceInput.value=Number(p.price||0);priceInput.placeholder="নতুন মূল্য";
    const stockInput=document.createElement("input");stockInput.type="number";stockInput.min="0";stockInput.step="1";stockInput.value=Number(p.stock||0);stockInput.placeholder="নতুন Stock";
    const save=document.createElement("button");save.className="full";save.textContent="মূল্য ও Stock আপডেট";
