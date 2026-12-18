@@ -285,12 +285,12 @@ footer{background:linear-gradient(110deg,#31075d,#5b21b6)!important}
 
 <section style="margin:20px 0;background:#eaf3fb;padding:16px;border-radius:12px">
 <h2 style="margin:0 0 8px">AutoCare বিজ্ঞাপন মার্কেটপ্লেস</h2>
-<p style="text-align:center;font-size:14px">পণ্য বা সার্ভিসের বিজ্ঞাপন দিন। Admin অনুমোদনের পর সবাই দেখতে পাবেন।</p>
+<p style="text-align:center;font-size:14px">পণ্য বা সার্ভিসের বিজ্ঞাপন দিন। তথ্য ঠিক থাকলে সঙ্গে সঙ্গেই সবাই দেখতে পাবেন।</p>
 <button class="full" onclick="openAdForm()">＋ বিনামূল্যে বিজ্ঞাপন দিন</button>
 </section>
 <section style="background:#f0f5ff;padding:16px;border-radius:12px;margin:20px 0">
 <h2 style="margin:0 0 8px">📋 আমার বিজ্ঞাপন</h2>
-<p style="font-size:14px;text-align:center">আপনার জমা দেওয়া বিজ্ঞাপন ও অনুমোদনের অবস্থা দেখুন। প্রয়োজন হলে নিজের বিজ্ঞাপন প্রত্যাহার করতে পারবেন।</p>
+<p style="font-size:14px;text-align:center">আপনার প্রকাশিত বিজ্ঞাপন দেখুন, সম্পাদনা করুন বা প্রয়োজন হলে মুছে ফেলুন।</p>
 <button class="full" style="background:#345a8a" onclick="loadMyClassifiedAds()">আমার বিজ্ঞাপন দেখুন</button>
 <div id="myClassifiedAds" style="margin-top:12px"></div>
 </section>
@@ -315,7 +315,7 @@ footer{background:linear-gradient(110deg,#31075d,#5b21b6)!important}
 </section>
 <div class="modal" id="sellerProductModal"><div class="modal-box" style="max-height:90vh;overflow:auto">
 <h2>নতুন পণ্য জমা দিন</h2>
-<p style="font-size:13px;color:#555">শুধু অনুমোদিত Seller জমা দিতে পারবেন। Admin অনুমোদনের পর পণ্য প্রকাশ হবে।</p>
+<p style="font-size:13px;color:#555">সক্রিয় Seller অ্যাকাউন্ট থেকে পণ্য যোগ করলেই তা সঙ্গে সঙ্গে প্রকাশ হবে।</p>
 <input id="sellerProductName" placeholder="পণ্যের নাম">
 <input id="sellerProductCategory" placeholder="ক্যাটাগরি">
 <input id="sellerProductPrice" type="number" min="0.01" step="0.01" placeholder="বিক্রয় মূল্য (৳)">
@@ -344,7 +344,7 @@ footer{background:linear-gradient(110deg,#31075d,#5b21b6)!important}
 <div id="classifiedAds" class="product-grid"><div class="product-empty">বিজ্ঞাপন লোড হচ্ছে...</div></div>
 <div class="modal" id="adModal"><div class="modal-box" style="max-height:90vh;overflow:auto">
 <h2>নতুন বিজ্ঞাপন দিন</h2>
-<p style="font-size:13px;color:#555">Customer, Seller অথবা Garage অ্যাকাউন্টে লগইন থাকতে হবে। গাড়ি/বাইকের বিজ্ঞাপন Admin অনুমোদনের পর প্রকাশ হবে।</p>
+<p style="font-size:13px;color:#555">Customer, Seller অথবা Garage অ্যাকাউন্টে লগইন করে বিজ্ঞাপন দিন। তথ্য ঠিক থাকলে সঙ্গে সঙ্গেই প্রকাশ হবে।</p>
 <input id="adName" placeholder="পণ্য / সেবার নাম">
 <input id="adCategory" placeholder="ক্যাটাগরি (যেমন বাইক পার্টস, ইঞ্জিন অয়েল)">
 <input id="adPrice" type="number" min="0" placeholder="দাম (৳)">
@@ -612,7 +612,7 @@ async function submitSellerProduct(){
   p_description:description,p_district:district,p_phone:phone,p_image_url:imageUrl
  });
  if(error){msg.textContent="পণ্য জমা হয়নি: "+error.message;return;}
- msg.textContent="পণ্য জমা হয়েছে। Super Admin অনুমোদনের পর মার্কেটপ্লেসে প্রকাশ হবে।";
+ msg.textContent="পণ্য প্রকাশ করা হয়েছে। ক্রেতারা এখনই দেখতে ও অর্ডার করতে পারবেন।";
  document.getElementById("sellerProductName").value="";
  document.getElementById("sellerProductCategory").value="";
  document.getElementById("sellerProductPrice").value="";
@@ -701,13 +701,13 @@ async function loadSellerWorkspace(){
  const productTitle=document.createElement("h3");productTitle.id="sellerProductsSection";productTitle.textContent="আমার পণ্য";
  host.appendChild(productTitle);
  if(!productsResult.data||!productsResult.data.length){
-  const empty=document.createElement("p");empty.textContent="আপনার কোনো পণ্য/বিজ্ঞাপন নেই। নতুন বিজ্ঞাপন জমা দিয়ে Admin অনুমোদনের অপেক্ষা করুন।";host.appendChild(empty);
+  const empty=document.createElement("p");empty.textContent="আপনার কোনো পণ্য/বিজ্ঞাপন নেই। নতুন পণ্য যোগ করলে তা সঙ্গে সঙ্গেই প্রকাশ হবে।";host.appendChild(empty);
  }else{
   productsResult.data.forEach(p=>{
    const card=document.createElement("article");card.style.cssText="background:white;border:1px solid #dce4ed;border-radius:8px;padding:10px;margin:8px 0";
    const title=document.createElement("b");title.textContent=p.product_name;
    const detail=document.createElement("p");detail.textContent="ক্যাটাগরি: "+p.category+" | মূল্য: ৳"+Number(p.price).toLocaleString("en-BD")+" | Stock: "+p.stock;
-   const status=document.createElement("p");status.textContent=(p.is_active?"প্রকাশিত":"অনুমোদনের অপেক্ষায়")+" | "+(p.listing_type||"পণ্য")+" | "+(p.district||"");
+   const status=document.createElement("p");status.textContent=(p.is_active?"প্রকাশিত":"নিষ্ক্রিয়")+" | "+(p.listing_type||"পণ্য")+" | "+(p.district||"");
    const priceInput=document.createElement("input");priceInput.type="number";priceInput.min="0.01";priceInput.step="0.01";priceInput.value=Number(p.price||0);priceInput.placeholder="নতুন মূল্য";
    const stockInput=document.createElement("input");stockInput.type="number";stockInput.min="0";stockInput.step="1";stockInput.value=Number(p.stock||0);stockInput.placeholder="নতুন Stock";
    const save=document.createElement("button");save.className="full";save.textContent="মূল্য ও Stock আপডেট";
@@ -1152,7 +1152,7 @@ async function submitClassifiedAd(){
  }
  const {error}=await db.rpc("acb_create_classified_ad_v2",{p_name:vals.name,p_category:vals.category,p_price:vals.price,p_condition:vals.condition,p_district:vals.district,p_phone:vals.phone,p_description:vals.description,p_listing_type:vals.type,p_image_url:imageUrl});
  if(error){msg.textContent="বিজ্ঞাপন জমা হয়নি: "+error.message;return;}
- msg.textContent="বিজ্ঞাপন জমা হয়েছে। Super Admin অনুমোদনের পর প্রকাশ হবে।";
+ msg.textContent="বিজ্ঞাপন প্রকাশ করা হয়েছে। সবাই এখনই দেখতে পারবেন।";
  document.getElementById("adImage").value="";
  await loadClassifiedAds(document.getElementById("search").value);
  await loadMyClassifiedAds();
@@ -1293,7 +1293,7 @@ async function submitGarageApplication(){
  message.innerText="Garage আবেদন জমা হচ্ছে...";
  const {error:applyError}=await db.rpc("acb_submit_garage_application_v2",{p_garage_name:garage,p_owner_name:owner,p_phone:phone,p_district:district,p_address:address});
  if(applyError){message.innerText="আবেদন জমা হয়নি: "+applyError.message;return;}
- message.innerText="Garage আবেদন সফলভাবে জমা হয়েছে। Admin অনুমোদনের অপেক্ষায় থাকুন। Status: pending";
+ message.innerText="আপনার Garage অ্যাকাউন্ট চালু হয়েছে। এখনই গ্যারেজের সার্ভিস ও বুকিং নিতে পারবেন।";
 }
 
 function openSellerRegister(){document.getElementById("sellerModal").style.display="flex";document.getElementById("sellerMessage").innerText="";}
@@ -1318,7 +1318,7 @@ async function submitSellerApplication(){
  message.innerText="Seller আবেদন জমা হচ্ছে...";
  const {error:applyError}=await db.rpc("acb_submit_seller_application_v2",{p_shop_name:shop,p_owner_name:owner,p_phone:phone,p_district:district,p_address:address});
  if(applyError){message.innerText="আবেদন জমা হয়নি: "+applyError.message;return;}
- message.innerText="Seller আবেদন সফলভাবে জমা হয়েছে। Admin অনুমোদনের অপেক্ষায় থাকুন। Status: pending";
+ message.innerText="আপনার Seller অ্যাকাউন্ট চালু হয়েছে। এখনই দোকান ও পণ্য যোগ করতে পারবেন।";
 }
 
 async function login() {
