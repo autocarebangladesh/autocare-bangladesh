@@ -444,7 +444,6 @@ footer{background:#30145f!important}
 <div class='acb-header-actions'><button id='guestLoginBtn' type='button' onclick='openLogin("customer")'>লগইন / প্রোফাইল</button><button id='installAppBtn' type='button' style='display:none;background:#16834a'>অ্যাপ ইনস্টল</button></div>
 </header>
 
-<div id="acbHeroSearchSlot" class="acb-hero-search-slot acb-home-search"></div>
 <section class="acb-quick-categories" aria-label="প্রধান ক্যাটাগরি">
  <button type="button" data-category="বাইক পার্টস"><span>🏍️</span><b>বাইক পার্টস</b></button>
  <button type="button" data-category="গাড়ির পার্টস"><span>🚘</span><b>কার পার্টস</b></button>
@@ -452,6 +451,16 @@ footer{background:#30145f!important}
  <button type="button" data-category="টায়ার ও ব্যাটারি"><span>🛞</span><b>টায়ার</b></button>
  <button type="button" data-category="গ্যারেজ সার্ভিস" aria-label="গ্যারেজ সার্ভিস"><span class="acb-garage-logo" aria-hidden="true"><svg viewBox="0 0 96 64" role="img" xmlns="http://www.w3.org/2000/svg"><path d="M9 29 48 7l39 22v28H9z" fill="#f4edff" stroke="#6422b8" stroke-width="4" stroke-linejoin="round"/><path d="M19 30 48 14l29 16" fill="none" stroke="#9b5de5" stroke-width="3"/><path d="M22 34h52v23H22z" fill="#fff" stroke="#6422b8" stroke-width="3"/><path d="M29 39h38v18H29z" fill="#e7d7ff"/><path d="M35 57V43h26v14" fill="none" stroke="#6422b8" stroke-width="2"/><path d="M10 14 15 8l8 4-3 8-8 1z" fill="#f4b942" stroke="#6422b8" stroke-width="2"/><path d="m77 8 7-5 7 7-5 7-8-2z" fill="#f4b942" stroke="#6422b8" stroke-width="2"/><path d="M38 49h20" stroke="#6422b8" stroke-width="2" stroke-linecap="round"/></svg></span><b>গ্যারেজ</b></button>
  <button type="button" data-category="টুলস ও এক্সেসরিজ"><span>🧰</span><b>অন্যান্য</b></button>
+</section>
+<section class="acb-showcase" aria-label="AutoCare Bangladesh পরিচিতি">
+ <div class="acb-showcase-content">
+  <span class="acb-showcase-tag">AUTOCARE BANGLADESH</span>
+  <h2>গাড়ি ও বাইকের<br><em>সব পার্টস</em></h2>
+  <p>সেরা পণ্য খুঁজুন, সহজে অর্ডার করুন</p>
+  <button type="button" onclick="document.getElementById('search')?.focus()">পণ্য দেখুন →</button>
+  <div id="acbHeroSearchSlot" class="acb-hero-search-slot acb-home-search"></div>
+ </div>
+ <div class="acb-showcase-shade"></div>
 </section>
 <div id="accountProfileModal" role="dialog" aria-modal="true" aria-label="আমার Profile" style="display:none;position:fixed;inset:0;z-index:3000;background:#061a3180;align-items:center;justify-content:center;padding:18px"><div style="width:min(100%,430px);background:#fff;border-radius:16px;padding:20px;box-shadow:0 15px 45px #0004"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">👤 আমার Profile</h2><button type="button" onclick="closeAccountProfile()">✕</button></div><div id="accountProfileContent" style="margin-top:12px"></div><button class="full" type="button" onclick="closeAccountProfile()">বন্ধ করুন</button></div></div>
 <section id="accountBar" style="display:none;max-width:900px;margin:12px auto;padding:10px 16px;background:#eaf3fb;border:1px solid #cbdced;border-radius:10px;align-items:center;justify-content:space-between;gap:10px">
