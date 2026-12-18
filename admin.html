@@ -106,7 +106,7 @@ async function loadMarketingControls(){
   const detail=document.createElement("p");detail.textContent=p.description||"";
   const toggle=document.createElement("button");toggle.textContent=p.active?"বন্ধ করুন":"চালু করুন";toggle.style.marginRight="6px";toggle.onclick=async()=>{const x=await db.from("site_promotions").update({active:!p.active,updated_at:new Date().toISOString(),updated_by:user.id}).eq("id",p.id);if(x.error)alert(x.error.message);else loadMarketingControls();};
   const del=document.createElement("button");del.textContent="মুছুন";del.style.background="#a33";del.onclick=async()=>{if(!confirm("এই অফারটি মুছে ফেলবেন?"))return;const x=await db.from("site_promotions").delete().eq("id",p.id);if(x.error)alert(x.error.message);else loadMarketingControls();};
-  row.append(label,detail,toggle,del);host.appendChild(row);
+  const edit=document.createElement("button");edit.textContent="Edit";edit.style.marginRight="6px";edit.onclick=async()=>{const nextTitle=prompt("অফারের শিরোনাম",p.title);if(nextTitle===null)return;const nextDesc=prompt("অফারের বিবরণ",p.description||"");if(nextDesc===null)return;const nextImage=prompt("ব্যানার URL",p.image_url||"");if(nextImage===null)return;const nextLink=prompt("বিস্তারিত Link",p.target_url||"");if(nextLink===null)return;const x=await db.from("site_promotions").update({title:nextTitle.trim(),description:nextDesc.trim(),image_url:nextImage.trim(),target_url:nextLink.trim(),updated_at:new Date().toISOString(),updated_by:user.id}).eq("id",p.id);if(x.error)alert("অফার আপডেট হয়নি: "+x.error.message);else loadMarketingControls();};row.append(label,detail,edit,toggle,del);host.appendChild(row);
  });
  heading("📣 Paid Business Ads / Featured Car-Bike Ads");
  const ads=await db.rpc("admin_list_paid_ad_requests");
