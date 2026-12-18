@@ -1377,13 +1377,28 @@ async function submitClassifiedAd(){
  await loadClassifiedAds(document.getElementById("search").value);
  await loadMyClassifiedAds();
 }
+
+async function editMyClassifiedAd(ad){
+ const name=prompt("বিজ্ঞাপনের নাম",ad.name||"");if(name===null)return;
+ const category=prompt("ক্যাটাগরি",ad.category||"");if(category===null)return;
+ const priceText=prompt("দাম (৳)",String(ad.price??""));if(priceText===null)return;
+ const district=prompt("জেলা / এলাকা",ad.district||"");if(district===null)return;
+ const phone=prompt("যোগাযোগের মোবাইল নম্বর","");if(phone===null)return;
+ const condition=prompt("পণ্যের অবস্থা (নতুন/ব্যবহৃত)","নতুন");if(condition===null)return;
+ const description=prompt("বিস্তারিত বিবরণ","");if(description===null)return;
+ const price=Number(priceText);if(!name.trim()||!category.trim()||!Number.isFinite(price)||price<0||!district.trim()||!phone.trim()||!description.trim()){alert("সব তথ্য সঠিকভাবে পূরণ করুন।");return;}
+ const result=await db.rpc("acb_update_my_classified_ad",{p_id:ad.id,p_name:name.trim(),p_category:category.trim(),p_price:price,p_condition:condition.trim(),p_district:district.trim(),p_phone:phone.trim(),p_description:description.trim()});
+ if(result.error){alert("আপডেট হয়নি: "+result.error.message);return;}
+ alert("বিজ্ঞাপন আপডেট হয়েছে। পুনরায় Admin অনুমোদনের পর প্রকাশ হবে।");
+ await loadClassifiedAds(document.getElementById("search").value);await loadMyClassifiedAds();
+}
 async function loadMyClassifiedAds(){
  const host=document.getElementById("myClassifiedAds");
  host.textContent="আপনার বিজ্ঞাপন আনা হচ্ছে...";
  const {data:{user},error:userError}=await db.auth.getUser();
  if(userError||!user){host.textContent="আগে Login করুন।";return;}
  const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",user.id).maybeSingle();
- if(profileError||!profile||profile.archived_at||!["seller","garage"].includes(profile.role)){host.textContent="সক্রিয় Customer, Seller অথবা Garage অ্যাকাউন্ট প্রয়োজন।";return;}
+ if(profileError||!profile||profile.archived_at||!["customer","seller","garage"].includes(profile.role)){host.textContent="সক্রিয় Customer, Seller অথবা Garage অ্যাকাউন্ট প্রয়োজন।";return;}
  const {data,error}=await db.rpc("acb_list_my_classified_ads");
  if(error){host.textContent="বিজ্ঞাপন আনা যায়নি: "+error.message;return;}
  host.replaceChildren();
@@ -1394,6 +1409,7 @@ async function loadMyClassifiedAds(){
   const detail=document.createElement("p");detail.textContent="ক্যাটাগরি: "+ad.category+" | এলাকা: "+ad.district+" | ধরন: "+ad.listing_type;
   const status=document.createElement("p");status.textContent=ad.active?"প্রকাশিত":"অনুমোদনের অপেক্ষায়";
   card.append(title,detail,status);
+  const edit=document.createElement("button");edit.textContent="✏️ Edit করুন";edit.style.background="#5b2ca0";edit.onclick=()=>editMyClassifiedAd(ad);card.appendChild(edit);
   const btn=document.createElement("button");btn.textContent="বিজ্ঞাপন প্রত্যাহার";btn.style.background="#a33";
   btn.onclick=async()=>{if(!confirm("এই বিজ্ঞাপনটি প্রত্যাহার করবেন?"))return;btn.disabled=true;const x=await db.rpc("acb_withdraw_my_classified_ad",{p_id:ad.id});if(x.error){alert("প্রত্যাহার হয়নি: "+x.error.message);btn.disabled=false;}else loadMyClassifiedAds();};
   card.appendChild(btn);host.appendChild(card);
