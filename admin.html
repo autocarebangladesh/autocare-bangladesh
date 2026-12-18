@@ -127,7 +127,7 @@ async function loadMarketingControls(){
  const packages=await db.from("acb_ad_packages").select("id,ad_type,name,price,duration_days,active,sort_order").order("ad_type").order("sort_order");
  if(packages.error){const e=document.createElement("p");e.textContent="Package তালিকা পাওয়া যায়নি: "+packages.error.message;host.appendChild(e);}
  else (packages.data||[]).forEach(pkg=>{
-  const row=document.createElement("div");row.style.cssText="display:grid;grid-template-columns:1fr 90px 80px auto;gap:6px;align-items:center;padding:8px;border-bottom:1px solid #e5eaf0";
+  const row=document.createElement("div");row.style.cssText="display:grid;grid-template-columns:minmax(0,1fr) 90px 80px auto auto;gap:6px;align-items:center;padding:8px;border-bottom:1px solid #e5eaf0";
   const name=document.createElement("input");name.value=pkg.name;
   const price=document.createElement("input");price.type="number";price.min="0";price.value=pkg.price;
   const days=document.createElement("input");days.type="number";days.min="1";days.max="365";days.value=pkg.duration_days;
@@ -179,6 +179,7 @@ const MODULES={
  staff:{title:"Staff Admin Permissions",rpc:"admin_list_staff_permissions",cols:["user_id","can_manage_products","can_manage_orders","can_manage_delivery","can_manage_payments","active","archived_at"]}
 };
 async function loadModule(key){
+ const marketingPanel=document.getElementById("marketingPanel");if(marketingPanel)marketingPanel.style.display="none";
  const cfg=MODULES[key];if(!cfg){document.getElementById("message").textContent="এই মডিউলটি পাওয়া যায়নি।";return;}
  const panel=document.getElementById("modulePanel"),result=document.getElementById("moduleResult");
  document.getElementById("moduleTitle").textContent=cfg.title;
@@ -595,7 +596,7 @@ if ("serviceWorker" in navigator) {
 
 async function loadWebsiteImages(){
  const panel=document.getElementById("modulePanel"),title=document.getElementById("moduleTitle"),result=document.getElementById("moduleResult");
- ["reportPanel","archivePanel","profilePanel","customerPanel","sellerPanel"].forEach(id=>{const p=document.getElementById(id);if(p)p.style.display="none";});
+ ["reportPanel","archivePanel","profilePanel","customerPanel","sellerPanel","marketingPanel"].forEach(id=>{const p=document.getElementById(id);if(p)p.style.display="none";});
  title.textContent="Website Design & Images";
  result.innerHTML='<p>এখান থেকে Hero Banner, Promotion Banner, লোগো ও ক্যাটাগরির ছবি পরিবর্তন করতে পারবেন। JPG, PNG বা WebP; সর্বোচ্চ ৫ MB। ছবি আপলোড করে সংরক্ষণ চাপুন।</p><div id="websiteAssetRows" style="display:grid;gap:14px"></div><p id="websiteAssetStatus" role="status" aria-live="polite"></p>';
  panel.style.display="block";panel.scrollIntoView({behavior:"smooth",block:"start"});
