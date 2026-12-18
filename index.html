@@ -1326,7 +1326,8 @@ async function saveSellerProductEdits(){
  msg.textContent="পণ্যের সব পরিবর্তন সফলভাবে সংরক্ষণ হয়েছে।";
  closeSellerProductEditor();await loadSellerWorkspace();
 }
-\nfunction renderRoleDashboardMenu(role){
+
+function renderRoleDashboardMenu(role){
  const host=document.getElementById("roleDashboardMenuItems");if(!host)return;
  const item=(label,handler,style="")=>'<button class="full" style="margin:2px 0;text-align:left;'+style+'" onclick="'+handler+'">'+label+'</button>';
  let html="";
