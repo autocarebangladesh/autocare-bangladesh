@@ -969,16 +969,28 @@ const SUPABASE_URL = "https://onhxgrhehktthnzjorhs.supabase.co";
 
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9uaHhncmhlaGt0dGhuempvcmhzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMjE5NDYsImV4cCI6MjExMjU5Nzk0Nn0.rLDUnF6C7bGaZ4-KEARYxstl8qNq3yNux16vNtU3pP0";
 
-if (window.supabase && window.supabase.createClient) {
-  try {
-    db = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_ANON_KEY,
-      { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage } }
-    );
-  } catch (error) {
-    console.error("Supabase connection error:", error);
+function acbCreateSupabaseClient(){
+  if(db)return true;
+  if(!window.supabase||!window.supabase.createClient)return false;
+  try{
+    db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage}});
+    return true;
+  }catch(error){console.error("Supabase connection error:",error);return false;}
+}
+async function acbEnsureSupabaseClient(){
+  if(acbCreateSupabaseClient())return true;
+  const sources=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","https://unpkg.com/@supabase/supabase-js@2"];
+  for(const src of sources){
+    try{
+      await new Promise((resolve,reject)=>{
+        const script=document.createElement("script");script.src=src;script.async=true;
+        script.onload=resolve;script.onerror=()=>{script.remove();reject(new Error("SDK load failed: "+src));};
+        document.head.appendChild(script);
+      });
+      if(acbCreateSupabaseClient())return true;
+    }catch(error){console.warn(error.message);}
   }
+  return false;
 }
 
 let publicProductCache=[];
@@ -1642,11 +1654,17 @@ async function sharePublicProduct(p){
 }
 
 async function loadPublicProducts(){
- const host=document.getElementById("publicProducts");
+ const host=document.getElementById("publicProducts");if(!host)return;
  if(!db){host.textContent="পণ্য দেখাতে সংযোগ পাওয়া যাচ্ছে না।";return;}
- let {data,error}=await db.rpc("public_list_marketplace_products_v3");if(error){const fallback=await db.rpc("public_list_marketplace_products_v2");data=fallback.data;error=fallback.error;}
- if(error){host.textContent="পণ্য লোড হয়নি। অনুগ্রহ করে পরে চেষ্টা করুন।";console.error(error);return;}
- publicProductCache=data||[];restoreCustomerCart();customerCart=customerCart.filter(item=>publicProductCache.some(p=>p.id===item.product_id&&Number(p.stock)>0));customerCart.forEach(item=>{const p=publicProductCache.find(x=>x.id===item.product_id);if(p)item.quantity=Math.min(item.quantity,Number(p.stock));});saveCustomerCart();renderCart();renderPublicProducts(document.getElementById("search").value);
+ try{
+  let {data,error}=await db.rpc("public_list_marketplace_products_v3");
+  if(error){const fallback=await db.rpc("public_list_marketplace_products_v2");data=fallback.data;error=fallback.error;}
+  if(error){host.textContent="পণ্য লোড হয়নি। অনুগ্রহ করে পরে চেষ্টা করুন।";console.error("Marketplace products RPC:",error);return;}
+  publicProductCache=Array.isArray(data)?data:[];restoreCustomerCart();
+  customerCart=customerCart.filter(item=>publicProductCache.some(p=>p.id===item.product_id&&Number(p.stock)>0));
+  customerCart.forEach(item=>{const p=publicProductCache.find(x=>x.id===item.product_id);if(p)item.quantity=Math.min(item.quantity,Number(p.stock));});
+  saveCustomerCart();renderCart();renderPublicProducts(document.getElementById("search").value);
+ }catch(error){host.textContent="পণ্য লোডে সমস্যা হয়েছে। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।";console.error("Marketplace products load failed:",error);}
 }
 
 // Keep the original searchable product input and move it into the hero on page load.
@@ -1659,6 +1677,18 @@ async function loadPublicProducts(){
 document.getElementById("search").addEventListener("input",e=>{selectedProductCategory="";document.querySelectorAll(".acb-quick-categories [data-category]").forEach(button=>button.setAttribute("aria-pressed","false"));renderPublicProducts(e.target.value);renderClassifiedAds(e.target.value);});
 
 window.addEventListener("load",async()=>{
+ const productsHost=document.getElementById("publicProducts");
+ const classifiedHost=document.getElementById("classifiedAds");
+ const businessHost=document.getElementById("publicPaidBusinessAds");
+ const connected=await acbEnsureSupabaseClient();
+ if(!connected){
+  if(productsHost)productsHost.textContent="সার্ভারের সঙ্গে সংযোগ হচ্ছে না। ইন্টারনেট চালু রেখে পেজটি আবার খুলুন।";
+  if(classifiedHost)classifiedHost.textContent="বিজ্ঞাপন আনতে সংযোগ পাওয়া যায়নি। আবার চেষ্টা করুন।";
+  if(businessHost)businessHost.textContent="প্রচারমূলক বিজ্ঞাপন আনতে সংযোগ পাওয়া যায়নি।";
+  return;
+ }
+ restoreCustomerWishlist();updateWishlistButton();
+ await Promise.allSettled([loadPublicProducts(),loadClassifiedAds(),loadPublicPaidBusinessAds(),refreshAccountBar()]);
  try{
   const catalogResult=await db.rpc("acb_get_public_vehicle_catalog");
   if(!catalogResult.error&&catalogResult.data&&typeof catalogResult.data==="object"){
@@ -1666,7 +1696,6 @@ window.addEventListener("load",async()=>{
    window.ACB_VEHICLE_TYPES=Object.keys(catalogResult.data);
   }
  }catch(error){console.warn("Using built-in vehicle catalog",error);}
- restoreCustomerWishlist();updateWishlistButton();loadPublicProducts();loadClassifiedAds();await refreshAccountBar();
 });
 
 let classifiedCache=[];
@@ -1738,9 +1767,12 @@ function renderVehicleListings(){
 }
 async function loadClassifiedAds(query=""){
  const host=document.getElementById("classifiedAds");if(!host)return;
- const {data,error}=await db.rpc("public_list_classified_ads");
- if(error){host.textContent="বিজ্ঞাপন লোড হয়নি।";console.error(error);return;}
- classifiedCache=data||[];renderClassifiedAds(query);renderVehicleListings();
+ if(!db){host.textContent="বিজ্ঞাপন আনতে সংযোগ পাওয়া যায়নি।";return;}
+ try{
+  const {data,error}=await db.rpc("public_list_classified_ads");
+  if(error){host.textContent="বিজ্ঞাপন লোড হয়নি। পরে আবার চেষ্টা করুন।";console.error("Classified ads RPC:",error);return;}
+  classifiedCache=Array.isArray(data)?data:[];renderClassifiedAds(query);renderVehicleListings();
+ }catch(error){host.textContent="বিজ্ঞাপন লোডে সমস্যা হয়েছে। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।";console.error("Classified ads load failed:",error);}
 }
 function renderClassifiedAds(query=""){
  const host=document.getElementById("classifiedAds");if(!host)return;
@@ -2473,13 +2505,15 @@ async function loadMyPaidAds(){
  data.forEach(r=>{const card=document.createElement("div");card.style.cssText="background:#f8f5ff;border:1px solid #e7def4;border-radius:10px;padding:11px;margin:8px 0";const b=document.createElement("b");b.textContent=(r.ad_type==="business"?"Business Ad":"Vehicle Featured")+" · ৳"+Number(r.amount).toLocaleString("en-BD");const p=document.createElement("p");p.textContent="অবস্থা: "+r.status+" · পেমেন্ট: "+r.payment_method+" · Ref: "+r.payment_reference;const d=document.createElement("small");d.textContent=r.expires_at?"মেয়াদ শেষ: "+new Date(r.expires_at).toLocaleString("bn-BD"):"অনুমোদনের অপেক্ষায়";card.append(b,p,d);host.append(card);});
 }
 async function loadPublicPaidBusinessAds(){
- const host=document.getElementById("publicPaidBusinessAds");if(!host||!db)return;
- const {data,error}=await db.rpc("public_list_paid_business_ads");
- if(error){host.textContent="প্রচারমূলক বিজ্ঞাপন এখন লোড করা যাচ্ছে না।";console.warn(error);return;}
- host.replaceChildren();if(!data?.length){const e=document.createElement("div");e.className="product-empty";e.textContent="এখনো কোনো অনুমোদিত Business Promotion নেই।";host.append(e);return;}
- data.forEach(ad=>{const card=document.createElement("article");card.className="product-card";if(ad.image_url){const img=document.createElement("img");img.src=ad.image_url;img.alt=ad.title;img.loading="lazy";card.append(img);}const info=document.createElement("div");info.className="product-info";const label=document.createElement("small");label.textContent="SPONSORED · "+(ad.package_name||"");const h=document.createElement("h3");h.textContent=ad.title;const business=document.createElement("b");business.textContent=ad.business_name||"Business";const desc=document.createElement("p");desc.textContent=ad.description||"";info.append(label,h,business,desc);if(ad.target_url){const link=document.createElement("a");link.href=ad.target_url;link.target="_blank";link.rel="noopener";link.textContent="বিস্তারিত দেখুন";info.append(link);}else{const call=document.createElement("a");call.href="tel:"+ad.contact_phone;call.textContent="যোগাযোগ করুন";info.append(call);}card.append(info);host.append(card);});
+ const host=document.getElementById("publicPaidBusinessAds");if(!host)return;
+ if(!db){host.textContent="প্রচারমূলক বিজ্ঞাপন আনতে সংযোগ পাওয়া যায়নি।";return;}
+ try{
+  const {data,error}=await db.rpc("public_list_paid_business_ads");
+  if(error){host.textContent="প্রচারমূলক বিজ্ঞাপন এখন লোড করা যাচ্ছে না।";console.warn("Paid business ads RPC:",error);return;}
+  host.replaceChildren();if(!Array.isArray(data)||!data.length){const e=document.createElement("div");e.className="product-empty";e.textContent="এখনো কোনো অনুমোদিত Business Promotion নেই।";host.append(e);return;}
+  data.forEach(ad=>{const card=document.createElement("article");card.className="product-card";if(ad.image_url){const img=document.createElement("img");img.src=ad.image_url;img.alt=ad.title;img.loading="lazy";card.append(img);}const info=document.createElement("div");info.className="product-info";const label=document.createElement("small");label.textContent="SPONSORED · "+(ad.package_name||"");const h=document.createElement("h3");h.textContent=ad.title;const business=document.createElement("b");business.textContent=ad.business_name||"Business";const desc=document.createElement("p");desc.textContent=ad.description||"";info.append(label,h,business,desc);if(ad.target_url){const link=document.createElement("a");link.href=ad.target_url;link.target="_blank";link.rel="noopener";link.textContent="বিস্তারিত দেখুন";info.append(link);}else{const call=document.createElement("a");call.href="tel:"+ad.contact_phone;call.textContent="যোগাযোগ করুন";info.append(call);}card.append(info);host.append(card);});
+ }catch(error){host.textContent="প্রচারমূলক বিজ্ঞাপন লোডে সমস্যা হয়েছে। পরে আবার চেষ্টা করুন।";console.error("Paid business ads load failed:",error);}
 }
-window.addEventListener("load",()=>{loadPublicPaidBusinessAds();});
 
 </script>
 
