@@ -1040,7 +1040,7 @@ async function loadMyClassifiedAds(){
  const {data:{user},error:userError}=await db.auth.getUser();
  if(userError||!user){host.textContent="আগে Login করুন।";return;}
  const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",user.id).maybeSingle();
- if(profileError||!profile||profile.archived_at||!["seller","garage"].includes(profile.role)){host.textContent="সক্রিয় Customer, Seller অথবা Garage অ্যাকাউন্ট প্রয়োজন।";return;}
+ if(profileError||!profile||profile.archived_at||!["customer","seller","garage"].includes(profile.role)){host.textContent="সক্রিয় Customer, Seller অথবা Garage অ্যাকাউন্ট প্রয়োজন।";return;}
  const {data,error}=await db.rpc("acb_list_my_classified_ads");
  if(error){host.textContent="বিজ্ঞাপন আনা যায়নি: "+error.message;return;}
  host.replaceChildren();
@@ -1051,8 +1051,8 @@ async function loadMyClassifiedAds(){
   const detail=document.createElement("p");detail.textContent="ক্যাটাগরি: "+ad.category+" | এলাকা: "+ad.district+" | ধরন: "+ad.listing_type;
   const status=document.createElement("p");status.textContent=ad.active?"প্রকাশিত":"অনুমোদনের অপেক্ষায়";
   card.append(title,detail,status);
-  const btn=document.createElement("button");btn.textContent="বিজ্ঞাপন প্রত্যাহার";btn.style.background="#a33";
-  btn.onclick=async()=>{if(!confirm("এই বিজ্ঞাপনটি প্রত্যাহার করবেন?"))return;btn.disabled=true;const x=await db.rpc("acb_withdraw_my_classified_ad",{p_id:ad.id});if(x.error){alert("প্রত্যাহার হয়নি: "+x.error.message);btn.disabled=false;}else loadMyClassifiedAds();};
+  const btn=document.createElement("button");btn.textContent="নিজের বিজ্ঞাপন মুছে ফেলুন";btn.style.background="#a33";
+  btn.onclick=async()=>{if(!confirm("আপনার বিজ্ঞাপনটি তালিকা থেকে সরিয়ে মুছে ফেলবেন? পরে Admin Archive থেকে ফিরিয়ে আনা যাবে না।"))return;btn.disabled=true;const x=await db.rpc("acb_withdraw_my_classified_ad",{p_id:ad.id});if(x.error){alert("প্রত্যাহার হয়নি: "+x.error.message);btn.disabled=false;}else{await loadMyClassifiedAds();await loadClassifiedAds(document.getElementById("search").value);}};
   card.appendChild(btn);host.appendChild(card);
  });
 }
@@ -1069,11 +1069,12 @@ async function refreshAccountBar(user=null){
  if(!user){bar.style.display="none";applyRoleSections("");return;}
  const {data:profile,error}=await db.from("profiles").select("role,archived_at").eq("id",user.id).maybeSingle();
  if(error){bar.style.display="none";document.getElementById("accountRoleLabel").textContent="অ্যাকাউন্ট যাচাই করা যাচ্ছে না";return;}
- if(!profile||profile.archived_at||!["seller","garage"].includes(profile.role)){
+ if(!profile||profile.archived_at||!["customer","seller","garage"].includes(profile.role)){
   await db.auth.signOut();
   bar.style.display="none";applyRoleSections("");
   return;
  }
+ if(profile.role==="customer"){bar.style.display="none";applyRoleSections("customer");return;}
  const labels={seller:"Seller Dashboard",garage:"Garage Dashboard"};
  const meta=user.user_metadata||{};
  const displayName=meta.full_name||meta.name||user.phone||"ব্যবহারকারী";
