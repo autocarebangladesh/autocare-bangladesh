@@ -24,7 +24,7 @@ td select,td input{max-width:160px;padding:7px;border:1px solid #ccd4dd;border-r
 <body>
 <header><div><h1>AutoCare Bangladesh</h1><p>Staff Admin Dashboard</p></div><div class="header-menu"><button type="button" aria-label="Staff menu" onclick="toggleHeaderMenu()">⋮</button><div id="headerMenu" class="header-menu-list"><button onclick="headerGo('dashboard')">🏠 Staff Dashboard</button><button onclick="openPanel('productsPanel');toggleHeaderMenu()">📦 পণ্য পরিচালনা</button><button onclick="openPanel('ordersPanel');toggleHeaderMenu()">🧾 অর্ডার পরিচালনা</button><button onclick="openPanel('deliveryPanel');toggleHeaderMenu()">🚚 ডেলিভারি</button><button onclick="openPanel('paymentsPanel');toggleHeaderMenu()">💳 পেমেন্ট যাচাই</button><button class="menu-logout" onclick="logout()">↪ Logout</button></div></div></header>
 <main class="wrap">
-<section class="welcome"><b>Staff Admin</b><div id="identity" class="note">অ্যাকাউন্ট যাচাই হচ্ছে...</div><div id="message" class="msg"></div></section>
+<section class="welcome"><b>Staff Admin</b><div id="identity" class="note">অ্যাকাউন্ট যাচাই হচ্ছে...</div><div id="message" class="msg"></div><button type="button" onclick="enableStaffPushNotifications()" style="margin-top:8px;background:#5b21b6">🔔 অর্ডার নোটিফিকেশন চালু করুন</button><span id="staffPushMessage" class="note"></span></section>
 <section class="grid">
 <div class="tile" id="productsTile" style="display:none"><strong>📦 পণ্য পরিচালনা</strong><span>Seller-এর জমা দেওয়া পণ্য দেখুন ও প্রকাশ নিয়ন্ত্রণ করুন।</span><p><button onclick="openPanel('productsPanel')">খুলুন</button></p></div>
 <div class="tile" id="ordersTile" style="display:none"><strong>🧾 অর্ডার পরিচালনা</strong><span>অর্ডার Confirm, Processing বা Shipped করুন।</span><p><button onclick="openPanel('ordersPanel')">খুলুন</button></p></div>
@@ -42,6 +42,28 @@ const SUPABASE_URL="https://onhxgrhehktthnzjorhs.supabase.co";
 const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJIUzI1NiIsInR5cCI6ImFub24iLCJpYXQiOjE3OTcwMjE5NDYsImV4cCI6MjExMjU5Nzk0Nn0.rLDUnF6C7bGaZ4-KEARYxstl8qNq3yNux16vNtU3pP0";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{ auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage } });
 let dataCache={products:[],orders:[],delivery:[],payments:[]};
+
+function staffPushKeyToBytes(value){const pad="=".repeat((4-value.length%4)%4),raw=atob((value+pad).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...raw].map(ch=>ch.charCodeAt(0)));}
+async function enableStaffPushNotifications(){
+ const msg=document.getElementById("staffPushMessage");msg.textContent="নোটিফিকেশন চালু হচ্ছে...";
+ try{
+  if(!("serviceWorker" in navigator)||!("PushManager" in window))throw new Error("এই ব্রাউজারে Push Notification নেই।");
+  const {data:{session}}=await db.auth.getSession();if(!session)throw new Error("Staff Login প্রয়োজন।");
+  const profile=await db.from("profiles").select("phone,role,archived_at").eq("id",session.user.id).maybeSingle();
+  if(profile.error||!profile.data||profile.data.role!=="staff_admin"||profile.data.archived_at)throw new Error("Active Staff Admin account প্রয়োজন।");
+  if(!profile.data.phone)throw new Error("Profile-এ মোবাইল নম্বর নেই।");
+  const permission=await Notification.requestPermission();if(permission!=="granted")throw new Error("Notification permission দেওয়া হয়নি।");
+  const reg=await navigator.serviceWorker.ready;
+  const keyResponse=await fetch(SUPABASE_URL+"/functions/v1/acb-push?action=public-key");if(!keyResponse.ok)throw new Error("Push key পাওয়া যায়নি।");
+  const key=(await keyResponse.json()).publicKey;
+  const subscription=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:staffPushKeyToBytes(key)});
+  const saved=await fetch(SUPABASE_URL+"/functions/v1/acb-push",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+session.access_token},body:JSON.stringify({action:"subscribe",phone:profile.data.phone,subscription:subscription.toJSON()})});
+  const body=await saved.json();if(!saved.ok)throw new Error(body.error||"Subscription save failed");
+  msg.textContent="✅ Staff Admin নোটিফিকেশন চালু হয়েছে।";
+ }catch(e){msg.textContent=e.message;}
+}
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(e=>console.warn("Push worker registration failed",e)));}
+
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function openPanel(id){document.querySelectorAll(".panel").forEach(p=>p.style.display="none");document.getElementById(id).style.display="block";document.getElementById(id).scrollIntoView({behavior:"smooth",block:"start"});}
 async function logout(){await db.auth.signOut();location.replace("/");}
