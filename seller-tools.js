@@ -2,7 +2,7 @@
 (function(){
  function el(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;}
  async function render(){
-  if(!window.db)return;
+  if(typeof db==="undefined"||!db)return;
   const {data:{user}}=await db.auth.getUser();if(!user)return;
   const {data:profile}=await db.from("profiles").select("role,archived_at").eq("id",user.id).maybeSingle();
   if(profile?.role!=="seller"||profile.archived_at)return;
