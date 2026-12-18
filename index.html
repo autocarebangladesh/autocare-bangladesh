@@ -612,15 +612,6 @@ footer{background:#32105f!important}
 <header style="background:#fff;color:#123b60;text-align:center;padding:18px 14px;border-bottom:1px solid #d7e4f5;box-shadow:0 3px 14px #123b6012">
 <div style="display:flex;align-items:center;justify-content:center;gap:8px;position:relative;flex-wrap:wrap">
 <div style="display:flex;align-items:center;gap:7px;text-align:left"><h1 style="display:flex;align-items:center;gap:7px;margin:0;font-size:clamp(21px,4vw,30px);font-weight:800;color:#123b78"><img src="/icon.svg" alt="" style="width:34px;height:34px;object-fit:contain;vertical-align:middle">AutoCare <span style="color:#e32932">Bangladesh</span></h1></div>
-<div id="sellerHeaderMenu" style="display:none;position:relative;flex-shrink:0">
-<button type="button" aria-label="Dashboard menu" onclick="toggleSellerThreeDotMenu()" style="font-size:26px;line-height:1;padding:6px 12px;background:#eaf2ff;color:#123b78;border:1px solid #cbdced;border-radius:10px">⋮</button>
-<div id="sellerThreeDotMenu" style="display:none;position:absolute;right:0;top:46px;z-index:1000;min-width:235px;background:#fff;border:1px solid #cbdced;border-radius:10px;box-shadow:0 6px 20px #102b4630;padding:8px;text-align:left">
-<div id="roleDashboardMenuItems"></div>
-<div style="height:1px;background:#e3e9ef;margin:8px 0"></div>
-<button class="full" style="margin:2px 0;text-align:left" onclick="openAccountProfile()">👤 Profile</button>
-<button class="full" style="margin:2px 0;text-align:left" onclick="openAccountSettings()">⚙️ Settings</button>
-<button class="full" style="margin:2px 0;text-align:left;background:#a33b3b" onclick="logoutCurrentAccount()">↪ Logout</button>
-</div></div>
 </div>
 <div class='acb-header-actions'><button id='guestLoginBtn' type='button' onclick='openLogin("customer")'>লগইন / প্রোফাইল</button><button id='installAppBtn' type='button' style='display:none;background:#16834a'>অ্যাপ ইনস্টল</button></div>
 </header>
@@ -744,8 +735,15 @@ footer{background:#32105f!important}
 
 
 <details class="account-menu" id="accountMenu" hidden>
-<summary>👤 আপনার অ্যাকাউন্ট ও লগইন</summary>
+<summary>👤 অ্যাকাউন্ট</summary>
 <div class="account-menu-items">
+<div id="accountUserSummary" style="padding:8px 4px;color:#123b60;font-weight:700"></div>
+<div id="roleDashboardMenuItems"></div>
+<button class="full" type="button" style="margin:2px 0;text-align:left" onclick="openAccountProfile()">👤 Profile</button>
+<button class="full" type="button" style="margin:2px 0;text-align:left" onclick="openAccountSettings()">⚙️ Settings</button>
+<button class="full" type="button" style="margin:2px 0;text-align:left;background:#a33b3b" onclick="logoutCurrentAccount()">↪ Logout</button>
+<div class="account-menu-divider"></div>
+<button class="full" type="button" id="accountLoginButton" onclick="openLogin('customer')">লগইন / প্রোফাইল</button>
 <button class="full" type="button" onclick="openLogin('customer')">১. Customer Login — ক্রেতা লগইন</button>
 <button class="full" type="button" onclick="openLogin('seller')">২. Seller Login — বিক্রেতা লগইন</button>
 <button class="full" type="button" onclick="openLogin('garage')">২. Garage Login — গ্যারেজ লগইন</button>
@@ -935,7 +933,7 @@ footer{background:#32105f!important}
  <button type="button" onclick="document.querySelector('.acb-quick-categories').scrollIntoView({behavior:'smooth',block:'start'})"><span>▦</span><b>ক্যাটাগরি</b></button>
  <button type="button" onclick="acbOpenPanel('cartPanel')"><span>🛒</span><b>কার্ট</b></button>
  <button type="button" onclick="accountMenuGo('orders')"><span>▤</span><b>অর্ডার</b></button>
- <button type="button" onclick="openAccountProfile()"><span>♙</span><b>অ্যাকাউন্ট</b></button>
+ <button type="button" onclick="acbOpenPanel('accountMenu')"><span>♙</span><b>অ্যাকাউন্ট</b></button>
 </nav>
 <footer>
 AutoCare Bangladesh<br>
@@ -1339,7 +1337,7 @@ function renderRoleDashboardMenu(role){
   html+=item("🛒 আমার অর্ডার","sellerMenuGo('orders')");
   html+=item("💰 বিক্রি ও কমিশন","sellerMenuGo('sales')");
   html+=item("🚚 ডেলিভারি","sellerMenuGo('delivery')");
-  html+=item("＋ নতুন পণ্য যোগ","openSellerProductForm();toggleSellerThreeDotMenu()","background:#16834a");
+  html+=item("＋ নতুন পণ্য যোগ","openSellerProductForm();closeRoleDashboardMenu()","background:#16834a");
  }else if(role==="garage"){
   html+=item("🏪 Garage Dashboard","garageMenuGo()","background:#245b91");
   html+=item("🔧 আমার গ্যারেজ বুকিং","garageMenuGo()");
@@ -1347,16 +1345,18 @@ function renderRoleDashboardMenu(role){
  host.innerHTML=html;
 }
 function garageMenuGo(){
- const menu=document.getElementById("sellerThreeDotMenu");if(menu)menu.style.display="none";
+ closeRoleDashboardMenu();
  document.getElementById("garageDashboardSection")?.scrollIntoView({behavior:"smooth",block:"start"});
  loadGarageOwnerBookings();
 }
+function closeRoleDashboardMenu(){
+ const panel=document.getElementById("accountMenu");if(panel)panel.open=false;
+}
 function toggleSellerThreeDotMenu(){
- const menu=document.getElementById("sellerThreeDotMenu");
- if(menu)menu.style.display=menu.style.display==="block"?"none":"block";
+ const panel=document.getElementById("accountMenu");if(panel)panel.open=!panel.open;
 }
 function sellerMenuGo(section){
- const menu=document.getElementById("sellerThreeDotMenu");if(menu)menu.style.display="none";
+ closeRoleDashboardMenu();
  if(section==="dashboard"){document.getElementById("sellerDashboardSection")?.scrollIntoView({behavior:"smooth",block:"start"});loadSellerWorkspace();return;}
  if(section==="posts"){loadMyClassifiedAds();setTimeout(()=>document.getElementById("myClassifiedAds")?.scrollIntoView({behavior:"smooth",block:"start"}),250);return;}
  const ids={shop:"sellerShopInfo",products:"sellerProductsSection",orders:"sellerOrdersSection",sales:"sellerSalesSection",delivery:"sellerDeliverySection"};
@@ -1865,26 +1865,27 @@ function applyRoleSections(role){
 function setHeaderAccountButton(isLoggedIn){
  const button=document.getElementById("guestLoginBtn");
  if(!button)return;
- button.textContent=isLoggedIn?"আমার অ্যাকাউন্ট":"লগইন / প্রোফাইল";
- button.onclick=isLoggedIn?toggleSellerThreeDotMenu:()=>openLogin("customer");
- button.setAttribute("aria-label",isLoggedIn?"আমার অ্যাকাউন্ট মেনু":"লগইন / প্রোফাইল");
+ button.textContent="লগইন / প্রোফাইল";
+ button.onclick=()=>openLogin("customer");
+ button.setAttribute("aria-label","লগইন / প্রোফাইল");
+ button.style.display=isLoggedIn?"none":"";
 }
 async function refreshAccountBar(user=null){
  const bar=document.getElementById("accountBar");
  if(!db||!bar)return;
  if(!user){const result=await db.auth.getUser();user=result.data?.user||null;}
- if(!user){setHeaderAccountButton(false);bar.style.display="none";const hm=document.getElementById("sellerHeaderMenu");if(hm)hm.style.display="none";applyRoleSections("");return;}
+ if(!user){setHeaderAccountButton(false);bar.style.display="none";const summary=document.getElementById("accountUserSummary");if(summary)summary.textContent="";const roleMenu=document.getElementById("roleDashboardMenuItems");if(roleMenu)roleMenu.innerHTML="";const login=document.getElementById("accountLoginButton");if(login)login.style.display="";applyRoleSections("");return;}
  const {data:profile,error}=await db.from("profiles").select("full_name,phone,role,archived_at").eq("id",user.id).maybeSingle();
  if(error){bar.style.display="none";document.getElementById("accountRoleLabel").textContent="অ্যাকাউন্ট যাচাই করা যাচ্ছে না";return;}
  if(!profile||profile.archived_at||!["customer","seller","garage"].includes(profile.role)){
-  await db.auth.signOut();bar.style.display="none";const hm=document.getElementById("sellerHeaderMenu");if(hm)hm.style.display="none";applyRoleSections("");return;
+  await db.auth.signOut();bar.style.display="none";setHeaderAccountButton(false);applyRoleSections("");return;
  }
  const labels={customer:"Customer Account",seller:"Seller Dashboard",garage:"Garage Dashboard"};
  const meta=user.user_metadata||{};
- document.getElementById("accountUserName").textContent=profile.full_name||meta.full_name||meta.name||user.phone||"ব্যবহারকারী";
- document.getElementById("accountRoleLabel").textContent=labels[profile.role]+" · "+(profile.phone||user.phone||"");
+ const displayName=profile.full_name||meta.full_name||meta.name||user.phone||"ব্যবহারকারী";
+ const summary=document.getElementById("accountUserSummary");if(summary)summary.textContent=displayName+" · "+labels[profile.role];
+ const login=document.getElementById("accountLoginButton");if(login)login.style.display="none";
  setHeaderAccountButton(true);
- const hm=document.getElementById("sellerHeaderMenu");if(hm)hm.style.display=["customer","seller","garage"].includes(profile.role)?"block":"none";
  renderRoleDashboardMenu(profile.role);
  bar.style.display="none";
  applyRoleSections(profile.role);
