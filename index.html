@@ -1923,7 +1923,7 @@ function acbEnsurePanelBack(panel){
  back.setAttribute("aria-label","আগের পেজে ফিরে যান");
  back.addEventListener("click",()=>{
   if(panel.tagName==="DETAILS")panel.open=false;
-  panel.hidden=true;panel.style.display="none";
+  panel.style.display="none";
   window.scrollTo({top:0,behavior:"smooth"});
  });
  panel.insertBefore(back,panel.firstChild);
