@@ -1356,7 +1356,7 @@ async function sharePublicProduct(p){
  try{if(navigator.share)await navigator.share({title:p.name,text,url:location.origin});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text+" | "+location.origin);alert("পণ্যের তথ্য কপি হয়েছে।");}else alert(text+" | "+location.origin);}catch(e){if(e.name!=="AbortError")alert("শেয়ার করা যায়নি।");}
 }
 
-async function loadPublicProducts(){
+async function loadPublicProducts(options={}){
  const host=document.getElementById("publicProducts");
  if(!host)return;
  if(!db){host.textContent="পণ্য দেখাতে সংযোগ পাওয়া যাচ্ছে না।";return;}
@@ -1378,7 +1378,16 @@ async function loadPublicProducts(){
   restoreCustomerCart();
   customerCart=customerCart.filter(item=>publicProductCache.some(p=>p.id===item.product_id&&Number(p.stock)>0));
   customerCart.forEach(item=>{const p=publicProductCache.find(x=>x.id===item.product_id);if(p)item.quantity=Math.min(item.quantity,Number(p.stock));});
-  saveCustomerCart();renderCart();renderPublicProducts(document.getElementById("search")?.value||"");
+  saveCustomerCart();renderCart();
+  if(options.resetFilters===true){
+   selectedProductCategory="";wishlistOnly=false;
+   ["search","minProductPrice","maxProductPrice"].forEach(id=>{const field=document.getElementById(id);if(field)field.value="";});
+   const brand=document.getElementById("brandProductFilter");if(brand)brand.value="";
+   const inStock=document.getElementById("inStockOnly");if(inStock)inStock.checked=false;
+   document.querySelectorAll(".acb-quick-categories [data-category]").forEach(button=>{button.style.outline="none";button.setAttribute("aria-pressed","false");});
+   updateWishlistButton();
+  }
+  renderPublicProducts(options.resetFilters===true?"":(document.getElementById("search")?.value||""));
  }catch(error){
   const notice=document.createElement("div");notice.className="product-empty";notice.setAttribute("role","alert");notice.textContent="পণ্য লোড হয়নি: "+String(error.message||"সংযোগ সমস্যা");
   const retry=document.createElement("button");retry.type="button";retry.textContent="আবার চেষ্টা করুন";retry.onclick=loadPublicProducts;notice.appendChild(document.createElement("br"));notice.appendChild(retry);host.replaceChildren(notice);
@@ -1397,7 +1406,7 @@ document.getElementById("search").addEventListener("input",e=>{selectedProductCa
 
 window.addEventListener("load",async()=>{
  // Start public listings immediately; the vehicle catalog must not block advertisements.
- restoreCustomerWishlist();updateWishlistButton();loadPublicProducts();loadClassifiedAds();loadFeaturedPromotions();
+ restoreCustomerWishlist();updateWishlistButton();loadPublicProducts({resetFilters:true});loadClassifiedAds();loadFeaturedPromotions();
  try{
   const catalogResult=await db.rpc("acb_get_public_vehicle_catalog");
   if(!catalogResult.error&&catalogResult.data&&typeof catalogResult.data==="object"){
