@@ -508,6 +508,8 @@ async function loadSellers(){
  panel.scrollIntoView({behavior:"smooth",block:"start"});
  const {data,error}=await db.rpc("admin_list_sellers");
  if(error){result.textContent="Seller তালিকা আনা যায়নি: "+error.message;return;}
+ const archiveState=await db.rpc("admin_list_archive_records",{p_entity:"sellers",p_include_archived:true});
+ const archivedSellerIds=new Set((archiveState.data||[]).filter(x=>x.archived_at).map(x=>x.record_id));
  if(!data||data.length===0){result.textContent="এখনো কোনো Seller আবেদন পাওয়া যায়নি।";return;}
  const table=document.createElement("table");
  table.innerHTML="<thead><tr><th>দোকান / মালিক</th><th>যোগাযোগ</th><th>ঠিকানা</th><th>Status</th><th>Action</th></tr></thead>";
@@ -519,7 +521,7 @@ async function loadSellers(){
   const address=document.createElement("td"); address.textContent=[item.district,item.address].filter(Boolean).join(", ");
   const status=document.createElement("td"); status.textContent=item.status||"pending";
   const action=document.createElement("td");
-  const archived=!!item.archived_at;const archiveBtn=document.createElement("button");archiveBtn.textContent=archived?"Restore":"Archive";archiveBtn.style.background=archived?"#087a55":"#b45309";archiveBtn.onclick=()=>setArchiveRecord("sellers",item.id,!archived,loadSellers);action.appendChild(archiveBtn);
+  const archived=archivedSellerIds.has(item.id);const archiveBtn=document.createElement("button");archiveBtn.textContent=archived?"Restore":"Archive";archiveBtn.style.background=archived?"#087a55":"#b45309";archiveBtn.onclick=()=>setArchiveRecord("sellers",item.id,!archived,loadSellers);action.appendChild(archiveBtn);
   if(!archived){
    const edit=document.createElement("button");edit.textContent="Edit";edit.style.margin="2px";edit.style.background="#075985";
    edit.onclick=async()=>{
