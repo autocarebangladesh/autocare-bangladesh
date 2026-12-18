@@ -1,0 +1,6 @@
+<resources>
+    <color name="ic_launcher_background">#FFFFFF</color>
+    <color name="autocare_navy">#123F7A</color>
+    <color name="autocare_red">#E72D35</color>
+    <color name="splash_background_color">#F5F8FC</color>
+</resources>
