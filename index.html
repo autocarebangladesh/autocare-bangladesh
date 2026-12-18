@@ -232,7 +232,7 @@ footer{background:linear-gradient(110deg,#31075d,#5b21b6)!important}
 </section>
 <section id="pushOptInPanel" style="max-width:900px;margin:10px auto;padding:10px 16px;background:#f4edff;border:1px solid #e1d2f5;border-radius:12px;text-align:center">
  <b style="color:#4c1d95">🔔 অর্ডার ও গুরুত্বপূর্ণ আপডেট মিস করবেন না</b>
- <p style="font-size:12px;color:#66577a;margin:5px 0 10px">নোটিফিকেশন চালু করলে নতুন অর্ডার ও অর্ডারের আপডেট পাবেন।</p>
+ <p style="font-size:12px;color:#66577a;margin:5px 0 10px">Seller/Admin হিসেবে নতুন অর্ডার এলে নোটিফিকেশন পাবেন।</p>
  <button type="button" onclick="enableAutoCareNotifications()">নোটিফিকেশন চালু করুন</button>
  <span id="pushOptInMessage" style="display:block;font-size:12px;margin-top:7px"></span>
 </section>
@@ -960,16 +960,17 @@ async function enableAutoCareNotifications(){
  try{
   if(!("serviceWorker" in navigator)||!("PushManager" in window))throw new Error("এই ব্রাউজারে Push Notification সমর্থিত নয়।");
   if(!db)throw new Error("সার্ভারের সঙ্গে সংযোগ নেই।");
-  const {data:{user}}=await db.auth.getUser();let phone=user?.phone||"";
-  if(user){const profile=await db.from("profiles").select("phone").eq("id",user.id).maybeSingle();phone=profile.data?.phone||phone;}
-  if(!phone)phone=prompt("নোটিফিকেশনের জন্য আপনার মোবাইল নম্বর লিখুন:")||"";
-  if(!phone)throw new Error("মোবাইল নম্বর প্রয়োজন।");
+  const {data:{session}}=await db.auth.getSession();const user=session?.user;
+  if(!user)throw new Error("নোটিফিকেশন চালু করতে Seller Login করুন।");
+  const profile=await db.from("profiles").select("phone,role,archived_at").eq("id",user.id).maybeSingle();
+  if(profile.error||!profile.data||profile.data.archived_at||!["seller","super_admin","staff_admin"].includes(profile.data.role))throw new Error("এই সুবিধা শুধু সক্রিয় Seller/Admin অ্যাকাউন্টের জন্য।");
+  const phone=profile.data.phone;if(!phone)throw new Error("আপনার Profile-এ মোবাইল নম্বর নেই।");
   const permission=await Notification.requestPermission();if(permission!=="granted")throw new Error("Browser Notification অনুমতি দেওয়া হয়নি।");
   const registration=await navigator.serviceWorker.ready;
   const keyResponse=await fetch(SUPABASE_URL+"/functions/v1/acb-push?action=public-key");if(!keyResponse.ok)throw new Error("Notification key পাওয়া যায়নি।");
   const keyData=await keyResponse.json();
   const subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:acbUrlBase64ToUint8Array(keyData.publicKey)});
-  const saved=await fetch(SUPABASE_URL+"/functions/v1/acb-push",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY},body:JSON.stringify({action:"subscribe",phone,subscription:subscription.toJSON()})});
+  const saved=await fetch(SUPABASE_URL+"/functions/v1/acb-push",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+session.access_token},body:JSON.stringify({action:"subscribe",phone,subscription:subscription.toJSON()})});
   const savedData=await saved.json();if(!saved.ok)throw new Error(savedData.error||"Subscription সংরক্ষণ হয়নি।");
   if(msg)msg.textContent="✅ নোটিফিকেশন চালু হয়েছে।";else alert("নোটিফিকেশন চালু হয়েছে।");
  }catch(error){if(msg)msg.textContent=error.message;else alert(error.message);}
