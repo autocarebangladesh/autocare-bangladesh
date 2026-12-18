@@ -82,7 +82,7 @@ header p{color:#c6d9d9}
 .cc-dashboard{display:grid;gap:18px;margin:18px 0 22px}
 .cc-hero{background:linear-gradient(120deg,#173640,#28605c);color:#fff;border-radius:20px;padding:22px;display:grid;gap:16px;box-shadow:0 12px 28px #17364020}
 .cc-hero h2{font-size:23px;margin:0 0 5px;color:#fff}.cc-hero p{margin:0;color:#c8dcda;font-size:13px}
-.cc-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cc-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .cc-stat{background:#ffffff15;border:1px solid #ffffff22;border-radius:13px;padding:13px;min-width:0}
 .cc-stat b{display:block;font-size:25px;line-height:1.25;color:#fff}.cc-stat span{display:block;font-size:12px;color:#d1e1df;margin-top:5px}
 .cc-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -110,7 +110,7 @@ header p{color:#c6d9d9}
 </head>
 <body>
 <header><div><h1>AutoCare Bangladesh</h1><p>Super Admin Dashboard</p></div><div class="header-menu"><button type="button" aria-label="Admin menu" onclick="toggleHeaderMenu()">⋮</button><div id="headerMenu" class="header-menu-list">
-<button onclick="headerGo('dashboard')">🏠 Admin Dashboard</button><button onclick="loadProfile();toggleHeaderMenu()">👤 Profile</button><button onclick="loadCustomers();toggleHeaderMenu()">👥 Customer</button><button onclick="loadSellers();toggleHeaderMenu()">🏪 Seller</button><button onclick="loadModule('garage');toggleHeaderMenu()">🔧 Garage</button><button onclick="loadModule('garage_bookings');toggleHeaderMenu()">📅 Garage Bookings</button><button onclick="loadModule('classified');toggleHeaderMenu()">📢 Classified Ads</button><button onclick="loadModule('reviews');toggleHeaderMenu()">⭐ Product Reviews</button><button onclick="loadModule('support');toggleHeaderMenu()">🎧 Customer Support</button><button onclick="loadModule('products');toggleHeaderMenu()">📦 Products</button><button onclick="loadModule('orders');toggleHeaderMenu()">🧾 Orders</button><button onclick="loadModule('payments');toggleHeaderMenu()">💳 Payments</button><button onclick="loadModule('delivery');toggleHeaderMenu()">🚚 Delivery</button><button onclick="loadModule('commission');toggleHeaderMenu()">💰 Commission</button><button onclick="loadModule('staff');toggleHeaderMenu()">🛡️ Staff Admin</button><button onclick="loadAdminReports();toggleHeaderMenu()">📊 Reports</button><button onclick="openArchiveManager();toggleHeaderMenu()">🗂️ Archive / Restore</button><button onclick="loadWebsiteImages();toggleHeaderMenu()">🖼️ Website Design & Images</button><button class="menu-logout" onclick="logout()">↪ Logout</button>
+<button onclick="headerGo('dashboard')">🏠 Admin Dashboard</button><button onclick="loadProfile();toggleHeaderMenu()">👤 Profile</button><button onclick="loadCustomers();toggleHeaderMenu()">👥 Customer</button><button onclick="loadSellers();toggleHeaderMenu()">🏪 Seller</button><button onclick="loadModule('garage');toggleHeaderMenu()">🔧 Garage</button><button onclick="loadModule('garage_bookings');toggleHeaderMenu()">📅 Garage Bookings</button><button onclick="loadModule('classified');toggleHeaderMenu()">📢 Classified Ads</button><button onclick="loadModule('paid_ads');toggleHeaderMenu()">📣 Featured / Paid Ads</button><button onclick="loadModule('reviews');toggleHeaderMenu()">⭐ Product Reviews</button><button onclick="loadModule('support');toggleHeaderMenu()">🎧 Customer Support</button><button onclick="loadModule('products');toggleHeaderMenu()">📦 Products</button><button onclick="loadModule('orders');toggleHeaderMenu()">🧾 Orders</button><button onclick="loadModule('payments');toggleHeaderMenu()">💳 Payments</button><button onclick="loadModule('delivery');toggleHeaderMenu()">🚚 Delivery</button><button onclick="loadModule('commission');toggleHeaderMenu()">💰 Commission</button><button onclick="loadModule('staff');toggleHeaderMenu()">🛡️ Staff Admin</button><button onclick="loadAdminReports();toggleHeaderMenu()">📊 Reports</button><button onclick="openArchiveManager();toggleHeaderMenu()">🗂️ Archive / Restore</button><button onclick="loadWebsiteImages();toggleHeaderMenu()">🖼️ Website Design & Images</button><button class="menu-logout" onclick="logout()">↪ Logout</button>
 </div></div></header>
 <main class="wrap">
 <section class="welcome"><h2 style="margin:0 0 7px">স্বাগতম, Super Admin</h2><div id="identity">আপনার অ্যাকাউন্ট যাচাই করা হচ্ছে...</div><div id="message"></div></section>
@@ -123,6 +123,7 @@ header p{color:#c6d9d9}
    <div class="cc-stat"><b id="ccApprovals">—</b><span>অপেক্ষমাণ বিজ্ঞাপন</span></div>
    <div class="cc-stat"><b id="ccProducts">—</b><span>মোট পণ্য</span></div>
    <div class="cc-stat"><b id="ccSellers">—</b><span>Seller অ্যাকাউন্ট</span></div>
+   <div class="cc-stat"><b id="ccPaidAds">—</b><span>Paid Ads অপেক্ষমাণ</span></div>
   </div>
  </div>
  <div id="ccHealth" role="status" style="background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;border-radius:10px;padding:10px 12px;font-size:12px;display:none"></div>
@@ -217,13 +218,14 @@ async function loadControlSummary(){
   ["ccOrders","admin_list_marketplace_orders"],
   ["ccApprovals","admin_list_classified_ads"],
   ["ccProducts","admin_list_marketplace_products"],
-  ["ccSellers","admin_list_sellers"]
+  ["ccSellers","admin_list_sellers"],
+  ["ccPaidAds","admin_list_paid_ad_requests"]
  ];
  await Promise.all(targets.map(async([id,rpc])=>{
   const el=document.getElementById(id);if(!el)return;el.textContent="…";
   try{const {data,error}=await db.rpc(rpc);if(error)throw error;
    let rows=Array.isArray(data)?data:[];
-   if(id==="ccApprovals")rows=rows.filter(x=>!x.status||x.status==="pending");
+   if(id==="ccApprovals"||id==="ccPaidAds")rows=rows.filter(x=>!x.status||x.status==="pending");
    el.textContent=String(rows.length);
   }catch(err){el.textContent="!";el.title=err.message||"তথ্য লোড হয়নি";errors.push(rpc+": "+(err.message||"লোড হয়নি"));}
  }));
