@@ -2065,7 +2065,7 @@ function acbOpenPanel(id,action){
   try{
    const permission=await Notification.requestPermission();
    const btn=document.getElementById("acbNotificationBtn");
-   if(permission==="granted"){if(btn)btn.textContent="🔔 নোটিফিকেশন চালু";toast("নোটিফিকেশন চালু হয়েছে","নতুন মেসেজ এলে জানানো হবে।");await sync();}
+   if(permission==="granted"){if(btn)btn.textContent="🔔 খোলা অবস্থায় নোটিফিকেশন";toast("নোটিফিকেশন অনুমতি চালু","ওয়েবসাইট খোলা থাকলে নতুন মেসেজের নোটিফিকেশন পাবেন। সাইট/অ্যাপ বন্ধ থাকলে Push Notification এখনো চালু হয়নি।");await sync();}
    else{if(btn)btn.textContent="🔕 নোটিফিকেশন বন্ধ";toast("অনুমতি পাওয়া যায়নি","ব্রাউজারের Site Settings থেকে Notifications Allow করুন।");}
   }catch(e){toast("নোটিফিকেশন চালু হয়নি","ব্রাউজারের অনুমতি সেটিংস পরীক্ষা করুন।");}
  };
