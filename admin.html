@@ -20,6 +20,7 @@ button{border:0;border-radius:7px;padding:11px 15px;background:#0875c9;color:whi
 .status{margin-top:14px;padding:12px;background:#fff8e7;border-radius:8px;font-size:13px;line-height:1.5}
 #message{font-size:14px;line-height:1.5;margin-top:12px}
 @media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:650px){input,select,textarea,button{font-size:16px!important}.wrap{padding:12px}.panel{padding:12px;scroll-margin-top:12px}.panel table{min-width:760px}.table-scroll{overflow-x:auto;overscroll-behavior-x:contain}.panel td,.panel th{padding:8px;font-size:13px}.panel button{white-space:normal;min-height:42px}}
 </style>
 </head>
 <body>
@@ -84,7 +85,8 @@ const MODULES={
  staff:{title:"Staff Admin Permissions",rpc:"admin_list_staff_permissions",cols:["user_id","can_manage_products","can_manage_orders","can_manage_delivery","can_manage_payments","active","archived_at"]}
 };
 async function loadModule(key){
- const cfg=MODULES[key],panel=document.getElementById("modulePanel"),result=document.getElementById("moduleResult");
+ const cfg=MODULES[key];if(!cfg){document.getElementById("message").textContent="এই মডিউলটি পাওয়া যায়নি।";return;}
+ const panel=document.getElementById("modulePanel"),result=document.getElementById("moduleResult");
  document.getElementById("moduleTitle").textContent=cfg.title;
  panel.style.display="block";result.textContent="তথ্য আনা হচ্ছে...";
  panel.scrollIntoView({behavior:"smooth",block:"start"});
