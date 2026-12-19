@@ -448,6 +448,69 @@ footer{background:#30145f!important}
 .product-info h3{font-size:14px!important;line-height:1.5!important;min-height:42px}
 @media(max-width:600px){.acb-help-line{padding:0 10px;margin:18px auto}.acb-help-line-inner{padding:16px;border-radius:15px}.acb-help-actions{width:100%}.acb-help-actions a{flex:1;padding:10px 8px;font-size:12px}.product-card-media{height:180px!important}.product-info{padding:11px!important}.acb-help-float{right:10px;bottom:82px;padding:11px 13px}}
 
+
+/* Classified marketplace preview: Bikroy-inspired information architecture */
+:root{--acb-market-ink:#263238;--acb-market-green:#287b48;--acb-market-yellow:#ffd54a;--acb-market-line:#e3e7e9;--acb-market-bg:#f5f6f6}
+html,body{background:var(--acb-market-bg)!important;color:var(--acb-market-ink)!important;font-family:Arial,"Noto Sans Bengali",sans-serif!important}
+header[style]{background:#fff!important;color:#263238!important;border-bottom:1px solid var(--acb-market-line)!important;box-shadow:none!important;padding:10px 14px!important}
+header[style]>div:first-child{max-width:1180px!important;justify-content:space-between!important}
+header[style] h1{font-size:clamp(19px,3vw,26px)!important;color:#263238!important}
+header[style] h1 span{color:var(--acb-market-green)!important}
+header[style] img{width:42px!important;height:42px!important}
+.acb-header-actions{margin:8px auto 0!important;gap:7px!important}
+.acb-header-actions button{border-radius:5px!important;box-shadow:none!important;min-height:37px!important;padding:8px 12px!important;font-size:13px!important}
+#guestLoginBtn{background:#f2f4f4!important;color:#263238!important;border:1px solid #d7dddd!important}
+.acb-customer-hero{display:none!important}
+.acb-market-searchbar{max-width:1180px;margin:14px auto 12px;padding:0 16px;display:flex;gap:9px;align-items:center}
+.acb-market-searchbar .acb-search-note{display:none!important}
+.acb-market-searchbar input{flex:1;min-width:0;height:49px;margin:0!important;border:1px solid #aeb8b8!important;border-radius:4px!important;background:#fff!important;box-shadow:none!important;padding:0 14px!important;font-size:15px!important}
+.acb-market-searchbar button{height:49px;padding:0 23px!important;border-radius:4px!important;background:var(--acb-market-green)!important;color:#fff!important;font-weight:700}
+.acb-quick-categories{max-width:1180px!important;padding:0 16px!important;margin:0 auto 18px!important;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:8px!important}
+.acb-quick-categories button{min-height:78px!important;border:1px solid var(--acb-market-line)!important;border-radius:5px!important;background:#fff!important;box-shadow:none!important;color:#344!important;padding:8px 4px!important}
+.acb-quick-categories button span{width:35px!important;height:35px!important;background:#f0f3f2!important;border-radius:50%!important;font-size:20px!important}
+.acb-quick-categories button b{font-size:12px!important;color:#354!important}
+.acb-quick-categories button:hover{border-color:var(--acb-market-green)!important;transform:none!important}
+.container{max-width:1180px!important;padding:12px 16px!important;background:transparent!important}
+.container>.acb-search-note,.container>#search{display:none!important}
+.container>h2{text-align:left!important;font-size:21px!important;color:#263238!important;margin:16px 0 10px!important;font-weight:700}
+.product-toolbar{display:flex!important;gap:8px!important;align-items:center!important;flex-wrap:wrap!important;margin:10px 0 14px!important}
+.product-toolbar button,.product-toolbar select,.acb-filter-details summary{border:1px solid #d6dddd!important;border-radius:4px!important;background:#fff!important;color:#354!important;box-shadow:none!important;padding:10px 12px!important}
+.product-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
+.product-card{border:1px solid #dfe4e4!important;border-radius:5px!important;background:#fff!important;box-shadow:none!important;transition:border-color .15s!important}
+.product-card:hover{transform:none!important;border-color:#aebcba!important;box-shadow:0 2px 8px #0000000c!important}
+.product-card-media,.product-card img{background:#f3f5f5!important}
+.product-card-media{height:170px!important}
+.product-info{padding:11px!important}
+.product-info h3{font-size:14px!important;font-weight:500!important;color:#263238!important}
+.product-info .product-price{color:var(--acb-market-green)!important;font-size:18px!important}
+.product-card-actions button{border-radius:4px!important}
+#vehicleMarketplace,.acb-service-hub{max-width:1148px!important;margin:18px auto!important;background:#fff!important;border:1px solid var(--acb-market-line)!important;border-radius:5px!important;padding:16px!important}
+.acb-vehicle-heading h2,.acb-service-hub h2{color:#263238!important;text-align:left!important}
+.acb-vehicle-heading button,.acb-service-grid button{border-radius:4px!important}
+.acb-vehicle-tabs button{border-radius:4px!important}
+.acb-help-line-inner{border-radius:5px!important}
+footer{background:#263238!important}
+@media(max-width:700px){
+ header[style]{padding:9px 10px!important}
+ header[style]>div:first-child{justify-content:space-between!important}
+ header[style] h1{font-size:18px!important}
+ header[style] img{width:34px!important;height:34px!important}
+ .acb-market-searchbar{padding:0 10px;margin:10px auto;gap:6px}
+ .acb-market-searchbar input{height:44px!important;font-size:13px!important;padding:0 10px!important}
+ .acb-market-searchbar button{height:44px;padding:0 13px!important;font-size:13px!important;white-space:nowrap}
+ .acb-quick-categories{padding:0 10px!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+ .acb-quick-categories button{min-height:70px!important}
+ .container{padding:8px 10px!important}
+ .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ .product-card-media{height:135px!important}
+ .product-info{padding:9px!important}
+ .product-info h3{font-size:12px!important;min-height:36px!important}
+ .product-info .product-price{font-size:16px!important}
+ #vehicleMarketplace,.acb-service-hub{margin:12px 10px!important;padding:12px!important}
+ .acb-vehicle-heading{align-items:flex-start!important;gap:8px!important;flex-wrap:wrap!important}
+}
+@media(max-width:360px){.acb-market-searchbar button{padding:0 9px!important}.acb-header-actions button{padding:7px 8px!important;font-size:12px!important}}
+
 </style>
 </head>
 <body>
@@ -1841,6 +1904,29 @@ function acbOpenPanel(id,action){
  document.addEventListener("change",e=>{if(["sellerProductCategory","sellerProductBrand","sellerProductVehicleBrand"].includes(e.target.id))seller();});
  document.addEventListener("focusin",e=>{if(e.target.id==="sellerProductCategory")seller();});
  document.addEventListener("DOMContentLoaded",()=>{seller();});
+})();
+</script>
+
+<script>
+(function(){
+ function setupClassifiedPreview(){
+  const header=document.querySelector('header');
+  const search=document.getElementById('search');
+  if(header&&search&&!document.querySelector('.acb-market-searchbar')){
+   const bar=document.createElement('div');bar.className='acb-market-searchbar';bar.setAttribute('role','search');
+   const input=search;input.placeholder='গাড়ি, বাইক, পার্টস, ইঞ্জিন অয়েল বা গ্যারেজ খুঁজুন';
+   bar.appendChild(input);
+   const go=document.createElement('button');go.type='button';go.textContent='খুঁজুন';go.addEventListener('click',()=>{if(typeof renderPublicProducts==='function')renderPublicProducts(input.value);document.getElementById('publicProducts')?.scrollIntoView({behavior:'smooth'});});
+   bar.appendChild(go);header.insertAdjacentElement('afterend',bar);
+  }
+  const actions=document.querySelector('.acb-header-actions');
+  if(actions&&!document.getElementById('acbPostAdTop')){
+   const ad=document.createElement('button');ad.id='acbPostAdTop';ad.type='button';ad.textContent='＋ বিজ্ঞাপন দিন';ad.style.cssText='background:#ffd54a!important;color:#263238!important;border:1px solid #e7bf35!important;font-weight:700';
+   ad.addEventListener('click',()=>{if(typeof openAdForm==='function')openAdForm();});
+   actions.prepend(ad);
+  }
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setupClassifiedPreview);else setupClassifiedPreview();
 })();
 </script>
 </body>
