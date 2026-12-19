@@ -670,6 +670,9 @@ footer{background:#30145f!important}
 <input id="orderCustomerName" placeholder="আপনার নাম">
 <input id="orderPhone" inputmode="tel" placeholder="মোবাইল নম্বর">
 <input id="orderAddress" placeholder="সম্পূর্ণ ডেলিভারি ঠিকানা">
+<label for="orderDeliveryArea" style="display:block;margin:10px 0 4px;font-weight:600">ডেলিভারি এলাকা নির্বাচন করুন</label>
+<select id="orderDeliveryArea" required><option value="">এলাকা নির্বাচন করুন</option><option value="dhaka">ঢাকার ভিতরে — ডেলিভারি চার্জ ৳১০০</option><option value="outside_dhaka">ঢাকার বাইরে — ডেলিভারি চার্জ ৳১৫০</option></select>
+<p style="font-size:12px;color:#666;margin:4px 0 10px">অর্ডার নিশ্চিত করার আগে ডেলিভারি চার্জসহ মোট মূল্য দেখানো হবে।</p>
 <input id="orderNote" placeholder="অতিরিক্ত নির্দেশনা (ঐচ্ছিক)">
 <button class="full" onclick="placeCustomerOrder()">অর্ডার জমা দিন</button>
 <button class="full close" onclick="document.getElementById('orderModal').style.display='none'">বন্ধ করুন</button>
@@ -1186,13 +1189,15 @@ async function placeCustomerOrder(){
  const customerName=document.getElementById("orderCustomerName").value.trim();
  const phone=document.getElementById("orderPhone").value.trim();
  const address=document.getElementById("orderAddress").value.trim();
+ const deliveryArea=document.getElementById("orderDeliveryArea").value;
  const note=document.getElementById("orderNote").value.trim();
  if(!customerName||!phone||!address){message.textContent="নাম, মোবাইল নম্বর ও ঠিকানা লিখুন।";return;}
+ if(!["dhaka","outside_dhaka"].includes(deliveryArea)){message.textContent="ডেলিভারি এলাকা নির্বাচন করুন।";return;}
  if(!db||!customerCart.length){message.textContent="কার্টে পণ্য নেই বা সার্ভার সংযোগ পাওয়া যাচ্ছে না।";return;}
  message.textContent="অর্ডার জমা হচ্ছে...";
  const items=customerCart.map(x=>({product_id:x.product_id,quantity:x.quantity}));
  try{
-  const orderData=await callGuestApi("order",{customer_name:customerName,phone,address,note,items});
+  const orderData=await callGuestApi("order",{customer_name:customerName,phone,address,delivery_area:deliveryArea,note,items});
   const orderId=orderData.order_id;
   const orderTotal=Number(orderData.total_amount||0);
   customerCart=[];renderCart();document.getElementById("orderModal").style.display="none";
