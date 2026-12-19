@@ -449,6 +449,35 @@ footer{background:#30145f!important}
 .product-info h3{font-size:14px!important;line-height:1.5!important;min-height:42px}
 @media(max-width:600px){.acb-help-line{padding:0 10px;margin:18px auto}.acb-help-line-inner{padding:16px;border-radius:15px}.acb-help-actions{width:100%}.acb-help-actions a{flex:1;padding:10px 8px;font-size:12px}.product-card-media{height:180px!important}.product-info{padding:11px!important}.acb-help-float{right:10px;bottom:82px;padding:11px 13px}}
 
+
+/* Final mobile fixes from customer screenshots — keep the existing purple identity */
+@media(max-width:600px){
+  .acb-customer-hero{min-height:0!important;padding:22px 17px 24px!important;overflow:hidden!important}
+  .acb-customer-hero-copy{width:100%!important;max-width:100%!important;padding:0 54px 0 0!important;position:relative;z-index:2}
+  .acb-customer-hero h2{color:#fff!important;font-size:clamp(21px,6vw,25px)!important;line-height:1.35!important;letter-spacing:0!important;overflow-wrap:anywhere}
+  .acb-customer-hero h2 em{color:#ffdf7b!important;display:inline!important}
+  .acb-customer-hero p{color:#fff!important;font-size:13px!important;line-height:1.65!important;max-width:100%!important}
+  .acb-customer-kicker{font-size:10px!important;letter-spacing:.8px!important;padding:7px 9px!important;max-width:100%;white-space:normal}
+  .acb-customer-hero-art{right:8px!important;bottom:12px!important;opacity:.24!important;z-index:1!important;pointer-events:none}
+  .acb-home-search,.acb-home-search .search,.acb-home-search input{box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important}
+  .acb-home-search{padding:0 10px!important}
+  .acb-home-search #search{padding:0 13px!important;font-size:13px!important}
+  .product-card{position:relative!important;min-width:0!important}
+  .product-card-media{position:relative!important;height:166px!important;padding:0!important;overflow:hidden!important;border-radius:12px 12px 0 0!important}
+  .product-card-media img{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;padding:7px!important;background:transparent!important}
+  .product-card .product-wish-btn{position:absolute!important;top:9px!important;right:9px!important;left:auto!important;width:34px!important;min-width:34px!important;max-width:34px!important;height:34px!important;min-height:34px!important;padding:0!important;aspect-ratio:1/1!important;border-radius:50%!important;z-index:5!important;display:grid!important;place-items:center!important;background:#fff!important;color:#6d35c8!important;box-shadow:0 2px 8px #24104424!important}
+  .product-card-actions{grid-template-columns:minmax(0,1fr)!important}
+  .product-card-actions button:first-child{grid-column:auto!important}
+  #publicProducts>.product-card:last-child:nth-child(odd){grid-column:1/-1!important;justify-self:center!important;width:calc((100% - 9px)/2)!important}
+  .acb-help-float{right:12px!important;bottom:calc(96px + env(safe-area-inset-bottom))!important;z-index:998!important}
+  .acb-customer-bottom-nav{bottom:max(7px,env(safe-area-inset-bottom))!important;z-index:999!important}
+  body{padding-bottom:145px!important}
+}
+@media(min-width:601px){
+  .acb-home-search,.acb-home-search .search{box-sizing:border-box!important;max-width:100%!important}
+  .product-card .product-wish-btn{width:36px!important;height:36px!important;min-height:36px!important;border-radius:50%!important}
+}
+
 </style>
 </head>
 <body>
