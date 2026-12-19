@@ -478,6 +478,12 @@ footer{background:#30145f!important}
   .product-card .product-wish-btn{width:36px!important;height:36px!important;min-height:36px!important;border-radius:50%!important}
 }
 
+
+/* Consistent Back navigation for customer detail dialogs */
+.acb-dialog-back{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-height:40px!important;padding:8px 15px!important;margin:0 0 12px!important;border:1px solid #e2d5f5!important;border-radius:22px!important;background:#f3eaff!important;color:#54279a!important;font-weight:700!important;font-size:14px!important;cursor:pointer!important;box-shadow:none!important}
+.acb-dialog-back:focus-visible{outline:3px solid #9d76df!important;outline-offset:2px!important}
+@media(max-width:600px){.modal .modal-box{padding-top:14px!important}.acb-dialog-back{position:sticky!important;top:0!important;z-index:12!important}}
+
 </style>
 </head>
 <body>
@@ -1946,6 +1952,66 @@ const acbPaidAdTypeControl=document.getElementById("acbPaidAdType");if(acbPaidAd
   observer.observe(host,{childList:true});if(host.children.length)addButton(host,"seller");
  }
  document.addEventListener("DOMContentLoaded",watchSeller);
+})();
+</script>
+
+
+<script>
+(function(){
+ const managed=new WeakSet();
+ let activeDialog=null;
+ let historyArmed=false;
+ function isVisible(el){
+  if(!el||!el.isConnected)return false;
+  const style=getComputedStyle(el);
+  return style.display!=="none"&&style.visibility!=="hidden"&&el.getAttribute("aria-hidden")!=="true";
+ }
+ function visibleDialogs(){
+  return [...document.querySelectorAll(".modal,.acb-compare-modal,[role='dialog']")].filter(el=>isVisible(el)&&el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0);
+ }
+ function closeDialog(el){
+  if(!el)return;
+  if(el.id==="productDetailsModal"&&typeof closeProductDetails==="function"){closeProductDetails();return;}
+  if(el.id==="compareModal"&&typeof closeProductCompare==="function"){closeProductCompare();return;}
+  el.style.display="none";
+  el.setAttribute("aria-hidden","true");
+ }
+ function backFromDialog(){
+  const list=visibleDialogs(),top=list[list.length-1]||activeDialog;
+  if(top)closeDialog(top);
+  activeDialog=null;
+  historyArmed=false;
+ }
+ function ensureBackButton(dialog){
+  const box=dialog.matches(".modal-box,.acb-compare-box")?dialog:dialog.querySelector(".modal-box,.acb-compare-box,[role='document']")||dialog.firstElementChild;
+  if(!box||box.querySelector(":scope > .acb-dialog-back"))return;
+  const button=document.createElement("button");
+  button.type="button";button.className="acb-dialog-back";
+  button.textContent="← ফিরে যান";
+  button.setAttribute("aria-label","আগের পেজে ফিরে যান");
+  button.addEventListener("click",()=>{
+   if(historyArmed&&history.state&&history.state.acbDialog){history.back();}
+   else backFromDialog();
+  });
+  box.prepend(button);
+ }
+ function sync(){
+  const list=visibleDialogs();
+  list.forEach(ensureBackButton);
+  const top=list[list.length-1]||null;
+  if(top&&!activeDialog){
+   activeDialog=top;
+   if(!historyArmed){history.pushState({...(history.state||{}),acbDialog:true},"","#dialog");historyArmed=true;}
+  }else if(!top&&activeDialog){
+   activeDialog=null;historyArmed=false;
+  }
+ }
+ window.addEventListener("popstate",()=>{
+  if(historyArmed){backFromDialog();}
+ });
+ const observer=new MutationObserver(sync);
+ function start(){document.querySelectorAll(".modal,.acb-compare-modal,[role='dialog']").forEach(el=>observer.observe(el,{attributes:true,attributeFilter:["style","class","aria-hidden"]}));observer.observe(document.body,{childList:true,subtree:true});sync();}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
 </script>
 
