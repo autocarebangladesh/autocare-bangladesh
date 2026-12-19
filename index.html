@@ -543,6 +543,14 @@ footer{background:#102b46!important;color:#dce6f2!important;padding:28px 16px!im
  .acb-help-float{font-size:10px!important;padding:8px 10px}
 }
 
+/* Account menu: keep the familiar compact dropdown in the bottom Account section */
+#sellerHeaderMenu{display:none!important}
+#accountMenu{max-width:640px;margin:14px auto 90px;box-shadow:0 4px 18px #17395c12}
+#accountMenu summary{font-size:15px;padding:13px 15px;text-align:left;background:#fff}
+#accountMenu .account-menu-items{padding:8px 12px 14px}
+#accountMenu .account-menu-items button{font-size:14px;border-radius:8px}
+#accountRoleMenuItems:empty{display:none}
+#accountLoggedInMenu[hidden],#accountGuestMenu[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -638,9 +646,10 @@ footer{background:#102b46!important;color:#dce6f2!important;padding:28px 16px!im
 </section>
 
 <details class="account-menu" id="accountMenu" hidden>
-<summary>👤 আপনার অ্যাকাউন্ট ও লগইন</summary>
+<summary>👤 Account Menu</summary>
 <div class="account-menu-items">
 <div id="accountLoggedInMenu" hidden>
+<div id="accountRoleMenuItems"></div>
 <button class="full" type="button" onclick="openAccountProfile()">👤 Profile / প্রোফাইল</button>
 <button class="full" type="button" onclick="accountMenuGo('orders')">🛒 My Orders / আমার অর্ডার</button>
 <button class="full" type="button" onclick="openAccountSettings()">⚙️ Settings / সেটিংস</button>
@@ -1079,7 +1088,7 @@ async function submitSellerProduct(){
  loadSellerWorkspace();
 }
 function renderRoleDashboardMenu(role){
- const host=document.getElementById("roleDashboardMenuItems");if(!host)return;
+ const host=document.getElementById("accountRoleMenuItems");if(!host)return;
  const item=(label,handler,style="")=>'<button class="full" style="margin:2px 0;text-align:left;'+style+'" onclick="'+handler+'">'+label+'</button>';
  let html="";
  if(role==="seller"){
@@ -1608,7 +1617,7 @@ async function refreshAccountBar(user=null){
  document.getElementById("accountUserName").textContent=profile.full_name||meta.full_name||meta.name||user.phone||"ব্যবহারকারী";
  document.getElementById("accountRoleLabel").textContent=labels[profile.role]+" · "+(profile.phone||user.phone||"");
  setHeaderAccountButton(true);
- const hm=document.getElementById("sellerHeaderMenu");if(hm)hm.style.display=["customer","seller","garage"].includes(profile.role)?"block":"none";
+ const hm=document.getElementById("sellerHeaderMenu");if(hm)hm.style.display="none";
  renderRoleDashboardMenu(profile.role);
  bar.style.display="none";
  applyRoleSections(profile.role);
