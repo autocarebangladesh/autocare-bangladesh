@@ -1354,6 +1354,13 @@ async function loadSellerWorkspace(){
   else{
    const methodLabel=document.createElement("label");methodLabel.textContent="পেমেন্ট মাধ্যম";
    const method=document.createElement("select");method.style.cssText="display:block;width:100%;padding:12px;border:1px solid #cbd5df;border-radius:8px;margin:6px 0 10px";method.innerHTML='<option value="bKash">বিকাশ</option><option value="Nagad">নগদ</option>';
+
+   const recipientBox=document.createElement("div");recipientBox.style.cssText="background:#f4f0fb;border:1px solid #ded3ef;border-radius:9px;padding:11px;margin:8px 0";
+   const recipientTitle=document.createElement("b");recipientTitle.textContent="টাকা পাঠানোর নম্বর";recipientBox.appendChild(recipientTitle);
+   const recipientValue=document.createElement("p");recipientValue.style.cssText="font-size:20px;font-weight:800;margin:7px 0";recipientValue.textContent="নম্বর লোড হচ্ছে...";recipientBox.appendChild(recipientValue);
+   const copyRecipient=document.createElement("button");copyRecipient.type="button";copyRecipient.textContent="নম্বর কপি করুন";copyRecipient.onclick=async()=>{try{await navigator.clipboard.writeText(recipientValue.dataset.number||"");alert("নম্বর কপি হয়েছে।");}catch(_){alert("নম্বর: "+(recipientValue.dataset.number||""));}};recipientBox.appendChild(copyRecipient);
+   const loadRecipient=async()=>{const r=await db.rpc("seller_get_commission_payment_numbers");if(r.error){recipientValue.textContent="নম্বর পাওয়া যায়নি";recipientValue.dataset.number="";copyRecipient.disabled=true;return;}const n=(r.data||{})[method.value]||"";recipientValue.textContent=n||"Admin নম্বর সেট করেননি";recipientValue.dataset.number=n;copyRecipient.disabled=!n;};
+   await loadRecipient();method.addEventListener("change",loadRecipient);
    const phone=document.createElement("input");phone.type="tel";phone.inputMode="numeric";phone.placeholder="যে নম্বর থেকে টাকা পাঠিয়েছেন";phone.style.width="100%";
    const txn=document.createElement("input");txn.type="text";txn.placeholder="Transaction ID (TrxID)";txn.style.width="100%";
    const submit=document.createElement("button");submit.type="button";submit.textContent="কমিশন পেমেন্ট জমা দিন";submit.style.cssText="width:100%;margin-top:8px;background:#6d35c8";
@@ -1370,7 +1377,7 @@ async function loadSellerWorkspace(){
     alert("পেমেন্ট অনুরোধ জমা হয়েছে। Admin যাচাই না করা পর্যন্ত কমিশন বকেয়া থাকবে।");
     loadSellerWorkspace();
    };
-   commissionPanel.append(commissionChoices,totalLabel,methodLabel,method,phone,txn,submit);
+   commissionPanel.append(commissionChoices,totalLabel,methodLabel,method,recipientBox,phone,txn,submit);
   }
   const requestHistory=document.createElement("p");requestHistory.style.cssText="font-size:12px;color:#756d86;margin:10px 0 0";requestHistory.textContent="পেমেন্ট অনুরোধ Admin যাচাই করার পরই কমিশন Paid হবে। একই বকেয়া কমিশনের জন্য একাধিক অনুরোধ গ্রহণ করা হবে না.";commissionPanel.appendChild(requestHistory);
  }
