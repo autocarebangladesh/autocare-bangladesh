@@ -133,11 +133,11 @@ header p{color:#c6d9d9}
  <div class="cc-hero">
   <div><h2>আজকের ব্যবসা নিয়ন্ত্রণ করুন</h2><p>অর্ডার, অনুমোদন, ডেলিভারি ও হিসাব—সব জরুরি কাজ এক জায়গায়।</p></div>
   <div class="cc-stats">
-   <div class="cc-stat"><b id="ccOrders">—</b><span>মোট অর্ডার</span></div>
+   <button class="cc-stat cc-stat-action" type="button" onclick="loadModule('orders')" aria-label="মোট অর্ডার তালিকা খুলুন"><b id="ccOrders">—</b><span>মোট অর্ডার · তালিকা খুলুন</span></button>
    <button class="cc-stat cc-stat-action" type="button" onclick="loadModule('classified')" aria-label="অপেক্ষমাণ বিজ্ঞাপন খুলুন"><b id="ccApprovals">—</b><span>অপেক্ষমাণ বিজ্ঞাপন · খুলতে চাপ দিন</span></button>
-   <div class="cc-stat"><b id="ccProducts">—</b><span>মোট পণ্য</span></div>
-   <div class="cc-stat"><b id="ccLowStock">—</b><span>কম স্টক (৫ বা কম)</span></div>
-   <div class="cc-stat"><b id="ccSellers">—</b><span>সক্রিয় Seller / মোট</span></div>
+   <button class="cc-stat cc-stat-action" type="button" onclick="loadModule('products')" aria-label="সব পণ্য খুলুন"><b id="ccProducts">—</b><span>মোট পণ্য · তালিকা খুলুন</span></button>
+   <button class="cc-stat cc-stat-action" type="button" onclick="loadModule('products')" aria-label="কম স্টকের পণ্য তালিকা খুলুন"><b id="ccLowStock">—</b><span>কম স্টক (৫ বা কম) · তালিকা খুলুন</span></button>
+   <button class="cc-stat cc-stat-action" type="button" onclick="loadSellers()" aria-label="Seller তালিকা খুলুন"><b id="ccSellers">—</b><span>সক্রিয় Seller / মোট · তালিকা খুলুন</span></button>
   </div>
  </div>
  <div id="ccHealth" role="status" style="background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;border-radius:10px;padding:10px 12px;font-size:12px;display:none"></div>
