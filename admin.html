@@ -343,6 +343,51 @@ async function loadModule(key){
   });
   return;
  }
+ if(key==="commission_payments"){
+  result.textContent="Seller কমিশন পেমেন্ট অনুরোধ আনা হচ্ছে...";
+  const [requestResult,sellerResult]=await Promise.all([db.rpc("admin_list_commission_payment_requests"),db.rpc("admin_list_sellers")]);
+  if(requestResult.error||sellerResult.error){result.textContent="পেমেন্ট অনুরোধ আনা যায়নি: "+(requestResult.error||sellerResult.error).message;return;}
+  const requests=requestResult.data||[],sellerMap=new Map((sellerResult.data||[]).map(s=>[String(s.user_id),s]));
+  result.replaceChildren();
+  const intro=document.createElement("p");intro.textContent="শুধু বিকাশ ও নগদ পেমেন্ট অনুরোধ দেখুন। Sender নম্বর ও TrxID মিলিয়ে আপনার bKash/Nagad অ্যাকাউন্টে টাকা এসেছে নিশ্চিত হয়ে তারপর Approve করুন। Approve করলে সংশ্লিষ্ট কমিশন Paid হবে। Reject করলে কমিশন Seller-এর বকেয়াতেই থাকবে।";result.appendChild(intro);
+  const filter=document.createElement("select");filter.style.cssText="padding:10px;border:1px solid #ccd5df;border-radius:8px;margin:5px 0 12px;width:100%";filter.innerHTML='<option value="pending">অপেক্ষমাণ</option><option value="verified">অনুমোদিত</option><option value="rejected">প্রত্যাখ্যাত</option><option value="all">সব অনুরোধ</option>';filter.value=window.acbCommissionPaymentFilter||"pending";result.appendChild(filter);
+  const list=document.createElement("div");result.appendChild(list);
+  const render=()=>{
+   window.acbCommissionPaymentFilter=filter.value;list.replaceChildren();
+   const visible=requests.filter(r=>filter.value==="all"||r.status===filter.value);
+   if(!visible.length){const empty=document.createElement("p");empty.textContent="এই তালিকায় কোনো পেমেন্ট অনুরোধ নেই।";list.appendChild(empty);return;}
+   visible.forEach(req=>{
+    const seller=sellerMap.get(String(req.seller_user_id)),card=document.createElement("article");card.style.cssText="background:#fff;border:1px solid #ded3ef;border-radius:12px;padding:13px;margin:10px 0;display:grid;gap:7px";
+    const title=document.createElement("h3");title.style.margin="0";title.textContent=(seller?.shop_name||seller?.owner_name||"Seller")+" — ৳"+Number(req.amount||0).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2});
+    const detail=document.createElement("p");detail.style.cssText="margin:0;overflow-wrap:anywhere";detail.textContent="মাধ্যম: "+(req.method==="bKash"?"বিকাশ":req.method==="Nagad"?"নগদ":req.method)+" | "+(req.reference||"TrxID/নম্বর দেওয়া হয়নি")+" | Status: "+req.status+" | জমার সময়: "+(req.created_at?new Date(req.created_at).toLocaleString("bn-BD"):"—");
+    card.append(title,detail);
+    if(req.admin_note){const note=document.createElement("p");note.textContent="Admin note: "+req.admin_note;card.appendChild(note);}
+    if(req.status==="pending"){
+     const approve=document.createElement("button");approve.textContent="টাকা পেয়েছি — Approve";approve.style.cssText="background:#16834a";
+     approve.onclick=async()=>{
+      if(!confirm("আপনার বিকাশ/নগদ অ্যাকাউন্টে এই পরিমাণ টাকা ও TrxID সত্যিই পেয়েছেন এবং যাচাই করেছেন?"))return;
+      const note=prompt("Admin note (ঐচ্ছিক)","পেমেন্ট যাচাই করে গ্রহণ করা হয়েছে।");if(note===null)return;
+      approve.disabled=true;
+      const saved=await db.rpc("admin_review_commission_payment",{p_request_id:req.id,p_decision:"verified",p_note:note});
+      if(saved.error){alert("Approve হয়নি: "+saved.error.message);approve.disabled=false;return;}
+      alert("কমিশন পেমেন্ট যাচাই হয়েছে। Seller-এর কমিশন Paid করা হয়েছে।");loadModule("commission_payments");
+     };
+     const reject=document.createElement("button");reject.textContent="Reject";reject.style.cssText="background:#a33;margin-left:8px";
+     reject.onclick=async()=>{
+      const note=prompt("Reject করার কারণ লিখুন:","পেমেন্ট যাচাই করা যায়নি।");if(note===null)return;
+      if(!confirm("এই পেমেন্ট অনুরোধ Reject করবেন? কমিশন বকেয়া থাকবে।"))return;
+      reject.disabled=true;
+      const saved=await db.rpc("admin_review_commission_payment",{p_request_id:req.id,p_decision:"rejected",p_note:note});
+      if(saved.error){alert("Reject হয়নি: "+saved.error.message);reject.disabled=false;return;}
+      alert("পেমেন্ট অনুরোধ Reject হয়েছে। কমিশন বকেয়া রয়েছে।");loadModule("commission_payments");
+     };
+     card.append(approve,reject);
+    }
+    list.appendChild(card);
+   });
+  };
+  filter.onchange=render;render();return;
+ }
  if(key==="low_stock"){
   const {data:products,error}=await db.rpc("admin_list_marketplace_products");
   if(error){result.textContent="কম স্টকের তালিকা আনা যায়নি: "+error.message;return;}
