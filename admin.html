@@ -259,7 +259,7 @@ const MODULES={
  support:{title:"Customer Support অনুরোধ",rpc:"admin_list_support_tickets",cols:["customer_name","customer_phone","category","subject","message","status","admin_note","created_at"]},
  garage:{title:"Garage আবেদন",rpc:"admin_list_garage_applications",cols:["garage_name","owner_name","phone","district","status"]},
  garage_bookings:{title:"Garage Service Bookings",rpc:"admin_list_garage_bookings",cols:["id","garage_name","garage_district","service_type","vehicle_info","customer_phone","requested_date","status","customer_note","admin_note","created_at"]},
- products:{title:"Products ও Seller Product Approval",rpc:"admin_list_marketplace_products",cols:["name","category","brand","subcategory","vehicle_brand","vehicle_model","oil_grade","pack_size","price","stock","active","image_url","description","district","contact_phone","listing_type","seller_user_id","created_at"]},
+ products:{title:"সব পণ্য ও বিক্রেতার তথ্য",rpc:"admin_list_marketplace_products",cols:["name","seller_shop_name","seller_owner_name","seller_phone","seller_district","seller_status","category","brand","subcategory","vehicle_brand","vehicle_model","oil_grade","pack_size","price","stock","active","image_url","description","district","contact_phone","listing_type","seller_user_id","created_at"]},
  orders:{title:"Orders",rpc:"admin_list_marketplace_orders",cols:["id","customer_name","customer_phone","delivery_address","total_amount","status","created_at"]},
  payments:{title:"Payments",rpc:"admin_list_payment_records",cols:["id","order_id","amount","method","reference","status","created_at"]},
  delivery:{title:"Delivery",rpc:"admin_list_delivery_jobs",cols:["id","order_id","delivery_method","status","tracking_note"]},
@@ -377,6 +377,14 @@ async function loadModule(key){
  const {data,error}=await db.rpc(cfg.rpc);
  if(error){rows.textContent="তথ্য আনা যায়নি: "+error.message;return;}
  let visibleData=Array.isArray(data)?data:[];
+ if(key==="products"){
+  const {data:sellers,error:sellerError}=await db.rpc("admin_list_sellers");
+  const sellerByUserId=new Map((sellerError?[]:(sellers||[])).map(seller=>[String(seller.user_id),seller]));
+  visibleData=visibleData.map(product=>{
+   const seller=sellerByUserId.get(String(product.seller_user_id||""));
+   return {...product,seller_shop_name:seller?.shop_name||(product.seller_user_id?"বিক্রেতার দোকানের তথ্য পাওয়া যায়নি":"Admin-এর পণ্য"),seller_owner_name:seller?.owner_name||"",seller_phone:seller?.phone||"",seller_district:seller?.district||"",seller_status:seller?.status||(product.seller_user_id?"তথ্য নেই":"Admin Product")};
+  });
+ }
  if(key==="classified"){
   const filter=document.createElement("select");filter.id="classifiedStatusFilter";filter.style.cssText="width:100%;max-width:320px;padding:10px;margin:0 0 12px";
   [["pending","শুধু অপেক্ষমাণ বিজ্ঞাপন"],["approved","অনুমোদিত বিজ্ঞাপন"],["rejected","প্রত্যাখ্যাত বিজ্ঞাপন"],["all","সব বিজ্ঞাপন"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;filter.appendChild(option);});
@@ -388,13 +396,14 @@ async function loadModule(key){
  if(!visibleData.length){rows.textContent=key==="classified"?"এই Status-এ কোনো বিজ্ঞাপন নেই।":"এখনো কোনো তথ্য নেই।";return;}
  const table=document.createElement("table"),head=document.createElement("tr");
  const actionHead=document.createElement("th");actionHead.textContent="Action";head.appendChild(actionHead);
- cfg.cols.forEach(c=>{const th=document.createElement("th");th.textContent=c;head.appendChild(th);});
+ const productColumnLabels={name:"পণ্যের নাম",seller_shop_name:"বিক্রেতার দোকান",seller_owner_name:"মালিকের নাম",seller_phone:"বিক্রেতার ফোন",seller_district:"বিক্রেতার জেলা",seller_status:"বিক্রেতার অবস্থা",category:"ক্যাটাগরি",price:"দাম",stock:"স্টক",active:"সক্রিয়"};
+ cfg.cols.forEach(c=>{const th=document.createElement("th");th.textContent=key==="products"?(productColumnLabels[c]||c):c;head.appendChild(th);});
  const thead=document.createElement("thead");thead.appendChild(head);table.appendChild(thead);
  const tbody=document.createElement("tbody");
  visibleData.forEach(row=>{
   const tr=document.createElement("tr");
   const action=document.createElement("td");
-  cfg.cols.forEach(c=>{const td=document.createElement("td");if((key==="products"||key==="classified")&&c==="image_url"&&row[c]){const img=document.createElement("img");img.src=row[c];img.alt=row.name||"Product";img.style.cssText="width:96px;height:96px;object-fit:contain;object-position:center;background:#f3f6fa;border:1px solid #e2e8f0;border-radius:8px;padding:4px";img.loading="lazy";td.appendChild(img);}else{td.textContent=row[c]===null||row[c]===undefined?"":String(row[c]);}tr.appendChild(td);});
+  cfg.cols.forEach(c=>{const td=document.createElement("td");if(key==="products"&&c==="name"){td.style.fontWeight="700";td.textContent=row[c]||"নাম নেই";}else if(key==="products"&&c==="seller_shop_name"){td.style.fontWeight="700";td.textContent=row[c]||"তথ্য নেই";}else if((key==="products"||key==="classified")&&c==="image_url"&&row[c]){const img=document.createElement("img");img.src=row[c];img.alt=row.name||"Product";img.style.cssText="width:96px;height:96px;object-fit:contain;object-position:center;background:#f3f6fa;border:1px solid #e2e8f0;border-radius:8px;padding:4px";img.loading="lazy";td.appendChild(img);}else{td.textContent=row[c]===null||row[c]===undefined?"":String(row[c]);}tr.appendChild(td);});
   const archiveEntityMap={garage:"garages",products:"products",orders:"orders",payments:"payments",delivery:"delivery",commission:"commission",staff:"staff"};
   if(archiveEntityMap[key]){const id=key==="staff"?row.user_id:row.id;const archived=!!row.archived_at;const ab=document.createElement("button");ab.textContent=archived?"Restore":(key==="products"?"Delete (ফিরিয়ে আনা যাবে)":"Archive");ab.style.background=archived?"#087a55":"#b45309";ab.style.margin="2px";ab.onclick=()=>{if(!archived&&key==="products"&&!confirm("এই পণ্যটি ওয়েবসাইট থেকে সরিয়ে Archive করবেন? Archive / Restore থেকে পরে ফিরিয়ে আনতে পারবেন।"))return;setArchiveRecord(archiveEntityMap[key],id,!archived,()=>loadModule(key));};action.appendChild(ab);}
   if((key==="products"||key==="classified")&&!row.archived_at){
