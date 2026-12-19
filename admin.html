@@ -257,7 +257,7 @@ const MODULES={
  garage:{title:"Garage আবেদন",rpc:"admin_list_garage_applications",cols:["garage_name","owner_name","phone","district","status"]},
  garage_bookings:{title:"Garage Service Bookings",rpc:"admin_list_garage_bookings",cols:["id","garage_name","garage_district","service_type","vehicle_info","customer_phone","requested_date","status","customer_note","admin_note","created_at"]},
  products:{title:"Products ও Seller Product Approval",rpc:"admin_list_marketplace_products",cols:["name","category","brand","subcategory","vehicle_brand","vehicle_model","oil_grade","pack_size","price","stock","active","image_url","description","district","contact_phone","listing_type","seller_user_id","created_at"]},
- orders:{title:"Orders",rpc:"admin_list_marketplace_orders",cols:["id","customer_name","customer_phone","delivery_address","total_amount","status","created_at"]},
+ orders:{title:"অনলাইন অর্ডার পরিচালনা",rpc:"admin_list_marketplace_orders",cols:["id","customer_name","customer_phone","delivery_address","delivery_area","delivery_fee","payment_method","customer_note","total_amount","status","created_at"]},
  payments:{title:"Payments",rpc:"admin_list_payment_records",cols:["id","order_id","amount","method","reference","status","created_at"]},
  delivery:{title:"Delivery",rpc:"admin_list_delivery_jobs",cols:["id","order_id","delivery_method","status","tracking_note"]},
  commission:{title:"Commission Rules",rpc:"admin_list_commission_rules",cols:["role","rate_percent","active","archived_at"]},
@@ -437,9 +437,10 @@ async function loadModule(key){
   }
   if(key==="garage"&&row.archived_at){const note=document.createElement("div");note.textContent="Archived Garage — আগে Restore করুন";note.style.cssText="font-size:12px;color:#9a3412;margin-top:6px";action.appendChild(note);}
   if(key==="orders"){
-   const detailBtn=document.createElement("button");detailBtn.textContent="পণ্যের বিবরণ";detailBtn.style.margin="2px";
-   detailBtn.onclick=async()=>{const x=await db.rpc("admin_list_order_items",{p_order_id:row.id});if(x.error){alert("অর্ডারের পণ্য দেখা যায়নি: "+x.error.message);return;}const lines=(x.data||[]).map(v=>v.product_name+" × "+v.quantity+" = ৳"+v.line_total);alert(lines.length?lines.join("\\n"):"এই অর্ডারে পণ্যের বিবরণ নেই।");};
-   action.appendChild(detailBtn);
+   const detailBtn=document.createElement("button");detailBtn.textContent="পণ্যের বিবরণ দেখুন";detailBtn.style.margin="2px";
+   const detailBox=document.createElement("div");detailBox.hidden=true;detailBox.style.cssText="min-width:220px;margin-top:8px;padding:10px;border:1px solid #e3d9ef;border-radius:9px;background:#faf7ff;white-space:normal";
+   detailBtn.onclick=async()=>{if(!detailBox.hidden){detailBox.hidden=true;detailBtn.textContent="পণ্যের বিবরণ দেখুন";return;}detailBox.textContent="পণ্যের তথ্য আনা হচ্ছে...";detailBox.hidden=false;detailBtn.disabled=true;const x=await db.rpc("admin_list_order_items",{p_order_id:row.id});detailBtn.disabled=false;if(x.error){detailBox.textContent="অর্ডারের পণ্য দেখা যায়নি: "+x.error.message;return;}detailBox.replaceChildren();if(!x.data||!x.data.length){detailBox.textContent="এই অর্ডারে পণ্যের বিবরণ নেই।";return;}x.data.forEach(v=>{const line=document.createElement("p");line.style.margin="5px 0";line.textContent=v.product_name+" × "+v.quantity+" = ৳"+Number(v.line_total).toLocaleString("en-BD");detailBox.appendChild(line);});detailBtn.textContent="বিবরণ বন্ধ করুন";};
+   action.append(detailBtn,detailBox);
    if(row.archived_at){
     const note=document.createElement("div");note.textContent="Archived Order — আগে Restore করুন";note.style.cssText="font-size:12px;color:#9a3412";action.appendChild(note);
    }
