@@ -425,9 +425,10 @@ footer{background:#30145f!important}
 .acb-quick-categories button .acb-garage-logo svg{display:block;width:58px;height:42px}
 @media(max-width:600px){.acb-quick-categories button .acb-garage-logo,.acb-quick-categories button .acb-garage-logo svg{width:48px;height:35px}}
 
-/* Customer home banner and compact mobile navigation */
-.acb-customer-hero{max-width:1160px;margin:14px auto 16px;padding:27px 30px;min-height:205px;border-radius:20px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:space-between;gap:18px;background:linear-gradient(112deg,#241044 0%,#56309a 58%,#7950bb 100%);color:#fff;box-shadow:0 12px 30px #4c249826}
-.acb-customer-hero-copy{position:relative;z-index:1;max-width:680px}.acb-customer-kicker{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#e0d0ff}.acb-customer-hero h2{color:#fff;text-align:left;font-size:clamp(25px,4vw,38px);line-height:1.2;margin:9px 0}.acb-customer-hero h2 em{font-style:normal;color:#ffd66b}.acb-customer-hero p{color:#f0eaff;font-size:14px;line-height:1.6;margin:0 0 14px}.acb-customer-hero button{background:#ffd66b;color:#32165d;font-weight:800;padding:11px 18px}.acb-customer-hero button span{font-size:18px;margin-left:7px}.acb-customer-hero-art{font-size:76px;white-space:nowrap;opacity:.96;filter:drop-shadow(0 8px 8px #16082c55)}.acb-customer-hero-art span{display:block;font-size:58px;text-align:right;margin-top:-12px}
+/* Refined AutoCare hero: stronger contrast, readable hierarchy, no clipped copy */
+.acb-customer-hero{max-width:1160px;margin:18px auto 20px;padding:clamp(24px,4vw,44px);min-height:260px;border-radius:24px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:space-between;gap:28px;background:radial-gradient(circle at 84% 20%,#9a72e8 0,transparent 34%),linear-gradient(118deg,#17102f 0%,#38206f 48%,#6335a5 100%);color:#fff;box-shadow:0 16px 38px #24104435;border:1px solid #ffffff20}
+.acb-customer-hero-copy{position:relative;z-index:2;max-width:720px;min-width:0}.acb-customer-kicker{display:inline-flex;align-items:center;gap:8px;font-size:clamp(11px,1.2vw,13px);font-weight:900;letter-spacing:1.8px;color:#ffe08a;background:#ffffff15;border:1px solid #ffffff30;border-radius:999px;padding:8px 13px}.acb-customer-hero h2{color:#fff;text-align:left;font-size:clamp(30px,4.4vw,48px);font-weight:900;line-height:1.22;letter-spacing:-.5px;margin:16px 0 12px;max-width:700px}.acb-customer-hero h2 em{font-style:normal;color:#ffdc78;display:inline-block}.acb-customer-hero p{color:#f5efff;font-size:clamp(14px,1.5vw,17px);line-height:1.8;margin:0 0 20px;max-width:610px}.acb-customer-hero button{background:linear-gradient(135deg,#ffe18a,#ffc94d);color:#241044;font-weight:900;font-size:15px;padding:13px 22px;border-radius:12px;box-shadow:0 7px 18px #11082345}.acb-customer-hero button span{font-size:20px;margin-left:8px}.acb-customer-hero-art{font-size:clamp(68px,9vw,112px);white-space:nowrap;opacity:.95;filter:drop-shadow(0 12px 12px #10051f80);padding:10px;flex:0 0 auto}.acb-customer-hero-art span{display:block;font-size:clamp(54px,7vw,82px);text-align:right;margin-top:-14px}
+@media(max-width:600px){.acb-customer-hero{margin:12px 10px 16px;padding:23px 19px 25px;min-height:0;border-radius:19px;gap:8px;align-items:flex-start}.acb-customer-hero-copy{max-width:100%;width:100%;padding-right:0}.acb-customer-kicker{font-size:9px;letter-spacing:1px;padding:7px 10px;max-width:100%;white-space:normal}.acb-customer-hero h2{font-size:clamp(26px,7.2vw,34px);line-height:1.28;margin:14px 0 10px;max-width:100%;overflow-wrap:anywhere}.acb-customer-hero p{font-size:13px;line-height:1.7;max-width:100%;padding-right:36px}.acb-customer-hero button{padding:12px 17px;font-size:14px}.acb-customer-hero-art{position:absolute;right:8px;bottom:12px;font-size:48px;opacity:.18;pointer-events:none}.acb-customer-hero-art span{font-size:38px}.acb-customer-hero-copy{padding-bottom:4px}}
 .acb-customer-bottom-nav{display:none}
 @media(max-width:600px){.acb-customer-hero{margin:10px 10px 13px;padding:21px 17px;min-height:190px;border-radius:16px}.acb-customer-hero-copy{max-width:78%}.acb-customer-hero h2{font-size:24px}.acb-customer-hero p{font-size:12px}.acb-customer-hero-art{font-size:48px;position:absolute;right:13px;bottom:15px;opacity:.34}.acb-customer-hero-art span{font-size:38px}.acb-customer-bottom-nav{position:fixed;z-index:999;left:9px;right:9px;bottom:max(8px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:7px 5px;background:#fff;border:1px solid #e5daf5;border-radius:16px;box-shadow:0 5px 25px #24104430}.acb-customer-bottom-nav button{background:transparent;color:#6b5b82;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 1px;min-width:0;box-shadow:none}.acb-customer-bottom-nav button span{font-size:20px;line-height:1.15}.acb-customer-bottom-nav button b{font-size:10px;font-weight:700}.acb-customer-bottom-nav button:active{background:#f2eaff;color:#5b2ba7}body{padding-bottom:82px!important}}
 @media(min-width:601px){.acb-customer-hero{margin-left:18px;margin-right:18px}}
@@ -610,7 +611,7 @@ footer{background:#30145f!important}
 </div></div>
 <h2>সাম্প্রতিক বিজ্ঞাপন</h2>
 <div id="classifiedAds" class="product-grid"><div class="product-empty">বিজ্ঞাপন লোড হচ্ছে...</div></div>
-<div class="modal" id="adModal"><div class="modal-box" style="max-height:90vh;overflow:auto">
+<div class="modal" id="acbPaidAdModal"><div class="modal-box" style="max-height:90vh;overflow:auto"><h2>💎 পেইড বিজ্ঞাপন দিন</h2><p style="font-size:13px;color:#586579">আপনার গাড়ি/বাইক বা ব্যবসার বিজ্ঞাপন পছন্দের প্যাকেজে প্রচার করুন। পেমেন্ট যাচাই ও Admin অনুমোদনের পর বিজ্ঞাপন চালু হবে।</p><label>বিজ্ঞাপনের ধরন<select id="acbPaidAdType" onchange="acbLoadPaidAdPackages()" style="width:100%;padding:12px;margin:7px 0"><option value="vehicle_featured">Featured Car/Bike Ad</option><option value="business">Paid Business Ad</option></select></label><label>প্যাকেজ<select id="acbPaidAdPackage" style="width:100%;padding:12px;margin:7px 0"><option value="">প্যাকেজ লোড হচ্ছে...</option></select></label><input id="acbPaidAdTitle" maxlength="160" placeholder="বিজ্ঞাপনের শিরোনাম"><input id="acbPaidAdBusiness" maxlength="160" placeholder="ব্যবসা/দোকানের নাম (Business Ad হলে)"><textarea id="acbPaidAdDescription" maxlength="2500" placeholder="বিজ্ঞাপনের বিবরণ" style="width:100%;min-height:90px;padding:12px;margin:7px 0"></textarea><input id="acbPaidAdPhone" inputmode="tel" placeholder="যোগাযোগের মোবাইল নম্বর"><label>পেমেন্ট মাধ্যম<select id="acbPaidAdMethod" style="width:100%;padding:12px;margin:7px 0"><option value="bKash">বিকাশ</option><option value="Nagad">নগদ</option><option value="Bank">ব্যাংক</option></select></label><input id="acbPaidAdReference" maxlength="120" placeholder="পেমেন্ট Transaction ID / রেফারেন্স"><p style="font-size:12px;color:#9a5a12">টাকা পাঠানোর নম্বর Admin সেটিংসে নিশ্চিত করে নিন। Transaction ID ছাড়া আবেদন জমা হবে না। টাকা স্বয়ংক্রিয়ভাবে কাটা হবে না।</p><button class="full" type="button" onclick="acbSubmitPaidAd()">পেমেন্ট তথ্যসহ আবেদন জমা দিন</button><p id="acbPaidAdMessage" role="status"></p><button class="full close" type="button" onclick="document.getElementById('acbPaidAdModal').style.display='none'">বন্ধ করুন</button></div></div><div class="modal" id="adModal"><div class="modal-box" style="max-height:90vh;overflow:auto">
 <h2>নতুন বিজ্ঞাপন দিন</h2>
 <p style="font-size:13px;color:#555">Customer, Seller অথবা Garage অ্যাকাউন্টে লগইন থাকতে হবে। গাড়ি/বাইকের বিজ্ঞাপন Admin অনুমোদনের পর প্রকাশ হবে।</p>
 <input id="adName" placeholder="পণ্য / সেবার নাম">
@@ -1843,5 +1844,28 @@ function acbOpenPanel(id,action){
  document.addEventListener("DOMContentLoaded",()=>{seller();});
 })();
 </script>
-</body>
+<script>
+async function acbLoadPaidAdPackages(){
+ const type=document.getElementById("acbPaidAdType")?.value,sel=document.getElementById("acbPaidAdPackage");if(!sel||!db)return;
+ sel.replaceChildren(new Option("প্যাকেজ লোড হচ্ছে...",""));
+ const {data,error}=await db.from("acb_ad_packages").select("id,name,price,duration_days").eq("active",true).eq("ad_type",type).order("sort_order");
+ sel.replaceChildren();
+ if(error||!data?.length){sel.add(new Option("এখন কোনো প্যাকেজ নেই",""));return;}
+ data.forEach(p=>sel.add(new Option(p.name+" — ৳"+Number(p.price).toLocaleString("en-BD"),p.id)));
+}
+async function acbSubmitPaidAd(){
+ const msg=document.getElementById("acbPaidAdMessage");msg.textContent="তথ্য যাচাই হচ্ছে...";
+ const {data:{user},error:authError}=await db.auth.getUser();if(authError||!user){msg.textContent="আগে Customer/Seller/Garage Login করুন।";return;}
+ const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",user.id).maybeSingle();
+ if(profileError||!profile||profile.archived_at||!["customer","seller","garage"].includes(profile.role)){msg.textContent="সক্রিয় Customer/Seller/Garage অ্যাকাউন্ট প্রয়োজন।";return;}
+ const packageId=document.getElementById("acbPaidAdPackage").value,adType=document.getElementById("acbPaidAdType").value,title=document.getElementById("acbPaidAdTitle").value.trim(),description=document.getElementById("acbPaidAdDescription").value.trim(),phone=document.getElementById("acbPaidAdPhone").value.trim(),method=document.getElementById("acbPaidAdMethod").value,reference=document.getElementById("acbPaidAdReference").value.trim(),business=document.getElementById("acbPaidAdBusiness").value.trim();
+ if(!packageId||!title||!description||!phone||!reference||(adType==="business"&&!business)){msg.textContent="সব প্রয়োজনীয় তথ্য পূরণ করুন।";return;}
+ const {data:pkg,error:pkgError}=await db.from("acb_ad_packages").select("id,price,ad_type").eq("id",packageId).eq("active",true).maybeSingle();
+ if(pkgError||!pkg||pkg.ad_type!==adType){msg.textContent="প্যাকেজটি পাওয়া যায়নি। আবার নির্বাচন করুন।";return;}
+ const {error}=await db.from("acb_paid_ad_requests").insert({seller_user_id:user.id,ad_type:adType,title,description,business_name:business||null,contact_phone:phone,package_id:pkg.id,amount:pkg.price,payment_method:method,payment_reference:reference,status:"pending"});
+ if(error){msg.textContent="আবেদন জমা হয়নি: "+error.message;return;}
+ msg.textContent="আবেদন জমা হয়েছে। Admin পেমেন্ট যাচাই ও অনুমোদন করলে বিজ্ঞাপন প্রকাশ হবে।";
+}
+document.addEventListener("DOMContentLoaded",()=>{if(document.getElementById("acbPaidAdPackage"))acbLoadPaidAdPackages();});
+</script></body>
 </html>
