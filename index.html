@@ -741,7 +741,11 @@ footer{background:#102b46!important;color:#dce6f2!important;padding:28px 16px!im
 </section>
 <section id="sellerDashboardSection" style="display:none;background:#edf5ff;padding:16px;border-radius:12px;margin:20px 0">
 <h2 style="margin:0 0 8px;text-align:left">🏬 Seller Dashboard</h2>
-<p style="font-size:14px;text-align:center">তিন ডট মেনু থেকে নিজের দোকান, পণ্য, পোস্ট, অর্ডার ও ডেলিভারির তথ্য দেখুন।</p>
+<p style="font-size:14px;text-align:center">আপনার দোকানের অর্ডার ও ডেলিভারি এখানে দেখুন।</p>
+<div id="sellerOrderBadge" style="background:#fff;border:1px solid #cbdced;border-radius:10px;padding:10px;margin:8px 0;font-weight:700;color:#245b91">অর্ডার যাচাই হচ্ছে...</div>
+<div id="sellerOrderAlert" role="status" aria-live="polite" style="display:none;background:#fff4d6;border:1px solid #edcf79;border-radius:10px;padding:12px;margin:8px 0;color:#704b00;font-weight:700"></div>
+<button class="full" type="button" style="background:#16834a;margin:6px 0" onclick="acbEnableSellerNotifications()">🔔 ফোনে নোটিফিকেশন চালু করুন</button>
+<p id="sellerNotificationStatus" style="font-size:12px;color:#536579;margin:4px 0 10px">নতুন অর্ডারের সতর্কতা পেতে নোটিফিকেশন অনুমতি দিন।</p>
 <button class="full" style="background:#245b91" onclick="loadSellerWorkspace()">ড্যাশবোর্ড রিফ্রেশ করুন</button>
 <div id="sellerWorkspace" style="margin-top:12px"></div>
 </section>
@@ -1207,6 +1211,25 @@ function sellerMenuGo(section){
  else {loadSellerWorkspace();setTimeout(()=>document.getElementById(ids[section])?.scrollIntoView({behavior:"smooth",block:"start"}),500);}
 }
 
+let acbSellerOrderPollTimer=null;
+async function acbEnableSellerNotifications(){
+ const status=document.getElementById("sellerNotificationStatus");
+ if(!("Notification" in window)){if(status)status.textContent="এই Browser-এ Notification সমর্থিত নয়।";return;}
+ try{
+  const permission=await Notification.requestPermission();
+  if(status)status.textContent=permission==="granted"?"নোটিফিকেশন অনুমতি চালু হয়েছে। ওয়েবসাইট খোলা থাকলে নতুন অর্ডারের সতর্কতা পাবেন।": "নোটিফিকেশন অনুমতি দেওয়া হয়নি। Browser Settings থেকে অনুমতি দিন।";
+ }catch(e){if(status)status.textContent="নোটিফিকেশন চালু করা যায়নি: "+e.message;}
+}
+function acbStartSellerOrderPolling(userId){
+ if(acbSellerOrderPollTimer)clearInterval(acbSellerOrderPollTimer);
+ acbSellerOrderPollTimer=setInterval(async()=>{
+  if(document.visibilityState==="hidden"||!db)return;
+  try{
+   const {data,error}=await db.rpc("seller_list_my_order_items_v2");
+   acbUpdateSellerOrderAlert(userId,data||[],error);
+  }catch(e){console.warn("Seller order refresh failed:",e);}
+ },30000);
+}
 function acbUpdateSellerOrderAlert(userId,rows,hasError){
  const badge=document.getElementById("sellerOrderBadge"),alertBox=document.getElementById("sellerOrderAlert");
  if(!badge||!alertBox)return;
@@ -1221,6 +1244,9 @@ function acbUpdateSellerOrderAlert(userId,rows,hasError){
   if(fresh.length){
    alertBox.textContent="🔔 আপনার দোকানে "+fresh.length.toLocaleString("bn-BD")+"টি নতুন অর্ডার এসেছে। নিচে অর্ডার তালিকা দেখুন।";
    alertBox.style.display="block";
+   if("Notification" in window && Notification.permission==="granted"){
+    try{const notice=new Notification("AutoCare Bangladesh — নতুন অর্ডার",{body:"আপনার দোকানে "+fresh.length+"টি নতুন অর্ডার এসেছে। Seller Dashboard খুলে দেখুন।",icon:"/icon.svg",tag:"acb-seller-orders"});notice.onclick=()=>{window.focus();document.getElementById("sellerOrdersSection")?.scrollIntoView({behavior:"smooth",block:"start"});notice.close();};}catch(e){console.warn("Seller notification could not be shown:",e);}
+   }
   }
  }else{
   alertBox.style.display="none";
@@ -1235,6 +1261,7 @@ async function loadSellerWorkspace(){
  if(userError||!user){host.textContent="আগে Seller Login করুন।";return;}
  const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",user.id).maybeSingle();
  if(profileError||!profile||profile.role!=="seller"||profile.archived_at){host.textContent="এই অংশটি শুধু সক্রিয় Seller account-এর জন্য।";return;}
+ acbStartSellerOrderPolling(user.id);
  const [shopResult,productsResult,ordersResult,deliveryResult,salesSummaryResult]=await Promise.all([
   db.rpc("seller_get_my_shop"),
   db.rpc("seller_list_my_products"),
@@ -1242,6 +1269,7 @@ async function loadSellerWorkspace(){
   db.rpc("seller_list_my_delivery_jobs"),
   db.rpc("seller_get_my_sales_summary")
  ]);
+ acbUpdateSellerOrderAlert(user.id,ordersResult.data||[],ordersResult.error);
  if(productsResult.error){host.textContent="পণ্য আনা যায়নি: "+productsResult.error.message;return;}
  host.replaceChildren();
  const shopBox=document.createElement("div");
