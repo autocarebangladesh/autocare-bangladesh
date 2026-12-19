@@ -662,6 +662,17 @@ footer{background:#102b46!important;color:#dce6f2!important;padding:28px 16px!im
 
 <div class="container">
 
+<section id="sellerDashboardSection" style="display:none;background:#edf5ff;padding:16px;border-radius:12px;margin:20px 0">
+<h2 style="margin:0 0 8px;text-align:left">🏬 Seller Dashboard</h2>
+<p style="font-size:14px;text-align:center">আপনার দোকানের অর্ডার ও ডেলিভারি এখানে দেখুন।</p>
+<div id="sellerOrderBadge" style="background:#fff;border:1px solid #cbdced;border-radius:10px;padding:10px;margin:8px 0;font-weight:700;color:#245b91">অর্ডার যাচাই হচ্ছে...</div>
+<div id="sellerOrderAlert" role="status" aria-live="polite" style="display:none;background:#fff4d6;border:1px solid #edcf79;border-radius:10px;padding:12px;margin:8px 0;color:#704b00;font-weight:700"></div>
+<button class="full" type="button" style="background:#16834a;margin:6px 0" onclick="acbEnableSellerNotifications()">🔔 ফোনে নোটিফিকেশন চালু করুন</button>
+<p id="sellerNotificationStatus" style="font-size:12px;color:#536579;margin:4px 0 10px">নতুন অর্ডারের সতর্কতা পেতে নোটিফিকেশন অনুমতি দিন।</p>
+<button class="full" style="background:#245b91" onclick="loadSellerWorkspace()">ড্যাশবোর্ড রিফ্রেশ করুন</button>
+<div id="sellerWorkspace" style="margin-top:12px"></div>
+</section>
+
 <div class="acb-search-note"><span>⌕</span> পণ্য, পার্টস বা গ্যারেজ খুঁজুন</div>
 <input class="search" id="search" placeholder="পণ্যের নাম, Brand, Category বা দোকানের নাম লিখুন" aria-label="পণ্য খুঁজুন">
 
@@ -738,12 +749,6 @@ footer{background:#102b46!important;color:#dce6f2!important;padding:28px 16px!im
 <p style="font-size:12px;color:#6b6079;margin:5px 0 9px">প্যাকেজ কিনে বিজ্ঞাপন ওয়েবসাইটের উপরের স্পনসরড অংশে দেখান। পেমেন্ট Admin যাচাই করবেন।</p>
 <button type="button" class="full" onclick="openPromoteAdModal()">প্যাকেজ দেখুন ও বিজ্ঞাপন দিন</button>
 </div>
-</section>
-<section id="sellerDashboardSection" style="display:none;background:#edf5ff;padding:16px;border-radius:12px;margin:20px 0">
-<h2 style="margin:0 0 8px;text-align:left">🏬 Seller Dashboard</h2>
-<p style="font-size:14px;text-align:center">তিন ডট মেনু থেকে নিজের দোকান, পণ্য, পোস্ট, অর্ডার ও ডেলিভারির তথ্য দেখুন।</p>
-<button class="full" style="background:#245b91" onclick="loadSellerWorkspace()">ড্যাশবোর্ড রিফ্রেশ করুন</button>
-<div id="sellerWorkspace" style="margin-top:12px"></div>
 </section>
 <section id="garageDashboardSection" style="display:none;background:#fff8e8;padding:16px;border-radius:12px;margin:20px 0">
 <h2 style="margin:0 0 8px">🏪 গ্যারেজ মালিক ড্যাশবোর্ড</h2>
@@ -1207,25 +1212,51 @@ function sellerMenuGo(section){
  else {loadSellerWorkspace();setTimeout(()=>document.getElementById(ids[section])?.scrollIntoView({behavior:"smooth",block:"start"}),500);}
 }
 
+let acbSellerOrderPollTimer=null;
+async function acbEnableSellerNotifications(){
+ const status=document.getElementById("sellerNotificationStatus");
+ if(!("Notification" in window)){if(status)status.textContent="এই Browser-এ Notification সমর্থিত নয়।";return;}
+ try{
+  const permission=await Notification.requestPermission();
+  if(status)status.textContent=permission==="granted"?"নোটিফিকেশন অনুমতি চালু হয়েছে। ওয়েবসাইট খোলা থাকলে নতুন অর্ডারের সতর্কতা পাবেন।": "নোটিফিকেশন অনুমতি দেওয়া হয়নি। Browser Settings থেকে অনুমতি দিন।";
+ }catch(e){if(status)status.textContent="নোটিফিকেশন চালু করা যায়নি: "+e.message;}
+}
+function acbStartSellerOrderPolling(userId){
+ if(acbSellerOrderPollTimer)clearInterval(acbSellerOrderPollTimer);
+ acbSellerOrderPollTimer=setInterval(async()=>{
+  if(document.visibilityState==="hidden"||!db)return;
+  try{
+   const {data,error}=await db.rpc("seller_list_my_order_items_v2");
+   const hasNewOrder=acbUpdateSellerOrderAlert(userId,data||[],error);
+   if(hasNewOrder) await loadSellerWorkspace();
+  }catch(e){console.warn("Seller order refresh failed:",e);}
+ },30000);
+}
 function acbUpdateSellerOrderAlert(userId,rows,hasError){
  const badge=document.getElementById("sellerOrderBadge"),alertBox=document.getElementById("sellerOrderAlert");
- if(!badge||!alertBox)return;
- if(hasError){badge.textContent="অর্ডার আপডেট পাওয়া যাচ্ছে না";return;}
+ if(!badge||!alertBox)return false;
+ if(hasError){badge.textContent="অর্ডার আপডেট পাওয়া যাচ্ছে না";return false;}
  const pending=(rows||[]).filter(x=>(x.seller_status||"pending")==="pending"&&x.order_status!=="cancelled"&&x.order_status!=="delivered");
  badge.textContent="নতুন অর্ডার: "+pending.length.toLocaleString("bn-BD");
  const key="acb_seller_seen_order_items_"+userId;
  const ids=(rows||[]).map(x=>String(x.order_item_id||"")).filter(Boolean);
  let previous=null;try{previous=JSON.parse(sessionStorage.getItem(key)||"null");}catch(_){}
+ let hasNewOrder=false;
  if(Array.isArray(previous)){
   const fresh=ids.filter(id=>!previous.includes(id));
   if(fresh.length){
-   alertBox.textContent="🔔 আপনার দোকানে "+fresh.length.toLocaleString("bn-BD")+"টি নতুন অর্ডার এসেছে। নিচে অর্ডার তালিকা দেখুন।";
+   hasNewOrder=true;
+   alertBox.textContent="🔔 আপনার দোকানে "+fresh.length.toLocaleString("bn-BD")+"টি নতুন অর্ডার এসেছে। অর্ডারের তালিকা আপডেট করা হয়েছে।";
    alertBox.style.display="block";
+   if("Notification" in window && Notification.permission==="granted"){
+    try{const notice=new Notification("AutoCare Bangladesh — নতুন অর্ডার",{body:"আপনার দোকানে "+fresh.length+"টি নতুন অর্ডার এসেছে। Seller Dashboard খুলে দেখুন।",icon:"/icon.svg",tag:"acb-seller-orders"});notice.onclick=()=>{window.focus();document.getElementById("sellerOrdersSection")?.scrollIntoView({behavior:"smooth",block:"start"});notice.close();};}catch(e){console.warn("Seller notification could not be shown:",e);}
+   }
   }
  }else{
   alertBox.style.display="none";
  }
  try{sessionStorage.setItem(key,JSON.stringify(ids));}catch(_){}
+ return hasNewOrder;
 }
 
 async function loadSellerWorkspace(){
@@ -1235,13 +1266,14 @@ async function loadSellerWorkspace(){
  if(userError||!user){host.textContent="আগে Seller Login করুন।";return;}
  const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",user.id).maybeSingle();
  if(profileError||!profile||profile.role!=="seller"||profile.archived_at){host.textContent="এই অংশটি শুধু সক্রিয় Seller account-এর জন্য।";return;}
- const [shopResult,productsResult,ordersResult,deliveryResult,salesSummaryResult]=await Promise.all([
+ acbStartSellerOrderPolling(user.id);
+ const [shopResult,productsResult,ordersResult,salesSummaryResult]=await Promise.all([
   db.rpc("seller_get_my_shop"),
   db.rpc("seller_list_my_products"),
   db.rpc("seller_list_my_order_items_v2"),
-  db.rpc("seller_list_my_delivery_jobs"),
   db.rpc("seller_get_my_sales_summary")
  ]);
+ acbUpdateSellerOrderAlert(user.id,ordersResult.data||[],ordersResult.error);
  if(productsResult.error){host.textContent="পণ্য আনা যায়নি: "+productsResult.error.message;return;}
  host.replaceChildren();
  const shopBox=document.createElement("div");
@@ -1294,30 +1326,40 @@ async function loadSellerWorkspace(){
   const address=document.createElement("p");address.textContent="ঠিকানা: "+(o.delivery_address||"");
   const fulfil=document.createElement("p");fulfil.textContent="আপনার পণ্যের প্রস্তুতি: "+(o.seller_status||"pending")+(o.seller_note?" | Note: "+o.seller_note:"");
   card.append(title,amount,customer,address,fulfil);
-  const next=o.seller_status==="pending"?["accepted","rejected"]:o.seller_status==="accepted"?["preparing"]:o.seller_status==="preparing"?["ready_for_dispatch"]:[];
-  if(next.length&&o.order_status!=="cancelled"&&o.order_status!=="delivered"){
-   const select=document.createElement("select");select.style.cssText="width:100%;padding:10px;margin:6px 0";next.forEach(v=>select.add(new Option(v,v)));
-   const note=document.createElement("input");note.placeholder="Order Note (ঐচ্ছিক)";
-   const update=document.createElement("button");update.className="full";update.textContent="অর্ডার Status আপডেট";
-   update.onclick=async()=>{update.disabled=true;const x=await db.rpc("seller_update_my_order_item_status",{p_item_id:o.order_item_id,p_status:select.value,p_note:note.value.trim()});if(x.error){alert("আপডেট হয়নি: "+x.error.message);update.disabled=false;}else{alert("আপনার পণ্যের অর্ডার আপডেট হয়েছে।");loadSellerWorkspace();}};
-   card.append(select,note,update);
+  const statusLabels={pending:"নতুন অর্ডার — আপনার সিদ্ধান্তের অপেক্ষায়",accepted:"আপনি অর্ডার গ্রহণ করেছেন",preparing:"পণ্য প্রস্তুত করা হচ্ছে",ready_for_dispatch:"কুরিয়ারে দেওয়ার জন্য প্রস্তুত",rejected:"অর্ডারটি আপনি গ্রহণ করেননি"};
+  const currentStatus=o.seller_status||"pending";
+  fulfil.textContent="অর্ডারের অবস্থা: "+(statusLabels[currentStatus]||currentStatus)+(o.seller_note?" | Note: "+o.seller_note:"");
+  if(o.order_status!=="cancelled"&&o.order_status!=="delivered"){
+   const note=document.createElement("input");note.placeholder="বিক্রেতার নোট (ঐচ্ছিক)";
+   const runStatus=async(status,button)=>{
+    button.disabled=true;
+    const x=await db.rpc("seller_update_my_order_item_status",{p_item_id:o.order_item_id,p_status:status,p_note:note.value.trim()});
+    if(x.error){alert("অর্ডার আপডেট হয়নি: "+x.error.message);button.disabled=false;}
+    else{alert(status==="accepted"?"অর্ডারটি গ্রহণ করা হয়েছে।":status==="rejected"?"অর্ডারটি বাতিল/প্রত্যাখ্যান করা হয়েছে।":"অর্ডারের অবস্থা আপডেট হয়েছে।");loadSellerWorkspace();}
+   };
+   if(currentStatus==="pending"){
+    const actions=document.createElement("div");actions.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px";
+    const accept=document.createElement("button");accept.textContent="✓ অর্ডার গ্রহণ করুন";accept.style.background="#16834a";accept.onclick=()=>runStatus("accepted",accept);
+    const reject=document.createElement("button");reject.textContent="অর্ডার গ্রহণ করবেন না";reject.style.background="#b42318";reject.onclick=()=>{if(confirm("আপনি কি নিশ্চিতভাবে এই অর্ডারটি গ্রহণ করবেন না?"))runStatus("rejected",reject);};
+    actions.append(accept,reject);card.append(note,actions);
+   }else if(currentStatus==="accepted"||currentStatus==="preparing"){
+    const update=document.createElement("button");update.className="full";update.style.background="#6d35c8";update.textContent="✓ ডেলিভারির জন্য প্রস্তুত করুন";
+    update.onclick=async()=>{
+     update.disabled=true;
+     if(currentStatus==="accepted"){
+      const first=await db.rpc("seller_update_my_order_item_status",{p_item_id:o.order_item_id,p_status:"preparing",p_note:note.value.trim()});
+      if(first.error){alert("অর্ডার আপডেট হয়নি: "+first.error.message);update.disabled=false;return;}
+     }
+     const second=await db.rpc("seller_update_my_order_item_status",{p_item_id:o.order_item_id,p_status:"ready_for_dispatch",p_note:note.value.trim()});
+     if(second.error){alert("পণ্য প্রস্তুতির ধাপ সংরক্ষিত হয়েছে, কিন্তু ডেলিভারির জন্য প্রস্তুত হিসেবে আপডেট হয়নি। আবার চেষ্টা করুন।");loadSellerWorkspace();}
+     else{alert("পণ্য ডেলিভারির জন্য প্রস্তুত। এরপর Admin বা Delivery দায়িত্বপ্রাপ্ত ব্যক্তি বাকি কাজ করবেন।");loadSellerWorkspace();}
+    };
+    card.append(note,update);
+   }
   }
   const date=document.createElement("small");date.textContent="তারিখ: "+new Date(o.order_created_at).toLocaleString("bn-BD");card.appendChild(date);host.appendChild(card);
  });
- const deliveryTitle=document.createElement("h3");deliveryTitle.id="sellerDeliverySection";deliveryTitle.textContent="আমার Seller Delivery";host.appendChild(deliveryTitle);
- if(deliveryResult.error){const err=document.createElement("p");err.textContent="ডেলিভারি আনা যায়নি: "+deliveryResult.error.message;host.appendChild(err);return;}
- if(!deliveryResult.data||!deliveryResult.data.length){const empty=document.createElement("p");empty.textContent="আপনার জন্য Seller Delivery নির্ধারিত হয়নি।";host.appendChild(empty);return;}
- deliveryResult.data.forEach(d=>{
-  const card=document.createElement("article");card.style.cssText="background:white;border:1px solid #dce4ed;border-radius:8px;padding:10px;margin:8px 0";
-  const title=document.createElement("b");title.textContent="Order: "+d.order_id;
-  const customer=document.createElement("p");customer.textContent="Customer: "+(d.customer_name||"")+" | ফোন: "+(d.customer_phone||"");
-  const address=document.createElement("p");address.textContent="ঠিকানা: "+(d.delivery_address||"");
-  const status=document.createElement("p");status.textContent="Delivery Status: "+d.delivery_status+" | Note: "+(d.tracking_note||"নেই");
-  card.append(title,customer,address,status);
-  const choices=d.delivery_status==="pending"?["assigned"]:d.delivery_status==="assigned"?["picked_up","failed"]:d.delivery_status==="picked_up"?["in_transit","failed"]:d.delivery_status==="in_transit"?["delivered","failed"]:[];
-  if(choices.length){const select=document.createElement("select");select.style.cssText="width:100%;padding:10px;margin:6px 0";choices.forEach(v=>select.add(new Option(v,v)));const note=document.createElement("input");note.placeholder="Tracking note / ডেলিভারি তথ্য";note.style.cssText="width:100%;padding:10px;margin:6px 0";const btn=document.createElement("button");btn.textContent="Delivery Status আপডেট";btn.onclick=async()=>{btn.disabled=true;const x=await db.rpc("seller_update_my_delivery",{p_delivery_id:d.delivery_id,p_status:select.value,p_note:note.value.trim()});if(x.error){alert("আপডেট হয়নি: "+x.error.message);btn.disabled=false;}else loadSellerWorkspace();};card.append(select,note,btn);}
-  host.appendChild(card);
- });
+
 }
 async function loadGarageOwnerBookings(){
  const host=document.getElementById("garageOwnerBookings");
@@ -1452,13 +1494,22 @@ async function trackGuestOrder(){
   const labels={pending:"অপেক্ষমাণ",confirmed:"নিশ্চিত",processing:"প্রস্তুত করা হচ্ছে",shipped:"পাঠানো হয়েছে",delivered:"ডেলিভারি সম্পন্ন",cancelled:"বাতিল"};
   const paymentLabels={pending:"যাচাইয়ের অপেক্ষায়",verified:"যাচাই সম্পন্ন",paid:"পরিশোধিত",failed:"ব্যর্থ",rejected:"বাতিল"};
   const deliveryLabels={pending:"ডেলিভারি অপেক্ষমাণ",assigned:"ডেলিভারি বরাদ্দ হয়েছে",picked_up:"পণ্য সংগ্রহ করা হয়েছে",in_transit:"পথে আছে",delivered:"পৌঁছে দেওয়া হয়েছে",failed:"ডেলিভারি ব্যর্থ"};
+  const sellerLabels={pending:"বিক্রেতার সিদ্ধান্তের অপেক্ষায়",accepted:"বিক্রেতা অর্ডার গ্রহণ করেছেন",rejected:"বিক্রেতা অর্ডার গ্রহণ করেননি",preparing:"বিক্রেতা পণ্য প্রস্তুত করছেন",ready_for_dispatch:"কুরিয়ারে দেওয়ার জন্য প্রস্তুত"};
   const title=document.createElement("b");title.textContent="অর্ডার #"+String(order.order_id).toUpperCase();
   const amount=document.createElement("p");amount.textContent="মোট: ৳ "+Number(order.total_amount||0).toLocaleString("en-BD");
   const status=document.createElement("p");status.textContent="অর্ডার: "+(labels[order.order_status]||order.order_status);
   const payment=document.createElement("p");payment.textContent="পেমেন্ট: "+(paymentLabels[order.payment_status]||order.payment_status||"তথ্য জমা হয়নি");
   const delivery=document.createElement("p");delivery.textContent="ডেলিভারি: "+(deliveryLabels[order.delivery_status]||order.delivery_status||"আপডেট অপেক্ষমাণ");
   host.append(title,amount,status,payment,delivery);
-  (order.items||[]).forEach(item=>{const row=document.createElement("p");row.textContent=item.product_name+" × "+item.quantity+" — ৳ "+Number(item.line_total||0).toLocaleString("en-BD");host.appendChild(row);});
+  (order.items||[]).forEach(item=>{
+   const card=document.createElement("article");card.style.cssText="border:1px solid #dce5ed;border-radius:9px;padding:10px;margin:8px 0;background:#fff";
+   const name=document.createElement("b");name.textContent=item.product_name+" × "+item.quantity+" — ৳ "+Number(item.line_total||0).toLocaleString("en-BD");
+   const sellerStatus=document.createElement("p");sellerStatus.style.margin="7px 0 0";sellerStatus.textContent="বিক্রেতার অবস্থা: "+(sellerLabels[item.seller_status||"pending"]||item.seller_status||sellerLabels.pending);
+   card.append(name,sellerStatus);
+   if(item.seller_note){const note=document.createElement("p");note.style.margin="5px 0 0";note.textContent="বিক্রেতার নোট: "+item.seller_note;card.appendChild(note);}
+   if(item.seller_updated_at){const updated=document.createElement("small");updated.textContent="সর্বশেষ আপডেট: "+new Date(item.seller_updated_at).toLocaleString("bn-BD");card.appendChild(updated);}
+   host.appendChild(card);
+  });
  }catch(error){host.textContent=error.message;}
 }
 function openOrderForm(){if(!customerCart.length){alert("আগে কার্টে পণ্য যোগ করুন।");return;}document.getElementById("orderModal").style.display="flex";document.getElementById("orderMessage").textContent="";}
