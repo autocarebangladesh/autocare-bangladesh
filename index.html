@@ -2169,18 +2169,22 @@ function acbBackToHome(){
  ["sellerDashboardSection","garageDashboardSection"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});
  window.scrollTo({top:0,behavior:"smooth"});
 }
+function acbEnsureBackButton(section){
+ if(!section||section.querySelector(":scope > .acb-inline-back"))return;
+ const button=document.createElement("button");
+ button.type="button";button.className="acb-inline-back";button.textContent="← হোমে ফিরে যান";
+ button.setAttribute("aria-label","হোম পেজে ফিরে যান");
+ button.addEventListener("click",acbBackToHome);
+ section.insertBefore(button,section.firstChild);
+}
 (function(){
  const targets=()=>[...document.querySelectorAll('[id$="Panel"],#accountMenu,#sellerDashboardSection,#garageDashboardSection')];
  function syncInlineBackButtons(){
   targets().forEach(section=>{
-   const visible=section.tagName==="DETAILS"?!section.hidden&&section.open:(!section.hidden&&getComputedStyle(section).display!=="none");
-   if(!visible)return;
-   if(section.querySelector(":scope > .acb-inline-back"))return;
-   const button=document.createElement("button");
-   button.type="button";button.className="acb-inline-back";button.textContent="← হোমে ফিরে যান";
-   button.setAttribute("aria-label","হোম পেজে ফিরে যান");
-   button.addEventListener("click",acbBackToHome);
-   section.insertBefore(button,section.firstChild);
+   const visible=section.tagName==="DETAILS"
+    ?(!section.hidden&&section.open)
+    :(!section.hidden&&getComputedStyle(section).display!=="none");
+   if(visible)acbEnsureBackButton(section);
   });
  }
  const mo=new MutationObserver(syncInlineBackButtons);
