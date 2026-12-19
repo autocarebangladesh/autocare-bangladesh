@@ -6,7 +6,7 @@ declare v jsonb;
 begin
  perform public.acb_require_super_admin();
  select setting_value into v from public.acb_app_settings where setting_key='commission_payment_numbers';
- return coalesce(v,jsonb_build_object('bKash','01856548612','Nagad','01856548612'));
+ return coalesce(v,'{}'::jsonb);
 end;
 $$;
 
@@ -33,7 +33,7 @@ begin
   raise exception 'শুধু লগইন করা Seller এই নম্বর দেখতে পারবেন';
  end if;
  select setting_value into v from public.acb_app_settings where setting_key='commission_payment_numbers';
- return coalesce(v,jsonb_build_object('bKash','01856548612','Nagad','01856548612'));
+ return coalesce(v,'{}'::jsonb);
 end;
 $$;
 
