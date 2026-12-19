@@ -1352,14 +1352,23 @@ async function loadSellerWorkspace(){
  else ordersResult.data.forEach(o=>{
   const card=document.createElement("article");card.style.cssText="background:white;border:1px solid #dce4ed;border-radius:8px;padding:10px;margin:8px 0";
   const title=document.createElement("b");title.textContent=o.product_name+" × "+o.quantity;
-  const amount=document.createElement("p");amount.textContent="মোট: ৳"+Number(o.line_total).toLocaleString("en-BD")+" | অর্ডার Status: "+o.order_status;
+  const amount=document.createElement("p");amount.textContent="পণ্যের মোট: ৳"+Number(o.line_total).toLocaleString("en-BD");
+  const orderStatusLabels={pending:"অপেক্ষমাণ",confirmed:"নিশ্চিত",processing:"প্রক্রিয়াধীন",shipped:"কুরিয়ারে পাঠানো হয়েছে",delivered:"ক্রেতার কাছে পৌঁছেছে",cancelled:"বাতিল"};
+  const orderStatus=document.createElement("p");orderStatus.textContent="মূল অর্ডারের Status: "+(orderStatusLabels[o.order_status]||o.order_status||"অজানা");
   const customer=document.createElement("p");customer.textContent="Customer: "+(o.customer_name||"")+" | ফোন: "+(o.customer_phone||"");
   const address=document.createElement("p");address.textContent="ঠিকানা: "+(o.delivery_address||"");
-  const fulfil=document.createElement("p");fulfil.textContent="আপনার পণ্যের প্রস্তুতি: "+(o.seller_status||"pending")+(o.seller_note?" | Note: "+o.seller_note:"");
-  card.append(title,amount,customer,address,fulfil);
+  const fulfil=document.createElement("p");
+  card.append(title,amount,orderStatus,customer,address,fulfil);
   const statusLabels={pending:"নতুন অর্ডার — আপনার সিদ্ধান্তের অপেক্ষায়",accepted:"আপনি অর্ডার গ্রহণ করেছেন",preparing:"পণ্য প্রস্তুত করা হচ্ছে",ready_for_dispatch:"কুরিয়ারে দেওয়ার জন্য প্রস্তুত",rejected:"অর্ডারটি আপনি গ্রহণ করেননি"};
   const currentStatus=o.seller_status||"pending";
-  fulfil.textContent="অর্ডারের অবস্থা: "+(statusLabels[currentStatus]||currentStatus)+(o.seller_note?" | Note: "+o.seller_note:"");
+  fulfil.textContent="বিক্রেতার প্রস্তুতির অবস্থা: "+(statusLabels[currentStatus]||currentStatus)+(o.seller_note?" | Note: "+o.seller_note:"");
+  if(o.order_status==="delivered"&&currentStatus==="ready_for_dispatch"){
+   const mismatch=document.createElement("p");
+   mismatch.setAttribute("role","alert");
+   mismatch.style.cssText="background:#fff1f0;border:1px solid #f1aaa5;color:#9b1c1c;border-radius:8px;padding:10px;font-weight:700";
+   mismatch.textContent="Status-এ অসামঞ্জস্য: মূল অর্ডার Delivered দেখাচ্ছে, কিন্তু বিক্রেতার অবস্থা ‘কুরিয়ারে দেওয়ার জন্য প্রস্তুত’। Admin-কে যাচাই করে মূল অর্ডারের Status ঠিক করতে হবে।";
+   card.appendChild(mismatch);
+  }
   if(o.order_status!=="cancelled"&&o.order_status!=="delivered"){
    const note=document.createElement("input");note.placeholder="বিক্রেতার নোট (ঐচ্ছিক)";
    const runStatus=async(status,button)=>{
