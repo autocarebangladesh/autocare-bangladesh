@@ -1359,10 +1359,10 @@ async function loadSellerWorkspace(){
   const address=document.createElement("p");address.textContent="ঠিকানা: "+(o.delivery_address||"");
   const fulfil=document.createElement("p");
   card.append(title,amount,orderStatus,customer,address,fulfil);
-  const statusLabels={pending:"নতুন অর্ডার — আপনার সিদ্ধান্তের অপেক্ষায়",accepted:"আপনি অর্ডার গ্রহণ করেছেন",preparing:"পণ্য প্রস্তুত করা হচ্ছে",ready_for_dispatch:"কুরিয়ারে দেওয়ার জন্য প্রস্তুত",rejected:"অর্ডারটি আপনি গ্রহণ করেননি"};
+  const statusLabels={pending:"নতুন অর্ডার — আপনার সিদ্ধান্তের অপেক্ষায়",accepted:"আপনি অর্ডার গ্রহণ করেছেন",preparing:"পণ্য প্রস্তুত করা হচ্ছে",ready_for_dispatch:"কুরিয়ারে দেওয়ার জন্য প্রস্তুত",shipped:"কুরিয়ারে পাঠানো হয়েছে",rejected:"অর্ডারটি আপনি গ্রহণ করেননি"};
   const currentStatus=o.seller_status||"pending";
   fulfil.textContent="বিক্রেতার প্রস্তুতির অবস্থা: "+(statusLabels[currentStatus]||currentStatus)+(o.seller_note?" | Note: "+o.seller_note:"");
-  if(o.order_status==="delivered"&&currentStatus==="ready_for_dispatch"){
+  if(o.order_status==="delivered"&&!["shipped","rejected"].includes(currentStatus)){
    const mismatch=document.createElement("p");
    mismatch.setAttribute("role","alert");
    mismatch.style.cssText="background:#fff1f0;border:1px solid #f1aaa5;color:#9b1c1c;border-radius:8px;padding:10px;font-weight:700";
@@ -1395,7 +1395,14 @@ async function loadSellerWorkspace(){
      else{alert("পণ্য ডেলিভারির জন্য প্রস্তুত। এরপর Admin বা Delivery দায়িত্বপ্রাপ্ত ব্যক্তি বাকি কাজ করবেন।");loadSellerWorkspace();}
     };
     card.append(note,update);
+   }else if(currentStatus==="ready_for_dispatch"){
+    const handover=document.createElement("button");handover.className="full";handover.style.cssText="background:#0875c9;margin-top:8px";handover.textContent="🚚 কুরিয়ারে হস্তান্তর করেছি";
+    handover.onclick=()=>{if(confirm("পণ্যটি কি সত্যিই কুরিয়ারের কাছে হস্তান্তর করেছেন?"))runStatus("shipped",handover);};
+    card.append(note,handover);
    }
+  }
+  if(currentStatus==="shipped"){
+   const shippedNote=document.createElement("p");shippedNote.style.cssText="background:#eaf4ff;border:1px solid #b9d6f2;border-radius:8px;padding:9px";shippedNote.textContent="কুরিয়ারে পাঠানো হয়েছে। ক্রেতা পণ্য হাতে পাওয়ার পর Admin Delivered নিশ্চিত করবেন।";card.appendChild(shippedNote);
   }
   const date=document.createElement("small");date.textContent="তারিখ: "+new Date(o.order_created_at).toLocaleString("bn-BD");card.appendChild(date);
   if(currentStatus!=="rejected"){
