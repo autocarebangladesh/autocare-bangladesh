@@ -124,7 +124,7 @@ header p{color:#c6d9d9}
 </head>
 <body>
 <header><div><h1>AutoCare Bangladesh</h1><p>Super Admin Dashboard</p></div><div class="header-menu"><button type="button" aria-label="Admin menu" onclick="toggleHeaderMenu()">⋮</button><div id="headerMenu" class="header-menu-list">
-<button onclick="headerGo('dashboard')">🏠 Admin Dashboard</button><button onclick="loadProfile();toggleHeaderMenu()">👤 Profile</button><button onclick="loadCustomers();toggleHeaderMenu()">👥 Customer</button><button onclick="loadSellers();toggleHeaderMenu()">🏪 Seller</button><button onclick="loadModule('garage');toggleHeaderMenu()">🔧 Garage</button><button onclick="loadModule('garage_bookings');toggleHeaderMenu()">📅 Garage Bookings</button><button onclick="loadModule('classified');toggleHeaderMenu()">📢 Classified Ads</button><button onclick="loadModule('reviews');toggleHeaderMenu()">⭐ Product Reviews</button><button onclick="loadModule('support');toggleHeaderMenu()">🎧 Customer Support</button><button onclick="loadModule('products');toggleHeaderMenu()">📦 Products</button><button onclick="loadModule('orders');toggleHeaderMenu()">🧾 Orders</button><button onclick="loadModule('payments');toggleHeaderMenu()">💳 Payments</button><button onclick="loadModule('delivery');toggleHeaderMenu()">🚚 Delivery</button><button onclick="loadModule('commission');toggleHeaderMenu()">💰 Commission Rules</button><button onclick="loadModule('commission_earnings');toggleHeaderMenu()">📊 Commission Earnings</button><button onclick="loadModule('commission_payments');toggleHeaderMenu()">💸 Seller Payment Requests</button><button onclick="loadModule('activity_log');toggleHeaderMenu()">🧾 Admin Activity Log</button><button onclick="loadModule('low_stock');toggleHeaderMenu()">⚠️ Low Stock Alert</button><button onclick="loadModule('seller_accounts');toggleHeaderMenu()">💼 Seller Outstanding Accounts</button><button onclick="loadModule('staff');toggleHeaderMenu()">🛡️ Staff Admin</button><button onclick="loadAdminReports();toggleHeaderMenu()">📊 Reports</button><button onclick="openArchiveManager();toggleHeaderMenu()">🗂️ Archive / Restore</button><button onclick="loadWebsiteImages();toggleHeaderMenu()">🖼️ Website Design & Images</button><button class="menu-logout" onclick="logout()">↪ Logout</button>
+<button onclick="headerGo('dashboard')">🏠 Admin Dashboard</button><button onclick="loadProfile();toggleHeaderMenu()">👤 Profile</button><button onclick="loadCustomers();toggleHeaderMenu()">👥 Customer</button><button onclick="loadSellers();toggleHeaderMenu()">🏪 Seller</button><button onclick="loadModule('garage');toggleHeaderMenu()">🔧 Garage</button><button onclick="loadModule('garage_bookings');toggleHeaderMenu()">📅 Garage Bookings</button><button onclick="loadModule('classified');toggleHeaderMenu()">📢 Classified Ads</button><button onclick="loadModule('reviews');toggleHeaderMenu()">⭐ Product Reviews</button><button onclick="loadModule('support');toggleHeaderMenu()">🎧 Customer Support</button><button onclick="loadModule('products');toggleHeaderMenu()">📦 Products</button><button onclick="loadModule('orders');toggleHeaderMenu()">🧾 Orders</button><button onclick="loadModule('payments');toggleHeaderMenu()">💳 Payments</button><button onclick="loadModule('delivery');toggleHeaderMenu()">🚚 Delivery</button><button onclick="loadModule('commission');toggleHeaderMenu()">💰 Commission Rules</button><button onclick="loadModule('commission_earnings');toggleHeaderMenu()">📊 Commission Earnings</button><button onclick="loadModule('commission_payment_settings');toggleHeaderMenu()">📱 কমিশন পেমেন্ট নম্বর</button><button onclick="loadModule('commission_payments');toggleHeaderMenu()">💸 Seller Payment Requests</button><button onclick="loadModule('activity_log');toggleHeaderMenu()">🧾 Admin Activity Log</button><button onclick="loadModule('low_stock');toggleHeaderMenu()">⚠️ Low Stock Alert</button><button onclick="loadModule('seller_accounts');toggleHeaderMenu()">💼 Seller Outstanding Accounts</button><button onclick="loadModule('staff');toggleHeaderMenu()">🛡️ Staff Admin</button><button onclick="loadAdminReports();toggleHeaderMenu()">📊 Reports</button><button onclick="openArchiveManager();toggleHeaderMenu()">🗂️ Archive / Restore</button><button onclick="loadWebsiteImages();toggleHeaderMenu()">🖼️ Website Design & Images</button><button class="menu-logout" onclick="logout()">↪ Logout</button>
 </div></div></header>
 <main class="wrap">
 <section class="welcome"><h2 style="margin:0 0 7px">স্বাগতম, Super Admin</h2><div id="identity">আপনার অ্যাকাউন্ট যাচাই করা হচ্ছে...</div><div id="message"></div></section>
@@ -286,6 +286,7 @@ const MODULES={
  delivery:{title:"Delivery",rpc:"admin_list_delivery_jobs",cols:["id","order_id","delivery_method","status","tracking_note"]},
  commission:{title:"Commission Rules",rpc:"admin_list_commission_rules",cols:["role","rate_percent","active","archived_at"]},
  commission_earnings:{title:"Commission Earnings",rpc:"admin_list_order_commissions",cols:["order_id","seller_user_id","gross_amount","rate_percent","commission_amount","status","created_at"]},
+ commission_payment_settings:{title:"bKash / Nagad কমিশন গ্রহণের নম্বর",rpc:"",cols:[]},
  commission_payments:{title:"Commission Payment Requests",rpc:"admin_list_commission_payment_requests",cols:["seller_user_id","amount","method","reference","status","admin_note","created_at"]},
  activity_log:{title:"Admin Activity Log — কে কখন কী পরিবর্তন করেছেন",rpc:"admin_list_activity_log",cols:["actor_name","actor_role","action","table_name","record_id","changed_data","created_at"]},
  low_stock:{title:"⚠️ Low Stock Notification — স্টক ৫ বা কম",rpc:"admin_list_marketplace_products",cols:[]},
@@ -342,6 +343,26 @@ async function loadModule(key){
    host.appendChild(box);
   });
   return;
+ }
+
+ if(key==="commission_payment_settings"){
+  const loaded=await db.rpc("admin_get_commission_payment_numbers");
+  if(loaded.error){result.textContent="পেমেন্ট নম্বর আনা যায়নি: "+loaded.error.message;return;}
+  const current=loaded.data||{};result.replaceChildren();
+  const help=document.createElement("p");help.textContent="বিকাশ ও নগদে Seller কমিশন জমা দেওয়ার নম্বর। শুধু Admin পরিবর্তন করতে পারবেন; নম্বর শুধু লগইন করা Seller দেখবে।";result.appendChild(help);
+  const fields=[];
+  [["bKash","বিকাশ নম্বর"],["Nagad","নগদ নম্বর"]].forEach(([key,label])=>{
+   const wrap=document.createElement("label");wrap.style.cssText="display:block;margin:12px 0;font-weight:700";wrap.textContent=label;
+   const input=document.createElement("input");input.type="tel";input.inputMode="numeric";input.maxLength=11;input.value=current[key]||"";input.placeholder="01XXXXXXXXX";input.style.cssText="display:block;width:100%;padding:12px;border:1px solid #ccd5df;border-radius:8px;margin-top:6px";
+   wrap.appendChild(input);result.appendChild(wrap);fields.push([key,input]);
+  });
+  const save=document.createElement("button");save.textContent="নম্বর সংরক্ষণ করুন";save.onclick=async()=>{
+   const values=Object.fromEntries(fields.map(([key,input])=>[key,input.value.trim()]));
+   if(Object.values(values).some(v=>!/^01[3-9][0-9]{8}$/.test(v))){alert("সঠিক ১১ সংখ্যার বাংলাদেশি মোবাইল নম্বর দিন।");return;}
+   save.disabled=true;const saved=await db.rpc("admin_save_commission_payment_numbers",{p_bkash:values.bKash,p_nagad:values.Nagad});
+   if(saved.error){alert("সংরক্ষণ হয়নি: "+saved.error.message);save.disabled=false;return;}
+   alert("পেমেন্ট নম্বর সংরক্ষণ হয়েছে।");loadModule("commission_payment_settings");
+  };result.appendChild(save);return;
  }
  if(key==="commission_payments"){
   result.textContent="Seller কমিশন পেমেন্ট অনুরোধ আনা হচ্ছে...";
