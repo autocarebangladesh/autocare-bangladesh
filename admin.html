@@ -603,7 +603,7 @@ async function loadSellers(){
  panel.style.display="block";
  result.textContent="Seller তথ্য আনা হচ্ছে...";
  panel.scrollIntoView({behavior:"smooth",block:"start"});
- const [{data,error},{data:archiveRows,error:archiveError}]=await Promise.all([
+ let [{data,error},{data:archiveRows,error:archiveError}]=await Promise.all([
   db.rpc("admin_list_sellers"),
   db.rpc("admin_list_archive_records",{p_entity:"sellers",p_include_archived:true})
  ]);
