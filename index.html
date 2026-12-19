@@ -2164,33 +2164,70 @@ function acbOpenPanel(id,action){
 })();
 </script>
 <script>
-function acbBackToHome(){
- document.querySelectorAll('[id$="Panel"],#accountMenu').forEach(p=>{p.hidden=true;if(p.tagName==="DETAILS")p.open=false;});
- ["sellerDashboardSection","garageDashboardSection"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});
- window.scrollTo({top:0,behavior:"smooth"});
-}
-function acbEnsureBackButton(section){
- if(!section||section.querySelector(":scope > .acb-inline-back"))return;
- const button=document.createElement("button");
- button.type="button";button.className="acb-inline-back";button.textContent="← হোমে ফিরে যান";
- button.setAttribute("aria-label","হোম পেজে ফিরে যান");
- button.addEventListener("click",acbBackToHome);
- section.insertBefore(button,section.firstChild);
-}
 (function(){
- const targets=()=>[...document.querySelectorAll('[id$="Panel"],#accountMenu,#sellerDashboardSection,#garageDashboardSection')];
- function syncInlineBackButtons(){
-  targets().forEach(section=>{
-   const visible=section.tagName==="DETAILS"
-    ?(!section.hidden&&section.open)
-    :(!section.hidden&&getComputedStyle(section).display!=="none");
-   if(visible)acbEnsureBackButton(section);
-  });
+ const selector='[id$="Panel"],#accountMenu,#sellerDashboardSection,#garageDashboardSection';
+ const stack=[];
+ let restoring=false;
+ const panels=()=>[...document.querySelectorAll(selector)];
+ function isVisible(el){
+  if(el.tagName==="DETAILS")return !el.hidden&&el.open;
+  return !el.hidden&&getComputedStyle(el).display!=="none";
  }
- const mo=new MutationObserver(syncInlineBackButtons);
- mo.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["style","hidden","open"]});
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",syncInlineBackButtons);else syncInlineBackButtons();
- window.acbSyncInlineBackButtons=syncInlineBackButtons;
+ function snapshot(){
+  return {items:panels().map(el=>({id:el.id,hidden:el.hidden,display:el.style.display,open:el.tagName==="DETAILS"?el.open:null})),scrollY:window.scrollY};
+ }
+ function signature(state){return JSON.stringify(state.items.map(x=>[x.id,x.hidden,x.display,x.open]));}
+ function restore(state){
+  if(!state)return;
+  restoring=true;
+  const saved=new Map(state.items.map(x=>[x.id,x]));
+  panels().forEach(el=>{
+   const x=saved.get(el.id);
+   if(!x){el.hidden=true;if(el.tagName==="DETAILS")el.open=false;return;}
+   el.hidden=x.hidden;el.style.display=x.display;
+   if(el.tagName==="DETAILS")el.open=x.open;
+  });
+  window.scrollTo({top:state.scrollY||0,behavior:"smooth"});
+  restoring=false;
+  syncBackButtons();
+ }
+ function goBack(){
+  const previous=stack.pop();
+  if(previous){restore(previous);return;}
+  // If this screen was opened from another page, use the browser's own history.
+  if(window.history.length>1){window.history.back();return;}
+  panels().forEach(el=>{el.hidden=true;if(el.tagName==="DETAILS")el.open=false;});
+  ["sellerDashboardSection","garageDashboardSection"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});
+  window.scrollTo({top:0,behavior:"smooth"});
+ }
+ function ensureButton(section){
+  if(!section||section.querySelector(":scope > .acb-inline-back"))return;
+  const button=document.createElement("button");
+  button.type="button";button.className="acb-inline-back";button.textContent="← Back";
+  button.setAttribute("aria-label","আগের স্ক্রিনে ফিরে যান");
+  button.addEventListener("click",goBack);
+  section.insertBefore(button,section.firstChild);
+ }
+ function syncBackButtons(){panels().forEach(el=>{if(isVisible(el))ensureButton(el);});}
+ document.addEventListener("click",event=>{
+  const trigger=event.target.closest("button,[role='button'],a");
+  if(!trigger||trigger.classList.contains("acb-inline-back")||restoring)return;
+  const before=snapshot();
+  setTimeout(()=>{
+   if(restoring)return;
+   const after=snapshot();
+   if(signature(before)!==signature(after))stack.push(before);
+   syncBackButtons();
+  },120);
+ },true);
+ const observer=new MutationObserver(()=>{if(!restoring)syncBackButtons();});
+ function init(){
+  observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["style","hidden","open"]});
+  syncBackButtons();
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+ window.acbGoBack=goBack;
+ window.acbSyncInlineBackButtons=syncBackButtons;
 })();
 </script>
 </body>
