@@ -1244,6 +1244,9 @@ function acbUpdateSellerOrderAlert(userId,rows,hasError){
   if(fresh.length){
    alertBox.textContent="🔔 আপনার দোকানে "+fresh.length.toLocaleString("bn-BD")+"টি নতুন অর্ডার এসেছে। নিচে অর্ডার তালিকা দেখুন।";
    alertBox.style.display="block";
+   if("Notification" in window && Notification.permission==="granted"){
+    try{const notice=new Notification("AutoCare Bangladesh — নতুন অর্ডার",{body:"আপনার দোকানে "+fresh.length+"টি নতুন অর্ডার এসেছে। Seller Dashboard খুলে দেখুন।",icon:"/icon.svg",tag:"acb-seller-orders"});notice.onclick=()=>{window.focus();document.getElementById("sellerOrdersSection")?.scrollIntoView({behavior:"smooth",block:"start"});notice.close();};}catch(e){console.warn("Seller notification could not be shown:",e);}
+   }
   }
  }else{
   alertBox.style.display="none";
