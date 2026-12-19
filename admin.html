@@ -840,15 +840,72 @@ async function loadWebsiteImages(){
  });
 })();
 </script>
-<button id="adminBackDashboard" type="button" onclick="adminBackToDashboard()">← Admin Dashboard-এ ফিরুন</button>
+<button id="adminBackDashboard" type="button" onclick="adminGoBack()" aria-label="আগের পেজে ফিরুন">← Back</button>
 <script>
-function adminBackToDashboard(){document.querySelectorAll("main.wrap .panel").forEach(p=>p.style.display="none");const b=document.getElementById("adminBackDashboard");if(b)b.style.display="none";document.querySelector(".cc-dashboard")?.scrollIntoView({behavior:"smooth",block:"start"});}
 (function(){
- const b=document.getElementById("adminBackDashboard");if(!b)return;
- const update=()=>{const visible=[...document.querySelectorAll("main.wrap .panel")].some(p=>getComputedStyle(p).display!=="none");b.style.display=visible?"block":"none";};
- const panels=document.querySelectorAll("main.wrap .panel");panels.forEach(p=>new MutationObserver(update).observe(p,{attributes:true,attributeFilter:["style","hidden"]}));
- const main=document.querySelector("main.wrap");if(main)new MutationObserver(update).observe(main,{childList:true,subtree:true,attributes:true,attributeFilter:["style","hidden"]});
- update();
+ const button=document.getElementById("adminBackDashboard");
+ const historyStack=[];
+ let currentScreen="dashboard";
+ const original={
+  loadModule:window.loadModule,
+  loadSellers:window.loadSellers,
+  loadProfile:window.loadProfile,
+  loadCustomers:window.loadCustomers,
+  loadAdminReports:window.loadAdminReports,
+  openArchiveManager:window.openArchiveManager,
+  loadWebsiteImages:window.loadWebsiteImages,
+  headerGo:window.headerGo
+ };
+ function setButton(){if(button)button.style.display=currentScreen!=="dashboard"?"block":"none";}
+ function navigate(key,run){
+  if(key!==currentScreen){historyStack.push(currentScreen);currentScreen=key;}
+  setButton();
+  return run();
+ }
+ window.loadModule=function(key){return navigate("module:"+key,()=>original.loadModule.apply(this,arguments));};
+ window.loadSellers=function(){return navigate("sellers",()=>original.loadSellers.apply(this,arguments));};
+ window.loadProfile=function(){return navigate("profile",()=>original.loadProfile.apply(this,arguments));};
+ window.loadCustomers=function(){return navigate("customers",()=>original.loadCustomers.apply(this,arguments));};
+ window.loadAdminReports=function(){return navigate("reports",()=>original.loadAdminReports.apply(this,arguments));};
+ window.openArchiveManager=function(){return navigate("archive",()=>original.openArchiveManager.apply(this,arguments));};
+ window.loadWebsiteImages=function(){return navigate("website-images",()=>original.loadWebsiteImages.apply(this,arguments));};
+ window.headerGo=function(where){
+  if(where==="dashboard"){
+   if(currentScreen!=="dashboard")historyStack.push(currentScreen);
+   currentScreen="dashboard";
+   document.querySelectorAll("main.wrap .panel").forEach(p=>p.style.display="none");
+   document.getElementById("headerMenu")?.style.setProperty("display","none");
+   document.querySelector(".cc-dashboard")?.scrollIntoView({behavior:"smooth",block:"start"});
+   setButton();
+   return;
+  }
+  return original.headerGo.apply(this,arguments);
+ };
+ window.adminGoBack=function(){
+  const previous=historyStack.pop();
+  if(!previous){
+   currentScreen="dashboard";
+   document.querySelectorAll("main.wrap .panel").forEach(p=>p.style.display="none");
+   document.querySelector(".cc-dashboard")?.scrollIntoView({behavior:"smooth",block:"start"});
+   setButton();
+   return;
+  }
+  currentScreen=previous;
+  setButton();
+  if(previous==="dashboard"){
+   document.querySelectorAll("main.wrap .panel").forEach(p=>p.style.display="none");
+   document.querySelector(".cc-dashboard")?.scrollIntoView({behavior:"smooth",block:"start"});
+  }else if(previous.startsWith("module:")){
+   original.loadModule(previous.slice(7));
+  }else if(previous==="sellers")original.loadSellers();
+  else if(previous==="profile")original.loadProfile();
+  else if(previous==="customers")original.loadCustomers();
+  else if(previous==="reports")original.loadAdminReports();
+  else if(previous==="archive")original.openArchiveManager();
+  else if(previous==="website-images")original.loadWebsiteImages();
+  setButton();
+ };
+ setButton();
 })();
 </script>
 </body>
