@@ -1185,32 +1185,49 @@ async function callGuestApi(action,payload){
  return body.data;
 }
 async function placeCustomerOrder(){
+ if(window.acbOrderSubmitting)return;
  const message=document.getElementById("orderMessage");
  const customerName=document.getElementById("orderCustomerName").value.trim();
  const phone=document.getElementById("orderPhone").value.trim();
  const address=document.getElementById("orderAddress").value.trim();
  const deliveryArea=document.getElementById("orderDeliveryArea").value;
  const note=document.getElementById("orderNote").value.trim();
+ const digits=phone.replace(/\D/g,"");
  if(!customerName||!phone||!address){message.textContent="নাম, মোবাইল নম্বর ও ঠিকানা লিখুন।";return;}
+ if(digits.length<10||digits.length>15){message.textContent="সঠিক মোবাইল নম্বর লিখুন।";return;}
  if(!["dhaka","outside_dhaka"].includes(deliveryArea)){message.textContent="ডেলিভারি এলাকা নির্বাচন করুন।";return;}
- if(!db||!customerCart.length){message.textContent="কার্টে পণ্য নেই বা সার্ভার সংযোগ পাওয়া যাচ্ছে না।";return;}
- message.textContent="অর্ডার জমা হচ্ছে...";
+ if(!customerCart.length){message.textContent="কার্টে পণ্য নেই। আগে পণ্য যোগ করুন।";return;}
+ const submitButton=document.querySelector('#orderModal button[onclick="placeCustomerOrder()"]');
+ window.acbOrderSubmitting=true;
+ if(submitButton){submitButton.disabled=true;submitButton.textContent="অর্ডার জমা হচ্ছে...";}
+ message.textContent="আপনার অর্ডার নিরাপদে জমা হচ্ছে...";
  const items=customerCart.map(x=>({product_id:x.product_id,quantity:x.quantity}));
  try{
   const orderData=await callGuestApi("order",{customer_name:customerName,phone,address,delivery_area:deliveryArea,note,items});
   const orderId=orderData.order_id;
   const orderTotal=Number(orderData.total_amount||0);
-  customerCart=[];renderCart();document.getElementById("orderModal").style.display="none";
+  customerCart=[];renderCart();
+  document.getElementById("orderModal").style.display="none";
   window.lastSubmittedOrderId=orderId;window.lastSubmittedOrderPhone=phone;
-  document.getElementById("paymentOrderInfo").textContent="Order ID: "+orderId+" | মোট: ৳ "+orderTotal.toLocaleString("en-BD");
-  document.getElementById("paymentAmount").value=orderTotal.toFixed(2);
-  document.getElementById("paymentReference").value="";
-  document.getElementById("paymentMessage").textContent="";
-  document.getElementById("paymentModal").style.display="flex";
   document.getElementById("trackOrderId").value=orderId;
   document.getElementById("trackOrderPhone").value=phone;
-  await loadPublicProducts();
- }catch(error){message.textContent="অর্ডার জমা হয়নি: "+error.message;}
+  const trackPanel=document.getElementById("orderTrackPanel");
+  if(trackPanel)trackPanel.hidden=false;
+  const trackResult=document.getElementById("guestOrderTrackResult");
+  if(trackResult){
+   const confirmation=document.createElement("div");
+   confirmation.style.cssText="padding:13px;border:1px solid #b9e3c8;background:#effaf2;color:#175b32;border-radius:10px;margin:10px 0";
+   confirmation.textContent="অর্ডার সফলভাবে জমা হয়েছে। Order ID: "+orderId+" | মোট: ৳ "+orderTotal.toLocaleString("en-BD")+" | পেমেন্ট: Cash on Delivery। অর্ডারের অবস্থা দেখতে নিচে ‘অর্ডার ট্র্যাক করুন’ চাপুন।";
+   trackResult.replaceChildren(confirmation);
+  }
+  if(trackPanel){trackPanel.scrollIntoView({behavior:"smooth",block:"start"});}
+  try{await loadPublicProducts();}catch(refreshError){console.warn("Product list refresh failed after successful order:",refreshError);}
+ }catch(error){
+  message.textContent="অর্ডার জমা হয়নি: "+(error?.message||"আবার চেষ্টা করুন।");
+ }finally{
+  window.acbOrderSubmitting=false;
+  if(submitButton){submitButton.disabled=false;submitButton.textContent="অর্ডার জমা দিন";}
+ }
 }
 async function submitOrderPayment(){
  const msg=document.getElementById("paymentMessage");
