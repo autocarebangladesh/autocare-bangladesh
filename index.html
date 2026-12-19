@@ -622,7 +622,7 @@ footer{background:#102b46!important;color:#dce6f2!important;padding:28px 16px!im
 @media(max-width:650px){.acb-sponsored-wrap{padding:0 10px}.acb-sponsored-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.acb-sponsored-card img{height:112px}.acb-sponsored-body{padding:9px}.acb-sponsored-body h3{font-size:13px}}
 
 
-#acbBackHome{position:fixed;left:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:2500;display:none;border:0;border-radius:999px;padding:12px 17px;background:#4b2188;color:#fff;font-weight:700;box-shadow:0 5px 18px #24104440;font-size:15px}#acbBackHome:focus-visible{outline:3px solid #d8b8ff;outline-offset:3px}
+.acb-inline-back{display:inline-flex;align-items:center;gap:7px;margin:0 0 14px;padding:10px 15px;border:1px solid #d9c9f4;border-radius:10px;background:#f4edff;color:#4c2498;font-size:14px;font-weight:700;box-shadow:none}.acb-inline-back:focus-visible{outline:3px solid #b99be9;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -2163,22 +2163,30 @@ function acbOpenPanel(id,action){
  document.addEventListener("DOMContentLoaded",()=>{seller();});
 })();
 </script>
-<button id="acbBackHome" type="button" onclick="acbBackToHome()" aria-label="আগের পেজ থেকে হোমে ফিরুন">← ফিরে যান</button>
 <script>
 function acbBackToHome(){
- document.querySelectorAll('[id$="Panel"]').forEach(p=>{p.hidden=true;if(p.tagName==="DETAILS")p.open=false;});
- const seller=document.getElementById("sellerDashboardSection");if(seller)seller.style.display="none";
- const garage=document.getElementById("garageDashboardSection");if(garage)garage.style.display="none";
- const back=document.getElementById("acbBackHome");if(back)back.style.display="none";
+ document.querySelectorAll('[id$="Panel"],#accountMenu').forEach(p=>{p.hidden=true;if(p.tagName==="DETAILS")p.open=false;});
+ ["sellerDashboardSection","garageDashboardSection"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});
  window.scrollTo({top:0,behavior:"smooth"});
 }
 (function(){
- const back=()=>{const b=document.getElementById("acbBackHome");if(b)b.style.display="block";};
- document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const code=t.getAttribute("onclick")||"";if(/acbOpenPanel|openGarageBooking|openAdForm|openVehicleAdForm|openAccountProfile|loadSellerWorkspace/.test(code))back();});
- const original=window.acbOpenPanel;
- if(typeof original==="function"){window.acbOpenPanel=function(){back();return original.apply(this,arguments);};}
- const mo=new MutationObserver(()=>{const visible=[...document.querySelectorAll('[id$="Panel"]')].some(p=>!p.hidden&&getComputedStyle(p).display!=="none");const seller=document.getElementById("sellerDashboardSection");if(visible||(seller&&getComputedStyle(seller).display!=="none"))back();});
- mo.observe(document.body,{subtree:true,attributes:true,attributeFilter:["style","hidden","open"]});
+ const targets=()=>[...document.querySelectorAll('[id$="Panel"],#accountMenu,#sellerDashboardSection,#garageDashboardSection')];
+ function syncInlineBackButtons(){
+  targets().forEach(section=>{
+   const visible=section.tagName==="DETAILS"?!section.hidden&&section.open:(!section.hidden&&getComputedStyle(section).display!=="none");
+   if(!visible)return;
+   if(section.querySelector(":scope > .acb-inline-back"))return;
+   const button=document.createElement("button");
+   button.type="button";button.className="acb-inline-back";button.textContent="← হোমে ফিরে যান";
+   button.setAttribute("aria-label","হোম পেজে ফিরে যান");
+   button.addEventListener("click",acbBackToHome);
+   section.insertBefore(button,section.firstChild);
+  });
+ }
+ const mo=new MutationObserver(syncInlineBackButtons);
+ mo.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["style","hidden","open"]});
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",syncInlineBackButtons);else syncInlineBackButtons();
+ window.acbSyncInlineBackButtons=syncInlineBackButtons;
 })();
 </script>
 </body>
