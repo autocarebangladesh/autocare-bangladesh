@@ -250,6 +250,7 @@ async function verifyAdmin(){
  loadControlSummary();
 }
 const MODULES={
+ sponsored_ads:{title:"Paid Sponsored Ads",rpc:"",cols:[]},
  vehicle_catalog:{title:"Vehicle Brand & Model",rpc:"admin_get_vehicle_catalog",cols:[]},
  classified:{title:"বিজ্ঞাপন যাচাই ও অনুমোদন",rpc:"admin_list_classified_ads",cols:["name","category","price","status","image_url","description","condition_label","district","contact_phone","listing_type","created_at"]},
  reviews:{title:"পণ্য রিভিউ যাচাই",rpc:"admin_list_reviews",cols:["reviewer_name","reviewer_phone","product_name","rating","review_text","status","admin_note","created_at"]},
@@ -269,6 +270,33 @@ async function loadModule(key){
  document.getElementById("moduleTitle").textContent=cfg.title;
  panel.style.display="block";result.textContent="তথ্য আনা হচ্ছে...";
  panel.scrollIntoView({behavior:"smooth",block:"start"});
+
+ if(key==="sponsored_ads"){
+  result.innerHTML='<p>পেমেন্ট রেফারেন্স যাচাই করে তারপর Approve করুন। Approve করলে প্যাকেজ অনুযায়ী বিজ্ঞাপন ওয়েবসাইটের উপরে দেখাবে; মেয়াদ শেষ হলে নিজে থেকেই আর দেখাবে না।</p><div id="sponsoredAdminRows">তথ্য আনা হচ্ছে...</div>';
+  const host=document.getElementById("sponsoredAdminRows");
+  const [requests,packages]=await Promise.all([db.from("acb_paid_ad_requests").select("*").order("created_at",{ascending:false}),db.from("acb_ad_packages").select("id,name,duration_days,price")]);
+  if(requests.error){host.textContent="Paid Ads আনা যায়নি: "+requests.error.message;return;}
+  const packageMap=Object.fromEntries((packages.data||[]).map(p=>[p.id,p]));
+  host.replaceChildren();
+  if(!requests.data||!requests.data.length){host.textContent="এখনো কোনো Paid Ad Request নেই।";return;}
+  requests.data.forEach(ad=>{
+   const box=document.createElement("article");box.style.cssText="border:1px solid #dce5e8;border-radius:12px;padding:13px;margin:10px 0;background:#fff";
+   const title=document.createElement("h4");title.textContent=ad.title+" — ৳"+Number(ad.amount).toLocaleString("en-BD");title.style.margin="0 0 7px";
+   const pack=packageMap[ad.package_id],info=document.createElement("p");
+   info.textContent="ধরন: "+(ad.ad_type==="business"?"Business Banner":"Vehicle Featured")+" | প্যাকেজ: "+(pack?pack.name:"Unknown")+" | মেয়াদ: "+(pack?pack.duration_days:"—")+" দিন | মাধ্যম: "+ad.payment_method+" | Txn ID: "+ad.payment_reference+" | ফোন: "+ad.contact_phone+" | Status: "+ad.status+(ad.expires_at?" | শেষ: "+new Date(ad.expires_at).toLocaleString("bn-BD"):"");
+   const desc=document.createElement("p");desc.textContent=ad.description||"";box.append(title,info,desc);
+   if(ad.image_url){const im=document.createElement("img");im.src=ad.image_url;im.alt="Ad preview";im.style.cssText="max-width:180px;max-height:110px;object-fit:cover;border-radius:8px";box.appendChild(im);}
+   if(ad.status==="pending"){
+    const approve=document.createElement("button");approve.textContent="পেমেন্ট যাচাই করে Approve";approve.style.marginRight="8px";
+    approve.onclick=async()=>{if(!pack){alert("প্যাকেজ পাওয়া যায়নি; অনুমোদন করা যাচ্ছে না।");return;}if(!confirm("পেমেন্ট যাচাই করেছেন? অনুমোদন করলে "+pack.duration_days+" দিনের জন্য বিজ্ঞাপন চালু হবে।"))return;approve.disabled=true;const now=new Date(),end=new Date(now.getTime()+Number(pack.duration_days)*86400000);const saved=await db.from("acb_paid_ad_requests").update({status:"approved",starts_at:now.toISOString(),expires_at:end.toISOString(),reviewed_at:now.toISOString()}).eq("id",ad.id);if(saved.error){alert("Approve হয়নি: "+saved.error.message);approve.disabled=false;return;}loadModule("sponsored_ads");};
+    const reject=document.createElement("button");reject.textContent="Reject";reject.style.background="#a33";
+    reject.onclick=async()=>{if(!confirm("এই Paid Ad Request Reject করবেন?"))return;reject.disabled=true;const saved=await db.from("acb_paid_ad_requests").update({status:"rejected",reviewed_at:new Date().toISOString()}).eq("id",ad.id);if(saved.error){alert("Reject হয়নি: "+saved.error.message);reject.disabled=false;return;}loadModule("sponsored_ads");};
+    box.append(approve,reject);
+   }
+   host.appendChild(box);
+  });
+  return;
+ }
  if(key==="vehicle_catalog"){
   result.innerHTML='<p>নিচের তালিকায় গাড়ির ধরন, Brand এবং Model সম্পাদনা করুন। JSON-এর কাঠামো ঠিক রেখে পরিবর্তন করবেন।</p><textarea id="vehicleCatalogEditor" rows="22" spellcheck="false" style="width:100%;padding:12px;border:1px solid #b8c6d5;border-radius:8px;font-family:monospace;font-size:13px"></textarea><button type="button" id="saveVehicleCatalogButton">তালিকা সংরক্ষণ করুন</button><p id="vehicleCatalogMessage"></p>';
   const editor=document.getElementById("vehicleCatalogEditor"),message=document.getElementById("vehicleCatalogMessage"),save=document.getElementById("saveVehicleCatalogButton");
