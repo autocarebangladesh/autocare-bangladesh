@@ -124,7 +124,7 @@ header p{color:#c6d9d9}
 </head>
 <body>
 <header><div><h1>AutoCare Bangladesh</h1><p>Super Admin Dashboard</p></div><div class="header-menu"><button type="button" aria-label="Admin menu" onclick="toggleHeaderMenu()">⋮</button><div id="headerMenu" class="header-menu-list">
-<button onclick="headerGo('dashboard')">🏠 Admin Dashboard</button><button onclick="loadProfile();toggleHeaderMenu()">👤 Profile</button><button onclick="loadCustomers();toggleHeaderMenu()">👥 Customer</button><button onclick="loadSellers();toggleHeaderMenu()">🏪 Seller</button><button onclick="loadModule('garage');toggleHeaderMenu()">🔧 Garage</button><button onclick="loadModule('garage_bookings');toggleHeaderMenu()">📅 Garage Bookings</button><button onclick="loadModule('classified');toggleHeaderMenu()">📢 Classified Ads</button><button onclick="loadModule('reviews');toggleHeaderMenu()">⭐ Product Reviews</button><button onclick="loadModule('support');toggleHeaderMenu()">🎧 Customer Support</button><button onclick="loadModule('products');toggleHeaderMenu()">📦 Products</button><button onclick="loadModule('orders');toggleHeaderMenu()">🧾 Orders</button><button onclick="loadModule('payments');toggleHeaderMenu()">💳 Payments</button><button onclick="loadModule('delivery');toggleHeaderMenu()">🚚 Delivery</button><button onclick="loadModule('commission');toggleHeaderMenu()">💰 Commission Rules</button><button onclick="loadModule('commission_earnings');toggleHeaderMenu()">📊 Commission Earnings</button><button onclick="loadModule('commission_payments');toggleHeaderMenu()">💸 Seller Payment Requests</button><button onclick="loadModule('staff');toggleHeaderMenu()">🛡️ Staff Admin</button><button onclick="loadAdminReports();toggleHeaderMenu()">📊 Reports</button><button onclick="openArchiveManager();toggleHeaderMenu()">🗂️ Archive / Restore</button><button onclick="loadWebsiteImages();toggleHeaderMenu()">🖼️ Website Design & Images</button><button class="menu-logout" onclick="logout()">↪ Logout</button>
+<button onclick="headerGo('dashboard')">🏠 Admin Dashboard</button><button onclick="loadProfile();toggleHeaderMenu()">👤 Profile</button><button onclick="loadCustomers();toggleHeaderMenu()">👥 Customer</button><button onclick="loadSellers();toggleHeaderMenu()">🏪 Seller</button><button onclick="loadModule('garage');toggleHeaderMenu()">🔧 Garage</button><button onclick="loadModule('garage_bookings');toggleHeaderMenu()">📅 Garage Bookings</button><button onclick="loadModule('classified');toggleHeaderMenu()">📢 Classified Ads</button><button onclick="loadModule('reviews');toggleHeaderMenu()">⭐ Product Reviews</button><button onclick="loadModule('support');toggleHeaderMenu()">🎧 Customer Support</button><button onclick="loadModule('products');toggleHeaderMenu()">📦 Products</button><button onclick="loadModule('orders');toggleHeaderMenu()">🧾 Orders</button><button onclick="loadModule('payments');toggleHeaderMenu()">💳 Payments</button><button onclick="loadModule('delivery');toggleHeaderMenu()">🚚 Delivery</button><button onclick="loadModule('commission');toggleHeaderMenu()">💰 Commission Rules</button><button onclick="loadModule('commission_earnings');toggleHeaderMenu()">📊 Commission Earnings</button><button onclick="loadModule('commission_payments');toggleHeaderMenu()">💸 Seller Payment Requests</button><button onclick="loadModule('activity_log');toggleHeaderMenu()">🧾 Admin Activity Log</button><button onclick="loadModule('staff');toggleHeaderMenu()">🛡️ Staff Admin</button><button onclick="loadAdminReports();toggleHeaderMenu()">📊 Reports</button><button onclick="openArchiveManager();toggleHeaderMenu()">🗂️ Archive / Restore</button><button onclick="loadWebsiteImages();toggleHeaderMenu()">🖼️ Website Design & Images</button><button class="menu-logout" onclick="logout()">↪ Logout</button>
 </div></div></header>
 <main class="wrap">
 <section class="welcome"><h2 style="margin:0 0 7px">স্বাগতম, Super Admin</h2><div id="identity">আপনার অ্যাকাউন্ট যাচাই করা হচ্ছে...</div><div id="message"></div></section>
@@ -157,6 +157,7 @@ header p{color:#c6d9d9}
   <button class="cc-action" type="button" onclick="loadModule('garage_bookings')"><span class="cc-icon">📅</span><b>গ্যারেজ বুকিং</b><small>সার্ভিস বুকিং ও স্ট্যাটাস</small><em>Bookings</em></button>
   <button class="cc-action" type="button" onclick="loadCustomers()"><span class="cc-icon">👥</span><b>Customer পরিচালনা</b><small>গ্রাহকের তথ্য ও অ্যাকাউন্ট</small><em>Customers</em></button>
   <button class="cc-action" type="button" onclick="loadModule('staff')"><span class="cc-icon">🛡️</span><b>Staff অনুমতি</b><small>কোন Staff কোন কাজ করতে পারবে</small><em>Security</em></button>
+  <button class="cc-action" type="button" onclick="loadModule('activity_log')"><span class="cc-icon">🧾</span><b>Admin Activity Log</b><small>কে কখন কোন তথ্য পরিবর্তন করেছেন</small><em>Audit Trail</em></button>
  </div>
  <div class="cc-lower">
   <div class="cc-box"><h3>জরুরি কাজের তালিকা</h3>
@@ -283,6 +284,7 @@ const MODULES={
  commission:{title:"Commission Rules",rpc:"admin_list_commission_rules",cols:["role","rate_percent","active","archived_at"]},
  commission_earnings:{title:"Commission Earnings",rpc:"admin_list_order_commissions",cols:["order_id","seller_user_id","gross_amount","rate_percent","commission_amount","status","created_at"]},
  commission_payments:{title:"Commission Payment Requests",rpc:"admin_list_commission_payment_requests",cols:["seller_user_id","amount","method","reference","status","admin_note","created_at"]},
+ activity_log:{title:"Admin Activity Log — কে কখন কী পরিবর্তন করেছেন",rpc:"admin_list_activity_log",cols:["actor_name","actor_role","action","table_name","record_id","changed_data","created_at"]},
  staff:{title:"Staff Admin Permissions",rpc:"admin_list_staff_permissions",cols:["user_id","can_manage_products","can_manage_orders","can_manage_delivery","can_manage_payments","active","archived_at"]}
 };
 async function loadModule(key){
@@ -393,8 +395,12 @@ async function loadModule(key){
  if(key==="staff") document.getElementById("staffForm").onsubmit=async e=>{e.preventDefault();const d=new FormData(e.target);const x=await db.rpc("admin_set_staff_permissions",{p_user_id:d.get("uid"),p_products:d.has("products"),p_orders:d.has("orders"),p_delivery:d.has("delivery"),p_active:d.has("active"),p_payments:d.has("payments")});if(x.error)alert(x.error.message);else{alert("Staff permission সংরক্ষণ হয়েছে");loadModule(key);}};
  const rows=document.getElementById("moduleRows")||result;
  const {data,error}=await db.rpc(cfg.rpc);
- if(error){rows.textContent="তথ্য আনা যায়নি: "+error.message;return;}
+ if(error){rows.textContent=key==="activity_log"?"Activity Log চালু হয়নি। Database migration প্রয়োগের পর এটি দেখা যাবে।\n\nবিস্তারিত: "+error.message:"তথ্য আনা যায়নি: "+error.message;return;}
  let visibleData=Array.isArray(data)?data:[];
+ if(key==="activity_log"){
+  result.insertAdjacentHTML("afterbegin",'<p style="line-height:1.6;color:#52636a">এখানে Super Admin ও Staff Admin-এর পরিবর্তনগুলো দেখা যাবে। নিরাপত্তার জন্য ফোন, ইমেইল, ঠিকানা ও গোপন তথ্যের মান Log-এ লুকানো থাকবে। সর্বশেষ ১০০টি ঘটনা দেখানো হবে।</p>');
+  visibleData=visibleData.map(item=>({...item,changed_data:JSON.stringify(item.changed_data||{},null,2),created_at:item.created_at?new Date(item.created_at).toLocaleString("bn-BD"):""}));
+ }
  if(key==="commission"){
   const current=visibleData.find(x=>x.role==="seller"&&x.active&&!x.archived_at)||visibleData.find(x=>x.role==="seller");
   const rate=document.getElementById("commissionRate"),active=document.querySelector("#commissionForm input[name=active]");
