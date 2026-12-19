@@ -1398,7 +1398,6 @@ async function submitClassifiedAd(){
  await loadMyClassifiedAds();
 }
 function openClassifiedOrderRequest(ad){
- const {data:{user}}=db.auth.getUser().then?{data:{user:null}}:{data:{user:null}};
  const category=document.getElementById("supportCategory");
  const subject=document.getElementById("supportSubject");
  const message=document.getElementById("supportMessage");
