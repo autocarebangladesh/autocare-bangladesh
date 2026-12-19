@@ -1261,6 +1261,25 @@ function acbUpdateSellerOrderAlert(userId,rows,hasError){
  return hasNewOrder;
 }
 
+function acbPrintSellerInvoice(order,shop){
+ const safe=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+ const invoiceNo="ACB-"+String(order.order_id||"").replace(/-/g,"").slice(0,10).toUpperCase()+"-"+String(order.order_item_id||"").replace(/-/g,"").slice(0,4).toUpperCase();
+ const date=order.order_created_at?new Date(order.order_created_at):new Date();
+ const amount=Number(order.line_total||0);
+ const page=window.open("","_blank","width=850,height=900");
+ if(!page){alert("Invoice খুলতে Browser Popup অনুমতি দিন।");return;}
+ page.document.open();
+ page.document.write(`<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Invoice ${safe(invoiceNo)}</title>
+ <style>body{font-family:Arial,'Noto Sans Bengali',sans-serif;color:#172b40;margin:0;padding:28px;background:#f4f6f8}.sheet{max-width:760px;margin:auto;background:#fff;padding:34px;border:1px solid #e1e7ed;border-radius:12px}.top{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #234d5b;padding-bottom:18px}.brand{font-size:23px;font-weight:800;color:#234d5b}.muted{color:#667085;font-size:13px;line-height:1.7}.meta{margin:22px 0;display:grid;grid-template-columns:1fr 1fr;gap:16px}.label{font-size:12px;color:#667085}.value{font-weight:700;margin-top:4px;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #e5eaf0}th{background:#edf5f2}.total{margin:18px 0 0 auto;max-width:280px;display:flex;justify-content:space-between;font-weight:800;font-size:18px}.note{margin-top:24px;background:#f5f8fa;padding:12px;border-radius:8px;font-size:12px;line-height:1.7}.actions{max-width:760px;margin:12px auto;display:flex;gap:10px}.actions button{border:0;background:#245b91;color:white;padding:11px 16px;border-radius:8px;font-size:14px}@media print{body{padding:0;background:white}.sheet{border:0;border-radius:0;padding:8px}.actions{display:none}}</style></head><body>
+ <div class="sheet"><div class="top"><div><div class="brand">AutoCare Bangladesh</div><div class="muted">Seller Sales Invoice</div></div><div style="text-align:right"><b>INVOICE</b><div class="muted">নম্বর: ${safe(invoiceNo)}<br>তারিখ: ${safe(date.toLocaleDateString("bn-BD"))}</div></div></div>
+ <div class="meta"><div><div class="label">বিক্রেতা / দোকান</div><div class="value">${safe(shop?.shop_name||"Seller Shop")}</div><div class="muted">${safe(shop?.owner_name||"")}<br>${safe(shop?.phone||"")}<br>${safe(shop?.address||"")} ${safe(shop?.district||"")}</div></div>
+ <div><div class="label">Customer</div><div class="value">${safe(order.customer_name||"")}</div><div class="muted">মোবাইল: ${safe(order.customer_phone||"")}<br>ডেলিভারি ঠিকানা: ${safe(order.delivery_address||"")}</div></div></div>
+ <table><thead><tr><th>পণ্যের বিবরণ</th><th>পরিমাণ</th><th>একক মূল্য</th><th>মোট</th></tr></thead><tbody><tr><td>${safe(order.product_name)}</td><td>${safe(order.quantity)}</td><td>৳${(order.quantity?amount/Number(order.quantity):amount).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td>৳${amount.toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2})}</td></tr></tbody></table>
+ <div class="total"><span>পণ্যের মোট</span><span>৳${amount.toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2})}</span></div>
+ <div class="note"><b>Order ID:</b> ${safe(order.order_id)}<br><b>Order Status:</b> ${safe(order.order_status||"—")}<br><b>Payment:</b> পেমেন্টের অবস্থা এই Invoice-এ যাচাই করা হয়নি।<br><b>Delivery Charge:</b> এই item-wise Invoice-এ অন্তর্ভুক্ত নয়; প্রয়োজন হলে আলাদাভাবে যোগ করুন।<br>এটি Seller Dashboard থেকে তৈরি item-wise invoice। Print করে PDF হিসেবে Save করা যাবে।</div></div>
+ <div class="actions"><button onclick="window.print()">Print / PDF Save</button><button onclick="window.close()">Close</button></div></body></html>`);
+ page.document.close();
+}
 async function loadSellerWorkspace(){
  const host=document.getElementById("sellerWorkspace");
  host.textContent="Seller তথ্য লোড হচ্ছে...";
@@ -1359,7 +1378,13 @@ async function loadSellerWorkspace(){
     card.append(note,update);
    }
   }
-  const date=document.createElement("small");date.textContent="তারিখ: "+new Date(o.order_created_at).toLocaleString("bn-BD");card.appendChild(date);host.appendChild(card);
+  const date=document.createElement("small");date.textContent="তারিখ: "+new Date(o.order_created_at).toLocaleString("bn-BD");card.appendChild(date);
+  if(currentStatus!=="rejected"){
+   const invoice=document.createElement("button");invoice.type="button";invoice.className="full";invoice.style.cssText="background:#245b91;margin-top:9px";invoice.textContent="🧾 Customer Invoice তৈরি / Print / PDF";
+   invoice.onclick=()=>acbPrintSellerInvoice(o,shopResult.data&&shopResult.data[0]?shopResult.data[0]:null);
+   card.appendChild(invoice);
+  }
+  host.appendChild(card);
  });
 
 }
