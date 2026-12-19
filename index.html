@@ -448,6 +448,101 @@ footer{background:#30145f!important}
 .product-info h3{font-size:14px!important;line-height:1.5!important;min-height:42px}
 @media(max-width:600px){.acb-help-line{padding:0 10px;margin:18px auto}.acb-help-line-inner{padding:16px;border-radius:15px}.acb-help-actions{width:100%}.acb-help-actions a{flex:1;padding:10px 8px;font-size:12px}.product-card-media{height:180px!important}.product-info{padding:11px!important}.acb-help-float{right:10px;bottom:82px;padding:11px 13px}}
 
+
+/* AutoCare mixed marketplace preview — visual layer only */
+:root{--acb-ink:#172b40;--acb-navy:#102b46;--acb-blue:#245b91;--acb-violet:#6636a8;--acb-orange:#f06b43;--acb-paper:#f6f7fb;--acb-line:#e4e8f0}
+body{background:var(--acb-paper)!important;color:var(--acb-ink)!important;font-family:system-ui,-apple-system,"Noto Sans Bengali",Arial,sans-serif!important}
+body>header{position:sticky;top:0;z-index:1200;max-width:none!important;padding:13px max(18px,calc((100% - 1160px)/2))!important;display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left!important;background:#ffffffed!important;backdrop-filter:blur(14px);border-bottom:1px solid #e7eaf1!important;box-shadow:0 5px 22px #102b460c!important}
+body>header>div:first-child{justify-content:flex-start!important}
+body>header h1{font-size:clamp(19px,2.5vw,26px)!important;letter-spacing:-.6px}
+.acb-header-actions{display:flex;gap:8px;align-items:center}
+.acb-header-actions button{border-radius:10px!important;padding:10px 15px!important;font-weight:750!important}
+.acb-customer-hero.acb-mix-hero{max-width:1160px;margin:22px auto 16px;padding:clamp(24px,4vw,48px)!important;min-height:310px;border-radius:24px!important;background:linear-gradient(115deg,#102b46 0%,#193d62 57%,#49307c 100%)!important;box-shadow:0 16px 40px #142d4b22;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(220px,.8fr);align-items:center;gap:20px;overflow:hidden;position:relative}
+.acb-mix-hero:before{content:"";position:absolute;width:420px;height:420px;border:1px solid #ffffff18;border-radius:50%;right:8%;top:-210px}
+.acb-mix-hero-copy{position:relative;z-index:2;max-width:650px}
+.acb-mix-hero .acb-customer-kicker{color:#f6bd83!important;font-size:11px;letter-spacing:1.8px;font-weight:850}
+.acb-mix-hero h2{color:#fff!important;text-align:left!important;font-size:clamp(28px,4.5vw,46px)!important;line-height:1.2!important;margin:12px 0!important;letter-spacing:-1px}
+.acb-mix-hero h2 em{font-style:normal;color:#ffc18d}
+.acb-mix-hero p{color:#e0e8f2!important;font-size:15px!important;line-height:1.8!important;max-width:590px}
+.acb-mix-hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.acb-mix-hero-actions button{background:var(--acb-orange)!important;border-radius:11px!important;padding:13px 18px!important;font-weight:800}
+.acb-mix-hero-actions .acb-hero-secondary{background:#ffffff18!important;border:1px solid #ffffff55!important;color:white!important}
+.acb-mix-trust{display:flex;flex-wrap:wrap;gap:16px;margin-top:22px;color:#d5e3f2;font-size:12px;font-weight:650}
+.acb-mix-hero-visual{height:230px;position:relative;display:flex;align-items:center;justify-content:center}
+.acb-hero-orbit{position:absolute;width:225px;height:225px;border:1px solid #ffffff30;border-radius:50%;box-shadow:0 0 0 25px #ffffff08,0 0 0 55px #ffffff05}
+.acb-hero-car{position:absolute;font-size:118px;filter:drop-shadow(0 15px 12px #0005);transform:translate(-14px,-8px)}
+.acb-hero-bike{position:absolute;font-size:72px;right:0;bottom:18px;filter:drop-shadow(0 12px 8px #0005)}
+.acb-hero-tag{position:absolute;bottom:0;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fff;color:#29445e;padding:8px 13px;border-radius:30px;font-size:11px;font-weight:800;box-shadow:0 8px 22px #0002}
+.acb-hero-search-slot{max-width:1160px!important;margin:0 auto 16px!important;padding:0 8px}
+.acb-quick-categories{max-width:1160px;margin:0 auto 22px!important;padding:0 8px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.acb-quick-categories button{min-height:92px!important;background:#fff!important;color:#263e57!important;border:1px solid var(--acb-line)!important;border-radius:15px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 14px #142d4b08;transition:transform .18s,box-shadow .18s}
+.acb-quick-categories button:hover{transform:translateY(-3px);box-shadow:0 10px 22px #142d4b12}
+.acb-quick-categories button>span{font-size:27px!important}.acb-quick-categories button b{font-size:13px}
+.container{max-width:1160px!important;padding:14px 8px 100px!important}
+.acb-search-note{font-weight:750!important;color:#263e57!important;margin:8px 0}
+#search.search{border:1px solid #dce2ec!important;border-radius:13px!important;padding:15px 17px!important;background:#fff!important;box-shadow:0 5px 18px #142d4b08;font-size:15px!important}
+.container>h2,.acb-service-hub>h2{font-size:23px!important;text-align:left!important;color:#172b40!important;margin:30px 0 15px!important;letter-spacing:-.4px}
+.product-toolbar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:0 0 14px}
+.product-toolbar select,.acb-filter-details summary{border:1px solid #dfe4ec!important;border-radius:10px!important;background:white!important;padding:10px 13px!important}
+.product-grid{gap:14px!important}
+.product-card{border:1px solid #e7eaf0!important;border-radius:15px!important;overflow:hidden!important;box-shadow:0 5px 18px #142d4b09!important;background:white!important}
+.product-card-media{height:205px!important;background:#f3f5f9!important}
+.product-info{padding:14px!important}
+.acb-vehicle-marketplace,.acb-service-hub{max-width:1160px!important;margin:24px auto!important;padding:22px!important;background:#fff!important;border:1px solid var(--acb-line)!important;border-radius:18px!important;box-shadow:0 5px 18px #142d4b08}
+.acb-vehicle-heading h2{font-size:23px!important;text-align:left!important;margin:0 0 5px!important}
+.acb-vehicle-heading p{color:#6c7b8c!important;font-size:13px}
+.acb-vehicle-heading button{background:var(--acb-orange)!important;border-radius:10px!important;font-weight:750}
+.acb-vehicle-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.acb-vehicle-tabs button{border-radius:30px!important;padding:9px 15px!important;background:#f1f4f8!important;color:#40566d!important}
+.acb-vehicle-tabs button.active{background:#e9e1f7!important;color:#5a2c98!important}
+.acb-service-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.acb-service-grid button{background:#f7f8fb!important;color:#263e57!important;border:1px solid #e7eaf0!important;border-radius:13px!important;min-height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:750}
+.acb-service-grid button span{font-size:24px}
+footer{background:#102b46!important;color:#dce6f2!important;padding:28px 16px!important}
+.acb-help-float{border-radius:30px!important;box-shadow:0 8px 22px #102b4630!important}
+.acb-customer-bottom-nav{border-radius:17px!important;box-shadow:0 8px 30px #102b4630!important}
+@media(max-width:760px){
+ body>header{padding:10px 12px!important;gap:7px}
+ body>header h1{font-size:18px!important;gap:4px!important}
+ body>header h1 img{width:28px!important;height:28px!important}
+ .acb-header-actions button{padding:9px 10px!important;font-size:12px!important}
+ .acb-customer-hero.acb-mix-hero{margin:12px 10px!important;padding:23px 19px!important;min-height:0;grid-template-columns:1fr;border-radius:18px!important}
+ .acb-mix-hero-copy{max-width:100%}.acb-mix-hero h2{font-size:29px!important;max-width:430px}
+ .acb-mix-hero p{font-size:13px!important;max-width:95%}
+ .acb-mix-hero-visual{position:absolute;right:8px;bottom:18px;width:125px;height:125px;opacity:.32}
+ .acb-hero-orbit{width:115px;height:115px}.acb-hero-car{font-size:65px}.acb-hero-bike{font-size:40px;right:-4px;bottom:4px}.acb-hero-tag{display:none}
+ .acb-mix-trust{gap:9px;font-size:10px;max-width:75%}
+ .acb-quick-categories{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 10px 16px!important;padding:0}
+ .acb-quick-categories button{min-height:78px!important;border-radius:12px!important}
+ .acb-quick-categories button>span{font-size:23px!important}
+ .acb-quick-categories button b{font-size:11px}
+ .acb-hero-search-slot{padding:0 12px!important}
+ .container{padding:10px 12px 105px!important}
+ .container>h2,.acb-service-hub>h2{font-size:20px!important;margin:23px 0 12px!important}
+ .acb-vehicle-marketplace,.acb-service-hub{margin:16px 10px!important;padding:15px!important;border-radius:15px!important}
+ .acb-vehicle-heading{align-items:flex-start;gap:10px}
+ .acb-vehicle-heading h2{font-size:19px!important}
+ .acb-vehicle-heading button{font-size:12px!important;padding:10px!important;white-space:nowrap}
+ .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ .product-card-media{height:145px!important}
+ .product-info{padding:10px!important}
+}
+@media(min-width:761px){.acb-customer-hero.acb-mix-hero{margin-left:auto;margin-right:auto}.acb-quick-categories{padding:0}}
+
+
+/* User feedback: hide product favorite heart and compact help-line text */
+.product-wish-btn{display:none!important}
+.acb-help-line h2{font-size:16px!important;line-height:1.35}
+.acb-help-line p{font-size:11px!important;line-height:1.45}
+.acb-help-actions a{font-size:11px!important;min-height:36px;padding:8px 11px}
+.acb-help-float{font-size:11px!important;padding:9px 11px}
+@media(max-width:600px){
+ .acb-help-line h2{font-size:14px!important}
+ .acb-help-line p{font-size:10px!important}
+ .acb-help-actions a{font-size:10px!important;min-height:34px;padding:7px 8px}
+ .acb-help-float{font-size:10px!important;padding:8px 10px}
+}
+
 </style>
 </head>
 <body>
@@ -469,9 +564,18 @@ footer{background:#30145f!important}
 </header>
 
 
-<section class="acb-customer-hero" aria-label="AutoCare Bangladesh পরিচিতি">
- <div class="acb-customer-hero-copy"><span class="acb-customer-kicker">AUTOCARE BANGLADESH MARKETPLACE</span><h2>গাড়ি ও বাইকের সব প্রয়োজন <em>এক জায়গায়</em></h2><p>বিশ্বস্ত বিক্রেতার পণ্য খুঁজুন, অনলাইনে অর্ডার করুন এবং গ্যারেজ সার্ভিস বুক করুন।</p><button type="button" onclick="document.getElementById('publicProducts').scrollIntoView({behavior:'smooth',block:'start'})">পণ্য দেখুন <span>→</span></button></div>
- <div class="acb-customer-hero-art" aria-hidden="true">🚘<span>🏍️</span></div>
+<section class="acb-customer-hero acb-mix-hero" aria-label="AutoCare Bangladesh মার্কেটপ্লেস">
+ <div class="acb-mix-hero-copy">
+  <span class="acb-customer-kicker">BANGLADESH'S AUTOMOTIVE MARKETPLACE</span>
+  <h2>গাড়ি-বাইকের <em>কেনাকাটা</em> এখন আরও সহজ</h2>
+  <p>এক জায়গায় খুঁজুন গাড়ি ও বাইকের বিজ্ঞাপন, অরিজিনাল পার্টস, ইঞ্জিন অয়েল এবং নির্ভরযোগ্য গ্যারেজ সার্ভিস। পণ্য অর্ডার করুন সরাসরি ওয়েবসাইটে।</p>
+  <div class="acb-mix-hero-actions">
+   <button type="button" onclick="document.getElementById('publicProducts').scrollIntoView({behavior:'smooth',block:'start'})">🛒 পণ্য কিনুন</button>
+   <button type="button" class="acb-hero-secondary" onclick="document.getElementById('vehicleMarketplace').scrollIntoView({behavior:'smooth',block:'start'})">🚘 গাড়ি-বাইক দেখুন</button>
+  </div>
+  <div class="acb-mix-trust"><span>✓ অনলাইন অর্ডার</span><span>✓ দেশজুড়ে সেবা</span><span>✓ গ্যারেজ বুকিং</span></div>
+ </div>
+ <div class="acb-mix-hero-visual" aria-hidden="true"><div class="acb-hero-orbit"></div><div class="acb-hero-car">🚙</div><div class="acb-hero-bike">🏍️</div><div class="acb-hero-tag">আপনার অটোমোটিভ সঙ্গী</div></div>
 </section>
 \n<div id="acbHeroSearchSlot" class="acb-hero-search-slot acb-home-search"></div>
 <section class="acb-quick-categories" aria-label="প্রধান ক্যাটাগরি">
