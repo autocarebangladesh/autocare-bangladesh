@@ -616,17 +616,6 @@ footer{background:#102b46!important;color:#dce6f2!important;padding:28px 16px!im
 <header style="background:#fff;color:#123b60;text-align:center;padding:18px 14px;border-bottom:1px solid #d7e4f5;box-shadow:0 3px 14px #123b6012">
 <div style="display:flex;align-items:center;justify-content:center;gap:8px;position:relative;flex-wrap:wrap">
 <div style="display:flex;align-items:center;gap:7px;text-align:left"><h1 style="display:flex;align-items:center;gap:7px;margin:0;font-size:clamp(21px,4vw,30px);font-weight:800;color:#123b78"><img src="/icon.svg" alt="" style="width:34px;height:34px;object-fit:contain;vertical-align:middle">AutoCare <span style="color:#e32932">Bangladesh</span></h1></div>
-<div id="sellerHeaderMenu" style="display:none;position:relative;flex-shrink:0">
-<button type="button" aria-label="Dashboard menu" onclick="toggleSellerThreeDotMenu()" style="font-size:26px;line-height:1;padding:6px 12px;background:#eaf2ff;color:#123b78;border:1px solid #cbdced;border-radius:10px">⋮</button>
-<div id="sellerThreeDotMenu" style="display:none;position:absolute;right:0;top:46px;z-index:1000;min-width:235px;background:#fff;border:1px solid #cbdced;border-radius:10px;box-shadow:0 6px 20px #102b4630;padding:8px;text-align:left">
-<div id="roleDashboardMenuItems"></div>
-<div style="height:1px;background:#e3e9ef;margin:8px 0"></div>
-<button class="full" style="margin:2px 0;text-align:left" onclick="openAccountProfile()">👤 Profile</button>
-<button class="full" style="margin:2px 0;text-align:left" onclick="openAccountSettings()">⚙️ Settings</button>
-<button class="full" style="margin:2px 0;text-align:left;background:#a33b3b" onclick="logoutCurrentAccount()">↪ Logout</button>
-</div></div>
-</div>
-<div class='acb-header-actions'><button id='guestLoginBtn' type='button' onclick='openLogin("customer")'>লগইন / প্রোফাইল</button><button id='installAppBtn' type='button' style='display:none;background:#16834a'>অ্যাপ ইনস্টল</button></div>
 </header>
 
 
@@ -658,17 +647,7 @@ footer{background:#102b46!important;color:#dce6f2!important;padding:28px 16px!im
  <article><span>💬</span><div><b>সরাসরি সহায়তা</b><small>প্রয়োজনে Admin Support-এ যোগাযোগ</small></div></article>
 </section>
 <div id="accountProfileModal" role="dialog" aria-modal="true" aria-label="আমার Profile" style="display:none;position:fixed;inset:0;z-index:3000;background:#061a3180;align-items:center;justify-content:center;padding:18px"><div style="width:min(100%,430px);background:#fff;border-radius:16px;padding:20px;box-shadow:0 15px 45px #0004"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">👤 আমার Profile</h2><button type="button" onclick="closeAccountProfile()">✕</button></div><div id="accountProfileContent" style="margin-top:12px"></div><button class="full" type="button" onclick="closeAccountProfile()">বন্ধ করুন</button></div></div>
-<section id="accountBar" style="display:none;max-width:900px;margin:12px auto;padding:10px 16px;background:#eaf3fb;border:1px solid #cbdced;border-radius:10px;align-items:center;justify-content:space-between;gap:10px">
-<div><b id="accountUserName">ব্যবহারকারী</b><div id="accountRoleLabel" style="font-size:12px;color:#526579;margin-top:3px">অ্যাকাউন্ট</div></div>
-<div style="position:relative"><button type="button" aria-label="অ্যাকাউন্ট মেনু" onclick="toggleAccountThreeDotMenu()" style="font-size:25px;line-height:1;padding:5px 13px;background:#245b91">⋮</button>
-<div id="accountThreeDotMenu" style="display:none;position:absolute;right:0;top:42px;z-index:100;min-width:205px;background:#fff;border:1px solid #cbdced;border-radius:10px;box-shadow:0 6px 20px #102b4630;padding:8px">
-<button class="full" style="margin:2px 0;text-align:left" onclick="openAccountProfile()">👤 Profile</button>
-<button class="full" style="margin:2px 0;text-align:left" onclick="accountMenuGo('orders')">🛒 My Orders</button>
-<button class="full" style="margin:2px 0;text-align:left" onclick="openAccountSettings()">⚙️ Settings</button>
-<div style="height:1px;background:#e3e9ef;margin:8px 0"></div>
-<button class="full" style="margin:2px 0;text-align:left;background:#a33b3b" onclick="logoutCurrentAccount()">↪ Logout</button>
-</div></div>
-</section>
+<section id="accountBar" hidden aria-hidden="true"><b id="accountUserName">ব্যবহারকারী</b><span id="accountRoleLabel">অ্যাকাউন্ট</span><div id="accountThreeDotMenu" hidden></div></section>
 
 <div class="container">
 
@@ -709,16 +688,26 @@ footer{background:#102b46!important;color:#dce6f2!important;padding:28px 16px!im
 </section>
 
 <details class="account-menu" id="accountMenu" hidden>
-<summary>👤 আপনার অ্যাকাউন্ট ও লগইন</summary>
+<summary>👤 অ্যাকাউন্ট</summary>
 <div class="account-menu-items">
-<button class="full" type="button" onclick="openLogin('customer')">১. Customer Login — ক্রেতা লগইন</button>
-<button class="full" type="button" onclick="openLogin('seller')">২. Seller Login — বিক্রেতা লগইন</button>
-<button class="full" type="button" onclick="openLogin('garage')">২. Garage Login — গ্যারেজ লগইন</button>
-<button class="full" type="button" onclick="openLogin('super_admin')">৩. Super Admin Login</button>
-<button class="full" type="button" onclick="openLogin('staff_admin')">৪. Staff Admin Login</button>
-<div class="account-menu-divider"></div>
-<button class="full" type="button" onclick="openSellerRegister()">৫. নতুন Seller আবেদন / Registration</button>
-<button class="full" type="button" style="background:#16834a" onclick="openGarageRegister()">৬. নতুন Garage আবেদন / Registration</button>
+ <div id="accountMenuUser" hidden style="padding:10px 12px;background:#f1ebfb;border-radius:9px;margin-bottom:8px"><b id="accountMenuName">ব্যবহারকারী</b><div id="accountMenuRole" style="font-size:12px;color:#5b5369;margin-top:3px"></div></div>
+ <div id="roleDashboardMenuItems"></div>
+ <div id="loggedInAccountActions" hidden>
+  <button class="full" type="button" onclick="openAccountProfile()">👤 আমার Profile</button>
+  <button class="full" type="button" onclick="accountMenuGo('orders')">🛒 আমার অর্ডার / Dashboard</button>
+  <button class="full" type="button" onclick="openAccountSettings()">⚙️ Settings</button>
+  <button class="full" type="button" style="background:#a33b3b" onclick="logoutCurrentAccount()">↪ Logout</button>
+ </div>
+ <div id="guestAccountActions">
+  <button class="full" type="button" onclick="openLogin('customer')">Customer Login — ক্রেতা লগইন</button>
+  <button class="full" type="button" onclick="openLogin('seller')">Seller Login — বিক্রেতা লগইন</button>
+  <button class="full" type="button" onclick="openLogin('garage')">Garage Login — গ্যারেজ লগইন</button>
+  <button class="full" type="button" onclick="openLogin('super_admin')">Super Admin Login</button>
+  <button class="full" type="button" onclick="openLogin('staff_admin')">Staff Admin Login</button>
+  <div class="account-menu-divider"></div>
+  <button class="full" type="button" onclick="openSellerRegister()">নতুন Seller আবেদন / Registration</button>
+  <button class="full" type="button" style="background:#16834a" onclick="openGarageRegister()">নতুন Garage আবেদন / Registration</button>
+ </div>
 </div>
 </details>
 
@@ -1650,28 +1639,31 @@ function applyRoleSections(role){
  if(garage)garage.style.display=role==="garage"?"block":"none";
 }
 function setHeaderAccountButton(isLoggedIn){
- const button=document.getElementById("guestLoginBtn");
- if(!button)return;
- button.textContent=isLoggedIn?"আমার অ্যাকাউন্ট":"লগইন / প্রোফাইল";
- button.onclick=isLoggedIn?toggleSellerThreeDotMenu:()=>openLogin("customer");
- button.setAttribute("aria-label",isLoggedIn?"আমার অ্যাকাউন্ট মেনু":"লগইন / প্রোফাইল");
+ const guest=document.getElementById("guestAccountActions");
+ const actions=document.getElementById("loggedInAccountActions");
+ const userBox=document.getElementById("accountMenuUser");
+ if(guest)guest.hidden=!!isLoggedIn;
+ if(actions)actions.hidden=!isLoggedIn;
+ if(userBox)userBox.hidden=!isLoggedIn;
 }
 async function refreshAccountBar(user=null){
  const bar=document.getElementById("accountBar");
  if(!db||!bar)return;
  if(!user){const result=await db.auth.getUser();user=result.data?.user||null;}
- if(!user){setHeaderAccountButton(false);bar.style.display="none";const hm=document.getElementById("sellerHeaderMenu");if(hm)hm.style.display="none";applyRoleSections("");return;}
+ if(!user){setHeaderAccountButton(false);bar.style.display="none";applyRoleSections("");const roleItems=document.getElementById("roleDashboardMenuItems");if(roleItems)roleItems.replaceChildren();return;}
  const {data:profile,error}=await db.from("profiles").select("full_name,phone,role,archived_at").eq("id",user.id).maybeSingle();
  if(error){bar.style.display="none";document.getElementById("accountRoleLabel").textContent="অ্যাকাউন্ট যাচাই করা যাচ্ছে না";return;}
  if(!profile||profile.archived_at||!["customer","seller","garage"].includes(profile.role)){
-  await db.auth.signOut();bar.style.display="none";const hm=document.getElementById("sellerHeaderMenu");if(hm)hm.style.display="none";applyRoleSections("");return;
+  await db.auth.signOut();bar.style.display="none";setHeaderAccountButton(false);applyRoleSections("");return;
  }
  const labels={customer:"Customer Account",seller:"Seller Dashboard",garage:"Garage Dashboard"};
  const meta=user.user_metadata||{};
- document.getElementById("accountUserName").textContent=profile.full_name||meta.full_name||meta.name||user.phone||"ব্যবহারকারী";
+ const displayName=profile.full_name||meta.full_name||meta.name||user.phone||"ব্যবহারকারী";
+ document.getElementById("accountUserName").textContent=displayName;
+ const menuName=document.getElementById("accountMenuName");if(menuName)menuName.textContent=displayName;
+ const menuRole=document.getElementById("accountMenuRole");if(menuRole)menuRole.textContent=labels[profile.role]+" · "+(profile.phone||user.phone||"");
  document.getElementById("accountRoleLabel").textContent=labels[profile.role]+" · "+(profile.phone||user.phone||"");
  setHeaderAccountButton(true);
- const hm=document.getElementById("sellerHeaderMenu");if(hm)hm.style.display=["customer","seller","garage"].includes(profile.role)?"block":"none";
  renderRoleDashboardMenu(profile.role);
  bar.style.display="none";
  applyRoleSections(profile.role);
