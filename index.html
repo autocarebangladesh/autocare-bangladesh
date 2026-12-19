@@ -980,7 +980,12 @@ function renderRoleDashboardMenu(role){
   html+=item("🏪 Garage Dashboard","garageMenuGo()","background:#245b91");
   html+=item("🔧 আমার গ্যারেজ বুকিং","garageMenuGo()");
  }
- host.innerHTML=html;
+ html+='<div style="height:1px;background:#e3e9ef;margin:8px 0"></div>';
+ html+='<button class="full" style="margin:2px 0;text-align:left" onclick="openAccountProfile()">👤 Profile</button>';
+ html+='<button class="full" style="margin:2px 0;text-align:left" onclick="accountMenuGo(\'orders\')">🛒 My Orders</button>';
+ html+='<button class="full" style="margin:2px 0;text-align:left" onclick="openAccountSettings()">⚙️ Settings</button>';
+ html+='<button class="full" style="margin:2px 0;text-align:left;background:#a33b3b" onclick="logoutCurrentAccount()">↪ Logout</button>';
+ host.innerHTML=html;host.hidden=false;
 }
 function garageMenuGo(){
  closeAccountThreeDotMenu();
