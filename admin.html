@@ -80,7 +80,7 @@ header p{color:#c6d9d9}
 .cc-dashboard{display:grid;gap:18px;margin:18px 0 22px}
 .cc-hero{background:linear-gradient(120deg,#173640,#28605c);color:#fff;border-radius:20px;padding:22px;display:grid;gap:16px;box-shadow:0 12px 28px #17364020}
 .cc-hero h2{font-size:23px;margin:0 0 5px;color:#fff}.cc-hero p{margin:0;color:#c8dcda;font-size:13px}
-.cc-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cc-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .cc-stat{background:#ffffff15;border:1px solid #ffffff22;border-radius:13px;padding:13px;min-width:0}
 .cc-stat b{display:block;font-size:25px;line-height:1.25;color:#fff}.cc-stat span{display:block;font-size:12px;color:#d1e1df;margin-top:5px}
 .cc-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -136,6 +136,7 @@ header p{color:#c6d9d9}
    <div class="cc-stat"><b id="ccOrders">—</b><span>মোট অর্ডার</span></div>
    <button class="cc-stat cc-stat-action" type="button" onclick="loadModule('classified')" aria-label="অপেক্ষমাণ বিজ্ঞাপন খুলুন"><b id="ccApprovals">—</b><span>অপেক্ষমাণ বিজ্ঞাপন · খুলতে চাপ দিন</span></button>
    <div class="cc-stat"><b id="ccProducts">—</b><span>মোট পণ্য</span></div>
+   <div class="cc-stat"><b id="ccLowStock">—</b><span>কম স্টক (৫ বা কম)</span></div>
    <div class="cc-stat"><b id="ccSellers">—</b><span>সক্রিয় Seller / মোট</span></div>
   </div>
  </div>
@@ -229,6 +230,7 @@ async function loadControlSummary(){
   ["ccOrders","admin_list_marketplace_orders"],
   ["ccApprovals","admin_list_classified_ads"],
   ["ccProducts","admin_list_marketplace_products"],
+  ["ccLowStock","admin_list_marketplace_products"],
   ["ccSellers","admin_list_sellers"]
  ];
  await Promise.all(targets.map(async([id,rpc])=>{
@@ -236,11 +238,17 @@ async function loadControlSummary(){
   try{const {data,error}=await db.rpc(rpc);if(error)throw error;
    let rows=Array.isArray(data)?data:[];
    if(id==="ccApprovals")rows=rows.filter(x=>!x.status||x.status==="pending");
+   if(id==="ccLowStock"){
+    const low=rows.filter(x=>x.active===true&&!x.archived_at&&Number(x.stock||0)<=5).length;
+    el.textContent=String(low);
+    el.title="সক্রিয় ও প্রকাশিত পণ্যের মধ্যে স্টক ৫ বা কম";
+    return;
+   }
    if(id==="ccSellers"){
     const archive=await db.rpc("admin_list_archive_records",{p_entity:"sellers",p_include_archived:true});
     if(archive.error)throw archive.error;
     const archivedIds=new Set((archive.data||[]).filter(x=>x.archived_at).map(x=>String(x.record_id)));
-    const active=rows.filter(x=>!archivedIds.has(String(x.id))).length;
+    const active=rows.filter(x=>x.status==="approved"&&!archivedIds.has(String(x.id))).length;
     el.textContent=active+" / "+rows.length;
     el.title="সক্রিয় Seller: "+active+"; মোট রেকর্ড: "+rows.length;
     return;
