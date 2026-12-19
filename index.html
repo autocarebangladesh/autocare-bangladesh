@@ -448,6 +448,66 @@ footer{background:#30145f!important}
 .product-info h3{font-size:14px!important;line-height:1.5!important;min-height:42px}
 @media(max-width:600px){.acb-help-line{padding:0 10px;margin:18px auto}.acb-help-line-inner{padding:16px;border-radius:15px}.acb-help-actions{width:100%}.acb-help-actions a{flex:1;padding:10px 8px;font-size:12px}.product-card-media{height:180px!important}.product-info{padding:11px!important}.acb-help-float{right:10px;bottom:82px;padding:11px 13px}}
 
+
+/* Customer-first homepage demo refresh — visual only */
+:root{--demo-purple:#6333b8;--demo-ink:#241b35;--demo-muted:#71677f;--demo-line:#e9e2f2;--demo-bg:#faf8fd}
+body{background:var(--demo-bg)!important;color:var(--demo-ink)!important}
+header[style]{background:#fff!important;border-bottom:1px solid var(--demo-line)!important;box-shadow:0 3px 18px #3520520b!important}
+header[style] h1{color:#392064!important}
+.acb-header-actions{justify-content:flex-end!important;max-width:1160px;padding:0 18px}
+#guestLoginBtn{background:#fff!important;color:#55318e!important;border:1px solid #ded2ef!important}
+.acb-customer-hero{max-width:1160px;margin:18px auto 14px;padding:clamp(24px,4vw,46px);min-height:300px;border-radius:24px;background:#21143c url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1800&q=88') center 57%/cover no-repeat;box-shadow:0 16px 38px #2e1a4b25}
+.acb-customer-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#21143cf5 0%,#29194be8 47%,#29194b35 100%);z-index:0}
+.acb-customer-hero-copy{max-width:610px}
+.acb-customer-kicker{display:inline-flex;padding:7px 10px;border:1px solid #ffffff40;border-radius:30px;background:#ffffff12;color:#e7d9ff;letter-spacing:1px}
+.acb-customer-hero h2{font-size:clamp(30px,4.5vw,46px);line-height:1.15;letter-spacing:-.5px}
+.acb-customer-hero h2 em{color:#f8d889}
+.acb-customer-hero p{font-size:15px;max-width:470px;color:#f2edf9}
+.acb-customer-hero button{background:#f4d27e;color:#2d1c47;border-radius:12px;padding:13px 22px}
+.acb-customer-hero-art{opacity:.12!important}
+.acb-hero-search-slot,.acb-home-search{max-width:1160px;margin:0 auto 18px;padding:0 18px}
+.acb-hero-search-slot .search,.acb-home-search .search{height:58px;border:1px solid #ded4eb!important;border-radius:15px!important;background:#fff!important;box-shadow:0 7px 22px #39245c0b!important;padding:0 20px;font-size:16px}
+.acb-quick-categories{max-width:1160px;margin:0 auto 28px;padding:0 18px;gap:12px}
+.acb-quick-categories button{min-height:112px;border-radius:17px!important;background:#fff!important;border:1px solid var(--demo-line)!important;box-shadow:0 5px 20px #39245c0a!important}
+.acb-quick-categories button span{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:#f2ebfc;color:var(--demo-purple);font-size:26px}
+.acb-quick-categories button b{font-size:13px;color:#382452}
+.container{max-width:1160px!important}
+.container>h2,#vehicleMarketplace h2,.acb-service-hub h2{color:#382452!important;text-align:left!important;font-size:22px!important;margin:24px 0 14px!important}
+.product-toolbar{grid-template-columns:minmax(0,1fr) minmax(150px,.45fr) auto!important;align-items:center}
+.product-card{border:1px solid #ebe4f2!important;border-radius:17px!important;box-shadow:0 5px 20px #38205c0a!important}
+.product-card-media{background:#f7f4fb!important}
+.product-info .product-price{color:#6032ac!important}
+.product-info button:first-child{background:#6333b8!important;color:#fff!important}
+.acb-vehicle-market,.acb-service-hub{max-width:1160px;margin-left:auto!important;margin-right:auto!important}
+.acb-vehicle-market{padding:20px 18px;border:1px solid #ebe4f2;border-radius:20px;background:#fff}
+.acb-service-hub{padding:0 18px}
+.acb-service-grid button{border-color:#ebe4f2!important;border-radius:15px!important;box-shadow:0 4px 15px #38205c08!important}
+footer{background:#24143d!important}
+@media(max-width:650px){
+ .acb-header-actions{justify-content:center!important;padding:0 10px}
+ .acb-customer-hero{margin:10px 10px 13px;min-height:235px;padding:24px 19px;border-radius:18px;background-position:60% center}
+ .acb-customer-hero:before{background:linear-gradient(90deg,#21143cf5 0%,#29194be8 68%,#29194b80 100%)}
+ .acb-customer-hero-copy{max-width:88%}
+ .acb-customer-hero h2{font-size:27px}
+ .acb-customer-hero p{font-size:12px;max-width:270px}
+ .acb-customer-hero-art{display:none}
+ .acb-hero-search-slot,.acb-home-search{padding:0 10px;margin-bottom:14px}
+ .acb-hero-search-slot .search,.acb-home-search .search{height:50px;font-size:14px;padding:0 14px}
+ .acb-quick-categories{grid-template-columns:repeat(3,minmax(0,1fr))!important;padding:0 10px;gap:8px;margin-bottom:22px}
+ .acb-quick-categories button{min-height:88px;padding:8px 4px}
+ .acb-quick-categories button span{width:38px;height:38px;font-size:21px}
+ .acb-quick-categories button b{font-size:11px}
+ .container{padding:14px 10px!important}
+ .container>h2{font-size:19px!important;margin:18px 0 10px!important}
+ .product-toolbar{grid-template-columns:1fr 1fr!important}
+ .product-toolbar #wishlistToggle{grid-column:1/-1}
+ .product-card{border-radius:13px!important}
+ .product-card-media{height:145px!important}
+ .acb-vehicle-market{margin:12px 10px!important;padding:14px 10px;border-radius:16px}
+ .acb-service-hub{padding:0 10px}
+ .acb-service-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px}
+}
+
 </style>
 </head>
 <body>
@@ -470,7 +530,7 @@ footer{background:#30145f!important}
 
 
 <section class="acb-customer-hero" aria-label="AutoCare Bangladesh পরিচিতি">
- <div class="acb-customer-hero-copy"><span class="acb-customer-kicker">AUTOCARE BANGLADESH MARKETPLACE</span><h2>গাড়ি ও বাইকের সব প্রয়োজন <em>এক জায়গায়</em></h2><p>বিশ্বস্ত বিক্রেতার পণ্য খুঁজুন, অনলাইনে অর্ডার করুন এবং গ্যারেজ সার্ভিস বুক করুন।</p><button type="button" onclick="document.getElementById('publicProducts').scrollIntoView({behavior:'smooth',block:'start'})">পণ্য দেখুন <span>→</span></button></div>
+ <div class="acb-customer-hero-copy"><span class="acb-customer-kicker">আপনার গাড়ি-বাইকের নির্ভরযোগ্য মার্কেটপ্লেস</span><h2>গাড়ি ও বাইকের সব প্রয়োজন <em>এক জায়গায়</em></h2><p>পার্টস ও ইঞ্জিন অয়েল কিনুন, গাড়ি-বাইক খুঁজুন, আর পছন্দের গ্যারেজে সার্ভিস বুক করুন।</p><button type="button" onclick="document.getElementById('publicProducts').scrollIntoView({behavior:'smooth',block:'start'})">পণ্য দেখুন <span>→</span></button></div>
  <div class="acb-customer-hero-art" aria-hidden="true">🚘<span>🏍️</span></div>
 </section>
 \n<div id="acbHeroSearchSlot" class="acb-hero-search-slot acb-home-search"></div>
