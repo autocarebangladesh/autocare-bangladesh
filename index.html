@@ -662,6 +662,17 @@ footer{background:#102b46!important;color:#dce6f2!important;padding:28px 16px!im
 
 <div class="container">
 
+<section id="sellerDashboardSection" style="display:none;background:#edf5ff;padding:16px;border-radius:12px;margin:20px 0">
+<h2 style="margin:0 0 8px;text-align:left">🏬 Seller Dashboard</h2>
+<p style="font-size:14px;text-align:center">আপনার দোকানের অর্ডার ও ডেলিভারি এখানে দেখুন।</p>
+<div id="sellerOrderBadge" style="background:#fff;border:1px solid #cbdced;border-radius:10px;padding:10px;margin:8px 0;font-weight:700;color:#245b91">অর্ডার যাচাই হচ্ছে...</div>
+<div id="sellerOrderAlert" role="status" aria-live="polite" style="display:none;background:#fff4d6;border:1px solid #edcf79;border-radius:10px;padding:12px;margin:8px 0;color:#704b00;font-weight:700"></div>
+<button class="full" type="button" style="background:#16834a;margin:6px 0" onclick="acbEnableSellerNotifications()">🔔 ফোনে নোটিফিকেশন চালু করুন</button>
+<p id="sellerNotificationStatus" style="font-size:12px;color:#536579;margin:4px 0 10px">নতুন অর্ডারের সতর্কতা পেতে নোটিফিকেশন অনুমতি দিন।</p>
+<button class="full" style="background:#245b91" onclick="loadSellerWorkspace()">ড্যাশবোর্ড রিফ্রেশ করুন</button>
+<div id="sellerWorkspace" style="margin-top:12px"></div>
+</section>
+
 <div class="acb-search-note"><span>⌕</span> পণ্য, পার্টস বা গ্যারেজ খুঁজুন</div>
 <input class="search" id="search" placeholder="পণ্যের নাম, Brand, Category বা দোকানের নাম লিখুন" aria-label="পণ্য খুঁজুন">
 
@@ -738,16 +749,6 @@ footer{background:#102b46!important;color:#dce6f2!important;padding:28px 16px!im
 <p style="font-size:12px;color:#6b6079;margin:5px 0 9px">প্যাকেজ কিনে বিজ্ঞাপন ওয়েবসাইটের উপরের স্পনসরড অংশে দেখান। পেমেন্ট Admin যাচাই করবেন।</p>
 <button type="button" class="full" onclick="openPromoteAdModal()">প্যাকেজ দেখুন ও বিজ্ঞাপন দিন</button>
 </div>
-</section>
-<section id="sellerDashboardSection" style="display:none;background:#edf5ff;padding:16px;border-radius:12px;margin:20px 0">
-<h2 style="margin:0 0 8px;text-align:left">🏬 Seller Dashboard</h2>
-<p style="font-size:14px;text-align:center">আপনার দোকানের অর্ডার ও ডেলিভারি এখানে দেখুন।</p>
-<div id="sellerOrderBadge" style="background:#fff;border:1px solid #cbdced;border-radius:10px;padding:10px;margin:8px 0;font-weight:700;color:#245b91">অর্ডার যাচাই হচ্ছে...</div>
-<div id="sellerOrderAlert" role="status" aria-live="polite" style="display:none;background:#fff4d6;border:1px solid #edcf79;border-radius:10px;padding:12px;margin:8px 0;color:#704b00;font-weight:700"></div>
-<button class="full" type="button" style="background:#16834a;margin:6px 0" onclick="acbEnableSellerNotifications()">🔔 ফোনে নোটিফিকেশন চালু করুন</button>
-<p id="sellerNotificationStatus" style="font-size:12px;color:#536579;margin:4px 0 10px">নতুন অর্ডারের সতর্কতা পেতে নোটিফিকেশন অনুমতি দিন।</p>
-<button class="full" style="background:#245b91" onclick="loadSellerWorkspace()">ড্যাশবোর্ড রিফ্রেশ করুন</button>
-<div id="sellerWorkspace" style="margin-top:12px"></div>
 </section>
 <section id="garageDashboardSection" style="display:none;background:#fff8e8;padding:16px;border-radius:12px;margin:20px 0">
 <h2 style="margin:0 0 8px">🏪 গ্যারেজ মালিক ড্যাশবোর্ড</h2>
