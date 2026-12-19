@@ -609,6 +609,18 @@ footer{background:#102b46!important;color:#dce6f2!important;padding:28px 16px!im
 }
 @media(min-width:761px){.acb-benefit-strip{padding:0 0}.acb-mix-hero-visual{min-width:230px}}
 
+
+.acb-sponsored-wrap{max-width:1180px;margin:12px auto 22px;padding:0 18px}
+.acb-sponsored-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.acb-sponsored-head h2{margin:0;text-align:left;font-size:20px}
+.acb-sponsored-head span{font-size:11px;background:#f1eaff;color:#5b2ca0;border-radius:20px;padding:5px 9px;font-weight:800}
+.acb-sponsored-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.acb-sponsored-card{background:#fff;border:1px solid #e4d9f3;border-radius:15px;overflow:hidden;box-shadow:0 6px 18px #4c24980d}
+.acb-sponsored-card img{width:100%;height:145px;object-fit:cover;display:block}
+.acb-sponsored-body{padding:12px}.acb-sponsored-body h3{margin:0 0 6px;font-size:15px;color:#3f2072}.acb-sponsored-body p{margin:0;color:#6f667c;font-size:12px;line-height:1.5}
+.acb-sponsored-label{font-size:10px;font-weight:800;color:#6d35c8;display:block;margin-bottom:6px}
+@media(max-width:650px){.acb-sponsored-wrap{padding:0 10px}.acb-sponsored-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.acb-sponsored-card img{height:112px}.acb-sponsored-body{padding:9px}.acb-sponsored-body h3{font-size:13px}}
+
 </style>
 </head>
 <body>
@@ -720,6 +732,12 @@ footer{background:#102b46!important;color:#dce6f2!important;padding:28px 16px!im
 <p style="font-size:14px;text-align:center">আপনার জমা দেওয়া বিজ্ঞাপন ও অনুমোদনের অবস্থা দেখুন। প্রয়োজন হলে নিজের বিজ্ঞাপন প্রত্যাহার করতে পারবেন।</p>
 <button class="full" style="background:#345a8a" onclick="loadMyClassifiedAds()">আমার বিজ্ঞাপন দেখুন</button>
 <div id="myClassifiedAds" style="margin-top:12px"></div>
+
+<div style="margin-top:12px;padding:12px;border:1px solid #e3d7f4;border-radius:12px;background:#faf7ff">
+<b style="color:#4c2498">📣 বিজ্ঞাপন প্রচার করুন</b>
+<p style="font-size:12px;color:#6b6079;margin:5px 0 9px">প্যাকেজ কিনে বিজ্ঞাপন ওয়েবসাইটের উপরের স্পনসরড অংশে দেখান। পেমেন্ট Admin যাচাই করবেন।</p>
+<button type="button" class="full" onclick="openPromoteAdModal()">প্যাকেজ দেখুন ও বিজ্ঞাপন দিন</button>
+</div>
 </section>
 <section id="sellerDashboardSection" style="display:none;background:#edf5ff;padding:16px;border-radius:12px;margin:20px 0">
 <h2 style="margin:0 0 8px;text-align:left">🏬 Seller Dashboard</h2>
@@ -771,6 +789,11 @@ footer{background:#102b46!important;color:#dce6f2!important;padding:28px 16px!im
 <button class="full close" onclick="document.getElementById('garageBookingModal').style.display='none'">বন্ধ করুন</button>
 <p id="garageBookingMessage"></p>
 </div></div>
+
+<section id="sponsoredAdsSection" class="acb-sponsored-wrap" hidden>
+<div class="acb-sponsored-head"><h2>⭐ স্পনসরড বিজ্ঞাপন</h2><span>PAID PROMOTION</span></div>
+<div id="sponsoredAdsGrid" class="acb-sponsored-grid"></div>
+</section>
 <h2>সাম্প্রতিক বিজ্ঞাপন</h2>
 <div id="classifiedAds" class="product-grid"><div class="product-empty">বিজ্ঞাপন লোড হচ্ছে...</div></div>
 <div class="modal" id="adModal"><div class="modal-box" style="max-height:90vh;overflow:auto">
@@ -799,6 +822,25 @@ footer{background:#102b46!important;color:#dce6f2!important;padding:28px 16px!im
 <button class="full" onclick="submitClassifiedAd()">বিজ্ঞাপন জমা দিন</button>
 <button class="full close" onclick="document.getElementById('adModal').style.display='none'">বন্ধ করুন</button>
 <p id="adMessage"></p></div></div>
+
+<div class="modal" id="promoteAdModal"><div class="modal-box" style="max-height:90vh;overflow:auto">
+<h2>📣 বিজ্ঞাপন প্রচার করুন</h2>
+<p style="font-size:13px;color:#625773">পেমেন্ট তথ্য জমা দেওয়ার পর Admin যাচাই করে অনুমোদন করলে বিজ্ঞাপন উপরে দেখাবে।</p>
+<label>বিজ্ঞাপনের ধরন<select id="promoteAdType" onchange="loadPromotePackages()" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:8px"><option value="vehicle_featured">গাড়ি/বাইক Featured বিজ্ঞাপন</option><option value="business">ব্যবসায়িক ব্যানার বিজ্ঞাপন</option></select></label>
+<label>প্যাকেজ<select id="promotePackage" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:8px"></select></label>
+<input id="promoteTitle" maxlength="180" placeholder="বিজ্ঞাপনের শিরোনাম">
+<input id="promoteBusinessName" maxlength="180" placeholder="ব্যবসা/দোকানের নাম (Business Ad হলে)">
+<textarea id="promoteDescription" maxlength="1500" rows="3" placeholder="বিজ্ঞাপনের সংক্ষিপ্ত বিবরণ"></textarea>
+<input id="promoteImageUrl" type="url" placeholder="ছবির HTTPS লিংক (ঐচ্ছিক)">
+<input id="promoteTargetUrl" type="url" placeholder="ক্লিক করলে যে পেজে যাবে (ঐচ্ছিক)">
+<input id="promotePhone" inputmode="tel" placeholder="যোগাযোগের মোবাইল নম্বর">
+<label>পেমেন্ট মাধ্যম<select id="promotePaymentMethod" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:8px"><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Bank Transfer</option></select></label>
+<input id="promotePaymentReference" maxlength="120" placeholder="Transaction ID / পেমেন্ট রেফারেন্স">
+<p style="font-size:12px;color:#8a4b00;background:#fff8e8;padding:10px;border-radius:8px">পেমেন্ট নম্বর নিশ্চিত করতে Admin Help Line 01968583350-এ যোগাযোগ করুন। যাচাই না হওয়া পর্যন্ত বিজ্ঞাপন চালু হবে না।</p>
+<button class="full" type="button" onclick="submitPromotedAdRequest()">পেমেন্ট তথ্য জমা দিন</button><p id="promoteAdMessage"></p>
+<button class="full close" type="button" onclick="document.getElementById('promoteAdModal').style.display='none'">বন্ধ করুন</button>
+</div></div>
+
 <div class="modal" id="supportModal" onclick="if(event.target===this)this.style.display='none'"><div class="modal-box"><h2>Customer Support</h2><label>সমস্যার ধরন</label><select id="supportCategory"><option value="order">অর্ডার</option><option value="delivery">ডেলিভারি</option><option value="seller">Seller</option><option value="garage">Garage</option><option value="payment">পেমেন্ট</option><option value="account">অ্যাকাউন্ট</option><option value="general">অন্যান্য</option></select><input id="supportSubject" maxlength="160" placeholder="বিষয়ের শিরোনাম"><textarea id="supportMessage" rows="4" maxlength="4000" placeholder="সমস্যাটি বিস্তারিত লিখুন"></textarea><button class="full" onclick="submitSupportTicket()">জমা দিন</button><p id="supportFeedback"></p><button class="full close" onclick="document.getElementById('supportModal').style.display='none'">বন্ধ করুন</button></div></div>
 <div class="modal" id="productReviewModal" onclick="if(event.target===this)this.style.display='none'"><div class="modal-box"><h2>⭐ পণ্যের রিভিউ</h2><input type="hidden" id="reviewProductId"><label>রেটিং</label><select id="reviewRating"><option value="5">৫ — অসাধারণ</option><option value="4">৪ — ভালো</option><option value="3">৩ — মোটামুটি</option><option value="2">২ — ভালো নয়</option><option value="1">১ — খারাপ</option></select><textarea id="reviewText" rows="4" placeholder="আপনার অভিজ্ঞতা লিখুন"></textarea><button class="full" onclick="submitProductReview()">রিভিউ জমা দিন</button><p id="productReviewMessage"></p><button class="full close" onclick="document.getElementById('productReviewModal').style.display='none'">বন্ধ করুন</button></div></div>
 <div class="modal" id="productDetailsModal" onclick="if(event.target===this)closeProductDetails()"><div class="modal-box" style="max-height:90vh;overflow:auto"><button type="button" class="close" style="float:right" onclick="closeProductDetails()">বন্ধ করুন</button><div id="productDetailsContent"></div></div></div>
@@ -1534,7 +1576,60 @@ function renderVehicleListings(){
   info.append(title,price,meta,request);card.appendChild(info);host.appendChild(card);
  });
 }
+
+let acbPromotePackages=[];
+async function openPromoteAdModal(){
+ const {data:{user}}=await db.auth.getUser();
+ if(!user){alert("বিজ্ঞাপন প্রচারের জন্য আগে Login করুন।");return;}
+ document.getElementById("promoteAdMessage").textContent="";
+ document.getElementById("promoteAdModal").style.display="flex";
+ await loadPromotePackages();
+}
+async function loadPromotePackages(){
+ const type=document.getElementById("promoteAdType").value,select=document.getElementById("promotePackage");
+ select.replaceChildren(new Option("প্যাকেজ আনা হচ্ছে...",""));
+ const {data,error}=await db.from("acb_ad_packages").select("id,name,price,duration_days").eq("active",true).eq("ad_type",type).order("sort_order");
+ if(error){select.replaceChildren(new Option("প্যাকেজ লোড হয়নি",""));document.getElementById("promoteAdMessage").textContent="প্যাকেজ আনা যায়নি: "+error.message;return;}
+ acbPromotePackages=data||[];
+ select.replaceChildren(...acbPromotePackages.map(p=>new Option(p.name+" — ৳"+Number(p.price).toLocaleString("en-BD"),p.id)));
+ if(!acbPromotePackages.length)select.replaceChildren(new Option("এই ধরনের প্যাকেজ নেই",""));
+}
+async function submitPromotedAdRequest(){
+ const msg=document.getElementById("promoteAdMessage"),type=document.getElementById("promoteAdType").value,pid=document.getElementById("promotePackage").value;
+ const pack=acbPromotePackages.find(p=>p.id===pid),title=document.getElementById("promoteTitle").value.trim(),phone=document.getElementById("promotePhone").value.trim(),reference=document.getElementById("promotePaymentReference").value.trim();
+ const image=document.getElementById("promoteImageUrl").value.trim(),target=document.getElementById("promoteTargetUrl").value.trim();
+ if(!pack||!title||!phone||!reference){msg.textContent="প্যাকেজ, শিরোনাম, মোবাইল ও Transaction ID পূরণ করুন।";return;}
+ if((image&&!/^https:\/\//i.test(image))||(target&&!/^https:\/\//i.test(target))){msg.textContent="ছবি ও লিংক অবশ্যই HTTPS হতে হবে।";return;}
+ const {data:{user},error:userError}=await db.auth.getUser();if(userError||!user){msg.textContent="আবার Login করুন।";return;}
+ const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",user.id).maybeSingle();
+ if(profileError||!profile||profile.archived_at||!["customer","seller","garage"].includes(profile.role)){msg.textContent="সক্রিয় Customer, Seller অথবা Garage অ্যাকাউন্ট প্রয়োজন।";return;}
+ msg.textContent="অনুরোধ জমা হচ্ছে...";
+ const payload={seller_user_id:user.id,ad_type:type,title,description:document.getElementById("promoteDescription").value.trim(),image_url:image||null,target_url:target||null,business_name:document.getElementById("promoteBusinessName").value.trim()||null,contact_phone:phone,package_id:pack.id,amount:pack.price,payment_method:document.getElementById("promotePaymentMethod").value,payment_reference:reference};
+ const {error}=await db.from("acb_paid_ad_requests").insert(payload);
+ if(error){msg.textContent="অনুরোধ জমা হয়নি: "+error.message;return;}
+ msg.textContent="পেমেন্ট তথ্য জমা হয়েছে। Admin যাচাই ও অনুমোদন করলে বিজ্ঞাপন উপরে দেখাবে।";
+}
+async function loadSponsoredAds(){
+ const section=document.getElementById("sponsoredAdsSection"),grid=document.getElementById("sponsoredAdsGrid");if(!section||!grid)return;
+ const {data,error}=await db.from("acb_public_sponsored_ads").select("id,ad_type,title,description,image_url,target_url,business_name,starts_at,expires_at").order("starts_at",{ascending:false});
+ if(error){console.warn("Sponsored ads unavailable:",error.message);section.hidden=true;return;}
+ grid.replaceChildren();
+ (data||[]).forEach(ad=>{
+  const card=document.createElement("article");card.className="acb-sponsored-card";
+  if(ad.image_url){const img=document.createElement("img");img.src=ad.image_url;img.alt=ad.title||"Sponsored";img.loading="lazy";img.onerror=()=>img.remove();card.appendChild(img);}
+  const body=document.createElement("div");body.className="acb-sponsored-body";
+  const tag=document.createElement("span");tag.className="acb-sponsored-label";tag.textContent="স্পনসরড • "+(ad.ad_type==="business"?"ব্যবসায়িক প্রচার":"FEATURED");
+  const title=document.createElement("h3");title.textContent=ad.title||ad.business_name||"বিজ্ঞাপন";
+  const desc=document.createElement("p");desc.textContent=ad.description||ad.business_name||"";
+  body.append(tag,title,desc);card.appendChild(body);
+  if(ad.target_url){card.style.cursor="pointer";card.addEventListener("click",()=>window.open(ad.target_url,"_blank","noopener,noreferrer"));}
+  grid.appendChild(card);
+ });
+ section.hidden=!(data&&data.length);
+}
+
 async function loadClassifiedAds(query=""){
+ loadSponsoredAds();
  const host=document.getElementById("classifiedAds");if(!host)return;
  const {data,error}=await db.rpc("public_list_classified_ads");
  if(error){host.textContent="বিজ্ঞাপন লোড হয়নি।";console.error(error);return;}
