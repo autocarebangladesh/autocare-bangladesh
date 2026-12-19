@@ -104,6 +104,20 @@ header p{color:#c6d9d9}
 @media(max-width:900px){.cc-actions{grid-template-columns:repeat(3,minmax(0,1fr))}.cc-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.wrap{padding:13px 11px 35px}.welcome{padding:17px}.cc-hero{padding:18px;border-radius:16px}.cc-hero h2{font-size:20px}.cc-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.cc-action{min-height:112px;padding:12px}.cc-lower{grid-template-columns:1fr}.cc-stat{padding:11px}.cc-stat b{font-size:22px}}
 
+
+/* Mobile usability: prevent focus zoom and keep dashboard controls within viewport */
+.cc-stat-action{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;appearance:none}
+.cc-stat-action:focus-visible{outline:3px solid #b99be9;outline-offset:3px}
+@media(max-width:620px){
+ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ input,select,textarea,button{font-size:16px;max-width:100%}
+ .panel input,.panel select,.panel textarea{width:100%;min-width:0}
+ .cc-stat-action{min-width:0;padding:11px}
+ .cc-stat-action span{line-height:1.4}
+ .cc-actions,.cc-stats,.cc-lower{min-width:0}
+ .cc-action{min-width:0;overflow-wrap:anywhere}
+ .table-scroll{max-width:100%;overflow-x:auto}
+}
 </style>
 </head>
 <body>
@@ -118,7 +132,7 @@ header p{color:#c6d9d9}
   <div><h2>আজকের ব্যবসা নিয়ন্ত্রণ করুন</h2><p>অর্ডার, অনুমোদন, ডেলিভারি ও হিসাব—সব জরুরি কাজ এক জায়গায়।</p></div>
   <div class="cc-stats">
    <div class="cc-stat"><b id="ccOrders">—</b><span>মোট অর্ডার</span></div>
-   <div class="cc-stat"><b id="ccApprovals">—</b><span>অপেক্ষমাণ বিজ্ঞাপন</span></div>
+   <button class="cc-stat cc-stat-action" type="button" onclick="loadModule('classified')" aria-label="অপেক্ষমাণ বিজ্ঞাপন খুলুন"><b id="ccApprovals">—</b><span>অপেক্ষমাণ বিজ্ঞাপন · খুলতে চাপ দিন</span></button>
    <div class="cc-stat"><b id="ccProducts">—</b><span>মোট পণ্য</span></div>
    <div class="cc-stat"><b id="ccSellers">—</b><span>Seller অ্যাকাউন্ট</span></div>
   </div>
