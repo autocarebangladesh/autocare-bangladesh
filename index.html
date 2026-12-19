@@ -424,7 +424,14 @@ footer{background:#30145f!important}
 .acb-quick-categories button .acb-garage-logo{display:flex;align-items:center;justify-content:center;width:58px;height:42px;line-height:1}
 .acb-quick-categories button .acb-garage-logo svg{display:block;width:58px;height:42px}
 @media(max-width:600px){.acb-quick-categories button .acb-garage-logo,.acb-quick-categories button .acb-garage-logo svg{width:48px;height:35px}}
-</style>
+
+/* Customer home banner and compact mobile navigation */
+.acb-customer-hero{max-width:1160px;margin:14px auto 16px;padding:27px 30px;min-height:205px;border-radius:20px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:space-between;gap:18px;background:linear-gradient(112deg,#241044 0%,#56309a 58%,#7950bb 100%);color:#fff;box-shadow:0 12px 30px #4c249826}
+.acb-customer-hero-copy{position:relative;z-index:1;max-width:680px}.acb-customer-kicker{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#e0d0ff}.acb-customer-hero h2{color:#fff;text-align:left;font-size:clamp(25px,4vw,38px);line-height:1.2;margin:9px 0}.acb-customer-hero h2 em{font-style:normal;color:#ffd66b}.acb-customer-hero p{color:#f0eaff;font-size:14px;line-height:1.6;margin:0 0 14px}.acb-customer-hero button{background:#ffd66b;color:#32165d;font-weight:800;padding:11px 18px}.acb-customer-hero button span{font-size:18px;margin-left:7px}.acb-customer-hero-art{font-size:76px;white-space:nowrap;opacity:.96;filter:drop-shadow(0 8px 8px #16082c55)}.acb-customer-hero-art span{display:block;font-size:58px;text-align:right;margin-top:-12px}
+.acb-customer-bottom-nav{display:none}
+@media(max-width:600px){.acb-customer-hero{margin:10px 10px 13px;padding:21px 17px;min-height:190px;border-radius:16px}.acb-customer-hero-copy{max-width:78%}.acb-customer-hero h2{font-size:24px}.acb-customer-hero p{font-size:12px}.acb-customer-hero-art{font-size:48px;position:absolute;right:13px;bottom:15px;opacity:.34}.acb-customer-hero-art span{font-size:38px}.acb-customer-bottom-nav{position:fixed;z-index:999;left:9px;right:9px;bottom:max(8px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:7px 5px;background:#fff;border:1px solid #e5daf5;border-radius:16px;box-shadow:0 5px 25px #24104430}.acb-customer-bottom-nav button{background:transparent;color:#6b5b82;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 1px;min-width:0;box-shadow:none}.acb-customer-bottom-nav button span{font-size:20px;line-height:1.15}.acb-customer-bottom-nav button b{font-size:10px;font-weight:700}.acb-customer-bottom-nav button:active{background:#f2eaff;color:#5b2ba7}body{padding-bottom:82px!important}}
+@media(min-width:601px){.acb-customer-hero{margin-left:18px;margin-right:18px}}
+\n</style>
 </head>
 <body>
 
@@ -444,7 +451,12 @@ footer{background:#30145f!important}
 <div class='acb-header-actions'><button id='guestLoginBtn' type='button' onclick='openLogin("customer")'>লগইন / প্রোফাইল</button><button id='installAppBtn' type='button' style='display:none;background:#16834a'>অ্যাপ ইনস্টল</button></div>
 </header>
 
-<div id="acbHeroSearchSlot" class="acb-hero-search-slot acb-home-search"></div>
+
+<section class="acb-customer-hero" aria-label="AutoCare Bangladesh পরিচিতি">
+ <div class="acb-customer-hero-copy"><span class="acb-customer-kicker">AUTOCARE BANGLADESH MARKETPLACE</span><h2>গাড়ি ও বাইকের সব প্রয়োজন <em>এক জায়গায়</em></h2><p>বিশ্বস্ত বিক্রেতার পণ্য খুঁজুন, অনলাইনে অর্ডার করুন এবং গ্যারেজ সার্ভিস বুক করুন।</p><button type="button" onclick="document.getElementById('publicProducts').scrollIntoView({behavior:'smooth',block:'start'})">পণ্য দেখুন <span>→</span></button></div>
+ <div class="acb-customer-hero-art" aria-hidden="true">🚘<span>🏍️</span></div>
+</section>
+\n<div id="acbHeroSearchSlot" class="acb-hero-search-slot acb-home-search"></div>
 <section class="acb-quick-categories" aria-label="প্রধান ক্যাটাগরি">
  <button type="button" data-category="বাইক পার্টস"><span>🏍️</span><b>বাইক পার্টস</b></button>
  <button type="button" data-category="গাড়ির পার্টস"><span>🚘</span><b>কার পার্টস</b></button>
@@ -697,7 +709,15 @@ footer{background:#30145f!important}
 <p id="garageMessage"></p>
 </div></div>
 
-<footer>
+
+<nav class="acb-customer-bottom-nav" aria-label="কাস্টমার নেভিগেশন">
+ <button type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})"><span>⌂</span><b>হোম</b></button>
+ <button type="button" onclick="document.getElementById('publicProducts').scrollIntoView({behavior:'smooth'})"><span>▦</span><b>পণ্য</b></button>
+ <button type="button" onclick="openAdForm()"><span>＋</span><b>বিজ্ঞাপন</b></button>
+ <button type="button" onclick="acbOpenPanel('cartPanel')"><span>🛒</span><b>কার্ট</b></button>
+ <button type="button" onclick="acbOpenPanel('accountMenu')"><span>♙</span><b>অ্যাকাউন্ট</b></button>
+</nav>
+\n<footer>
 AutoCare Bangladesh<br>
 সবার জন্য অটোমোটিভ মার্কেটপ্লেস
 </footer>
