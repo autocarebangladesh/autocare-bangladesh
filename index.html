@@ -1328,8 +1328,8 @@ function renderVehicleListings(){
   const title=document.createElement("h3");title.textContent=ad.name||"গাড়ি / বাইক";
   const price=document.createElement("p");price.className="product-price";price.textContent="৳ "+Number(ad.price||0).toLocaleString("en-BD");
   const meta=document.createElement("p");meta.textContent=[ad.condition_label,ad.district].filter(Boolean).join(" • ");
-  const call=document.createElement("a");call.href="tel:"+String(ad.contact_phone||"").replace(/[^+0-9]/g,"");call.textContent="বিক্রেতার সঙ্গে যোগাযোগ";call.style.cssText="display:block;text-align:center;background:#16834a;color:white;text-decoration:none;padding:10px;border-radius:8px;margin-top:8px";
-  info.append(title,price,meta,call);card.appendChild(info);host.appendChild(card);
+  const request=document.createElement("button");request.type="button";request.textContent="ওয়েবসাইটে অর্ডার সহায়তা নিন";request.style.cssText="display:block;width:100%;text-align:center;background:#16834a;color:white;border:0;padding:10px;border-radius:8px;margin-top:8px";request.onclick=()=>openClassifiedOrderRequest(ad);
+  info.append(title,price,meta,request);card.appendChild(info);host.appendChild(card);
  });
 }
 async function loadClassifiedAds(query=""){
@@ -1352,8 +1352,8 @@ function renderClassifiedAds(query=""){
   const price=document.createElement("p");price.className="product-price";price.textContent="৳ "+Number(ad.price||0).toLocaleString("en-BD");
   const meta=document.createElement("p");meta.textContent=[ad.category,ad.condition_label,ad.district].filter(Boolean).join(" • ");
   const desc=document.createElement("p");desc.textContent=ad.description||"";
-  const call=document.createElement("a");call.href="tel:"+ad.contact_phone;call.textContent="বিক্রেতাকে ফোন করুন";call.style.cssText="display:block;text-align:center;background:#16834a;color:white;text-decoration:none;padding:11px;border-radius:7px;margin-top:8px";
-  info.append(title,price,meta,desc,call);card.appendChild(info);host.appendChild(card);
+  const request=document.createElement("button");request.type="button";request.textContent="ওয়েবসাইটে অর্ডার সহায়তা নিন";request.style.cssText="display:block;width:100%;text-align:center;background:#16834a;color:white;border:0;padding:11px;border-radius:7px;margin-top:8px";request.onclick=()=>openClassifiedOrderRequest(ad);
+  info.append(title,price,meta,desc,request);card.appendChild(info);host.appendChild(card);
  });
 }
 async function submitClassifiedAd(){
@@ -1378,7 +1378,7 @@ async function submitClassifiedAd(){
  if(!vals.name||!vals.category||!Number.isFinite(vals.price)||vals.price<0||!vals.district||!vals.phone||!vals.description){msg.textContent="সব তথ্য পূরণ করুন।";return;}
  if(file&&(!file.type.startsWith("image/")||file.size>5*1024*1024)){msg.textContent="ছবি JPG/PNG/WebP হতে হবে এবং ৫ MB-এর মধ্যে হতে হবে।";return;}
  const {data:{user},error:userError}=await db.auth.getUser();
- if(userError||!user){msg.textContent="আগে Seller অথবা Garage Login করুন।";return;}
+ if(userError||!user){msg.textContent="আগে Customer, Seller অথবা Garage Login করুন।";return;}
  const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",user.id).maybeSingle();
  if(profileError||!profile||profile.archived_at||!["customer","seller","garage"].includes(profile.role)){msg.textContent="বিজ্ঞাপন দিতে সক্রিয় Customer, Seller অথবা Garage অ্যাকাউন্ট প্রয়োজন।";return;}
  msg.textContent="বিজ্ঞাপন জমা হচ্ছে...";
@@ -1397,13 +1397,24 @@ async function submitClassifiedAd(){
  await loadClassifiedAds(document.getElementById("search").value);
  await loadMyClassifiedAds();
 }
+function openClassifiedOrderRequest(ad){
+ const {data:{user}}=db.auth.getUser().then?{data:{user:null}}:{data:{user:null}};
+ const category=document.getElementById("supportCategory");
+ const subject=document.getElementById("supportSubject");
+ const message=document.getElementById("supportMessage");
+ if(!category||!subject||!message){alert("অর্ডার সহায়তা ফর্ম পাওয়া যায়নি।");return;}
+ category.value="order";
+ subject.value=("বিজ্ঞাপন অর্ডার সহায়তা: "+(ad.name||"বিজ্ঞাপন")).slice(0,160);
+ message.value="আমি এই বিজ্ঞাপনটির বিষয়ে AutoCare Bangladesh-এর মাধ্যমে অর্ডার সহায়তা চাই।\\nবিজ্ঞাপন ID: "+(ad.id||"")+"\\nনাম: "+(ad.name||"")+"\\nদাম: ৳"+Number(ad.price||0).toLocaleString("bn-BD")+"\\nএলাকা: "+(ad.district||"")+"\\nধরন: "+(ad.listing_type||"");
+ openSupportForm();
+}
 async function loadMyClassifiedAds(){
  const host=document.getElementById("myClassifiedAds");
  host.textContent="আপনার বিজ্ঞাপন আনা হচ্ছে...";
  const {data:{user},error:userError}=await db.auth.getUser();
  if(userError||!user){host.textContent="আগে Login করুন।";return;}
  const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",user.id).maybeSingle();
- if(profileError||!profile||profile.archived_at||!["seller","garage"].includes(profile.role)){host.textContent="সক্রিয় Customer, Seller অথবা Garage অ্যাকাউন্ট প্রয়োজন।";return;}
+ if(profileError||!profile||profile.archived_at||!["customer","seller","garage"].includes(profile.role)){host.textContent="সক্রিয় Customer, Seller অথবা Garage অ্যাকাউন্ট প্রয়োজন।";return;}
  const {data,error}=await db.rpc("acb_list_my_classified_ads");
  if(error){host.textContent="বিজ্ঞাপন আনা যায়নি: "+error.message;return;}
  host.replaceChildren();
@@ -1414,8 +1425,8 @@ async function loadMyClassifiedAds(){
   const detail=document.createElement("p");detail.textContent="ক্যাটাগরি: "+ad.category+" | এলাকা: "+ad.district+" | ধরন: "+ad.listing_type;
   const status=document.createElement("p");status.textContent=ad.active?"প্রকাশিত":"অনুমোদনের অপেক্ষায়";
   card.append(title,detail,status);
-  const btn=document.createElement("button");btn.textContent="বিজ্ঞাপন প্রত্যাহার";btn.style.background="#a33";
-  btn.onclick=async()=>{if(!confirm("এই বিজ্ঞাপনটি প্রত্যাহার করবেন?"))return;btn.disabled=true;const x=await db.rpc("acb_withdraw_my_classified_ad",{p_id:ad.id});if(x.error){alert("প্রত্যাহার হয়নি: "+x.error.message);btn.disabled=false;}else loadMyClassifiedAds();};
+  const btn=document.createElement("button");btn.textContent="বিজ্ঞাপন মুছুন";btn.style.background="#a33";
+  btn.onclick=async()=>{if(!confirm("আপনার বিজ্ঞাপনটি তালিকা থেকে মুছে ফেলবেন?"))return;btn.disabled=true;const x=await db.rpc("acb_withdraw_my_classified_ad",{p_id:ad.id});if(x.error){alert("প্রত্যাহার হয়নি: "+x.error.message);btn.disabled=false;}else loadMyClassifiedAds();};
   card.appendChild(btn);host.appendChild(card);
  });
 }
