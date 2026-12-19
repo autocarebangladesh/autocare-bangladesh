@@ -768,7 +768,7 @@ footer{background:#102b46!important;color:#dce6f2!important;padding:28px 16px!im
 <div class="modal" id="sellerProductModal"><div class="modal-box" style="max-height:90vh;overflow:auto">
 <h2>নতুন পণ্য জমা দিন</h2>
 <p style="font-size:13px;color:#555">শুধু অনুমোদিত Seller জমা দিতে পারবেন। Admin অনুমোদনের পর পণ্য প্রকাশ হবে।</p>
-<input id="sellerProductName" placeholder="পণ্যের নাম">
+<input id="sellerProductName" placeholder="পণ্যের নাম লিখুন — যেমন Mobil 20W-50 / Brake Pad" oninput="autoDetectSellerProductCategory()" style="width:100%;padding:13px;margin:8px 0;border:1px solid #bbb;border-radius:9px"><small id="sellerAutoCategoryMessage" style="display:block;color:#287447;margin:-2px 0 8px">পণ্যের নাম দেখে ক্যাটাগরি স্বয়ংক্রিয়ভাবে নির্বাচন করার চেষ্টা করবে।</small>
 <label style="display:block;font-weight:700;margin-top:8px">পণ্যের প্রধান ক্যাটাগরি<select id="sellerProductCategory" onchange="updateSellerProductOptions()" required style="width:100%;padding:13px;margin:8px 0;border:1px solid #cfc2e5;border-radius:9px;background:#fff;font-size:15px"><option value="">প্রধান ক্যাটাগরি নির্বাচন করুন</option><option value="Bike Parts">🏍️ বাইক পার্টস</option><option value="Car Parts">🚗 গাড়ির পার্টস</option><option value="Engine Oil">🛢️ ইঞ্জিন অয়েল ও লুব্রিকেন্ট</option><option value="Tyre">🛞 টায়ার ও ব্যাটারি</option><option value="Other">🧰 টুলস, এক্সেসরিজ ও অন্যান্য পণ্য</option></select></label>
 <label>ব্র্যান্ড<select id="sellerProductBrand" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><option value="">ব্র্যান্ড নির্বাচন করুন</option></select></label>
 <label style="display:block;font-weight:700">পণ্যের সাব-ক্যাটাগরি<input id="sellerProductSubcategory" placeholder="ক্যাটাগরি বেছে নিলে উদাহরণ দেখাবে" list="acbSellerSubcategories" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><small id="sellerSubcategoryHint" style="display:block;color:#716482;font-weight:400;margin:-3px 0 8px">পণ্যের ধরন নির্বাচন করুন বা লিখুন।</small></label>
@@ -1105,6 +1105,23 @@ async function openGarageBooking(){
  if(error){msg.textContent="গ্যারেজ লোড হয়নি: "+error.message;return;}
  (data||[]).forEach(g=>sel.add(new Option(g.garage_name+" — "+[g.district,g.address].filter(Boolean).join(", "),g.id)));
  if(!data||!data.length)msg.textContent="এখনো কোনো অনুমোদিত গ্যারেজ নেই।";
+}
+function autoDetectSellerProductCategory(){
+ const input=document.getElementById("sellerProductName"),sel=document.getElementById("sellerProductCategory"),note=document.getElementById("sellerAutoCategoryMessage");
+ if(!input||!sel)return;
+ const n=input.value.toLowerCase().replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d));
+ const rules=[
+  ["Engine Oil",/(engine\s*oil|ইঞ্জিন\s*অয়েল|lubricant|লুব্রিকেন্ট|lubtech|nitssoil|mobil|castrol|shell\s*helix|10w[- ]?40|20w[- ]?50|5w[- ]?30|0w[- ]?20|15w[- ]?40|gear\s*oil|গিয়ার\s*অয়েল|brake\s*fluid|ব্রেক\s*ফ্লুইড|coolant|কুল্যান্ট|grease|গ্রিজ|atf)/],
+  ["Tyre",/(tyre|tire|টায়ার|টিউব|tube|battery|ব্যাটারি)/],
+  ["Bike Parts",/(bike|motorcycle|মোটরসাইকেল|বাইক|chain\s*sprocket|চেইন|clutch\s*plate|ক্লাচ|bike\s*brake|ব্রেক\s*প্যাড|spark\s*plug|স্পার্ক\s*প্লাগ|helmet|হেলমেট)/],
+  ["Car Parts",/(car\s*part|গাড়ির\s*পার্টস|গাড়ি|air\s*filter|এয়ার\s*ফিল্টার|oil\s*filter|অয়েল\s*ফিল্টার|cabin\s*filter|কেবিন\s*ফিল্টার|suspension|সাসপেনশন|wiper|ওয়াইপার|radiator|রেডিয়েটর)/],
+  ["Other",/(tool|টুলস|accessor|এক্সেসরিজ|cleaner|ক্লিনার|polish|পলিশ)/]
+ ];
+ const match=rules.find(([cat,re])=>re.test(n));
+ if(match){
+  if(sel.value!==match[0]){sel.value=match[0];updateSellerProductOptions();}
+  if(note)note.textContent="✓ পণ্যের নাম দেখে ক্যাটাগরি নির্বাচন হয়েছে: "+({ "Engine Oil":"ইঞ্জিন অয়েল ও লুব্রিকেন্ট","Bike Parts":"বাইক পার্টস","Car Parts":"গাড়ির পার্টস","Tyre":"টায়ার ও ব্যাটারি","Other":"টুলস ও অন্যান্য পণ্য"}[match[0]])+"। চাইলে নিজে পরিবর্তন করতে পারবেন।";
+ }else if(note)note.textContent="ক্যাটাগরি এখনো শনাক্ত হয়নি—পণ্যের নাম আরেকটু বিস্তারিত লিখুন অথবা নিচ থেকে ক্যাটাগরি বেছে নিন।";
 }
 function updateSellerProductOptions(){
  const cat=document.getElementById("sellerProductCategory").value;
