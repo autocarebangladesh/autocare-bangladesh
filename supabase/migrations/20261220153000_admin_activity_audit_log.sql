@@ -102,7 +102,8 @@ declare
     'acb_commission_payment_requests','acb_order_commissions','acb_payments',
     'acb_delivery_jobs','acb_support_tickets','acb_reviews','acb_staff_permissions',
     'acb_paid_ad_requests','acb_garage_bookings','acb_garage_applications',
-    'acb_app_settings','sellers','garages','profiles','site_assets'
+    'acb_app_settings','acb_seller_commission_accounts','acb_product_suggestions',
+    'sellers','garages','profiles','site_assets'
   ];
 begin
   foreach v_table in array v_tables loop
