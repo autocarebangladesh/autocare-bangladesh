@@ -1329,6 +1329,52 @@ async function loadSellerWorkspace(){
   detail.textContent="মোট অর্ডার: "+s.order_count+" | মোট বিক্রি: ৳"+Number(s.total_sales).toLocaleString("en-BD")+" | Delivered: ৳"+Number(s.delivered_sales).toLocaleString("en-BD")+" | চলমান: ৳"+Number(s.pending_sales).toLocaleString("en-BD")+" | বকেয়া কমিশন: ৳"+Number(s.pending_commission).toLocaleString("en-BD")+" | পরিশোধিত কমিশন: ৳"+Number(s.paid_commission).toLocaleString("en-BD");
   box.appendChild(detail);host.appendChild(box);
  }
+ // Seller commission payment request: only bKash and Nagad.
+ const commissionPanel=document.createElement("section");
+ commissionPanel.style.cssText="background:#fff;border:1px solid #ded3ef;border-radius:12px;padding:14px;margin:12px 0 18px";
+ const commissionHeading=document.createElement("h3");commissionHeading.textContent="💰 কমিশন পরিশোধ";
+ const commissionHelp=document.createElement("p");commissionHelp.textContent="Delivered অর্ডারের বকেয়া কমিশন নির্বাচন করে বিকাশ বা নগদে পাঠান। পেমেন্টের পর নিজের নম্বর ও Transaction ID জমা দিন। Admin যাচাই না করা পর্যন্ত বকেয়া Paid হবে না।";
+ commissionPanel.append(commissionHeading,commissionHelp);
+ const commissionResult=await db.rpc("seller_list_my_commissions");
+ if(commissionResult.error){
+  const err=document.createElement("p");err.textContent="কমিশনের তালিকা আনা যায়নি: "+commissionResult.error.message;commissionPanel.appendChild(err);
+ }else{
+  const pendingCommissions=(commissionResult.data||[]).filter(c=>c.status==="pending");
+  const commissionChoices=document.createElement("div");commissionChoices.style.cssText="display:grid;gap:8px;margin:10px 0";
+  let selectedTotal=0;
+  const totalLabel=document.createElement("b");totalLabel.textContent="নির্বাচিত কমিশন: ৳0.00";
+  pendingCommissions.forEach(c=>{
+   const label=document.createElement("label");label.style.cssText="display:flex;gap:9px;align-items:center;padding:9px;border:1px solid #e5def0;border-radius:8px";
+   const check=document.createElement("input");check.type="checkbox";check.value=c.id;check.style.cssText="width:18px;height:18px;margin:0";check.dataset.amount=String(c.commission_amount);
+   const text=document.createElement("span");text.textContent="অর্ডার "+String(c.order_id).slice(0,8)+" — ৳"+Number(c.commission_amount||0).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2})+" (Due: "+(c.due_at?new Date(c.due_at).toLocaleDateString("bn-BD"):"—")+")";
+   check.addEventListener("change",()=>{selectedTotal=[...commissionChoices.querySelectorAll('input[type="checkbox"]:checked')].reduce((sum,x)=>sum+Number(x.dataset.amount||0),0);totalLabel.textContent="নির্বাচিত কমিশন: ৳"+selectedTotal.toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2});});
+   label.append(check,text);commissionChoices.appendChild(label);
+  });
+  if(!pendingCommissions.length){const empty=document.createElement("p");empty.textContent="এখন কোনো বকেয়া কমিশন নেই।";commissionPanel.appendChild(empty);}
+  else{
+   const methodLabel=document.createElement("label");methodLabel.textContent="পেমেন্ট মাধ্যম";
+   const method=document.createElement("select");method.style.cssText="display:block;width:100%;padding:12px;border:1px solid #cbd5df;border-radius:8px;margin:6px 0 10px";method.innerHTML='<option value="bKash">বিকাশ</option><option value="Nagad">নগদ</option>';
+   const phone=document.createElement("input");phone.type="tel";phone.inputMode="numeric";phone.placeholder="যে নম্বর থেকে টাকা পাঠিয়েছেন";phone.style.width="100%";
+   const txn=document.createElement("input");txn.type="text";txn.placeholder="Transaction ID (TrxID)";txn.style.width="100%";
+   const submit=document.createElement("button");submit.type="button";submit.textContent="কমিশন পেমেন্ট জমা দিন";submit.style.cssText="width:100%;margin-top:8px;background:#6d35c8";
+   submit.onclick=async()=>{
+    const ids=[...commissionChoices.querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);
+    const sender=phone.value.trim(),reference=txn.value.trim();
+    if(!ids.length){alert("কমিশনের বকেয়া নির্বাচন করুন।");return;}
+    if(!/^01[3-9]\d{8}$/.test(sender)){alert("সঠিক ১১ সংখ্যার বাংলাদেশি মোবাইল নম্বর লিখুন।");return;}
+    if(reference.length<6||reference.length>100){alert("সঠিক Transaction ID লিখুন।");return;}
+    if(!confirm("৳"+selectedTotal.toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2})+" কমিশন "+(method.value==="bKash"?"বিকাশ":"নগদ")+" দিয়ে পাঠিয়েছেন এবং তথ্য জমা দেবেন?"))return;
+    submit.disabled=true;submit.textContent="জমা হচ্ছে...";
+    const saved=await db.rpc("seller_request_commission_payment",{p_commission_ids:ids,p_method:method.value,p_reference:"Sender: "+sender+" | TrxID: "+reference});
+    if(saved.error){alert("পেমেন্ট অনুরোধ জমা হয়নি: "+saved.error.message);submit.disabled=false;submit.textContent="কমিশন পেমেন্ট জমা দিন";return;}
+    alert("পেমেন্ট অনুরোধ জমা হয়েছে। Admin যাচাই না করা পর্যন্ত কমিশন বকেয়া থাকবে।");
+    loadSellerWorkspace();
+   };
+   commissionPanel.append(commissionChoices,totalLabel,methodLabel,method,phone,txn,submit);
+  }
+  const requestHistory=document.createElement("p");requestHistory.style.cssText="font-size:12px;color:#756d86;margin:10px 0 0";requestHistory.textContent="পেমেন্ট অনুরোধ Admin যাচাই করার পরই কমিশন Paid হবে। একই বকেয়া কমিশনের জন্য একাধিক অনুরোধ গ্রহণ করা হবে না.";commissionPanel.appendChild(requestHistory);
+ }
+ host.appendChild(commissionPanel);
  const productTitle=document.createElement("h3");productTitle.id="sellerProductsSection";productTitle.textContent="আমার পণ্য";
  host.appendChild(productTitle);
  if(!productsResult.data||!productsResult.data.length){
