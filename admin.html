@@ -124,7 +124,7 @@ header p{color:#c6d9d9}
 </head>
 <body>
 <header><div><h1>AutoCare Bangladesh</h1><p>Super Admin Dashboard</p></div><div class="header-menu"><button type="button" aria-label="Admin menu" onclick="toggleHeaderMenu()">⋮</button><div id="headerMenu" class="header-menu-list">
-<button onclick="headerGo('dashboard')">🏠 Admin Dashboard</button><button onclick="loadProfile();toggleHeaderMenu()">👤 Profile</button><button onclick="loadCustomers();toggleHeaderMenu()">👥 Customer</button><button onclick="loadSellers();toggleHeaderMenu()">🏪 Seller</button><button onclick="loadModule('garage');toggleHeaderMenu()">🔧 Garage</button><button onclick="loadModule('garage_bookings');toggleHeaderMenu()">📅 Garage Bookings</button><button onclick="loadModule('classified');toggleHeaderMenu()">📢 Classified Ads</button><button onclick="loadModule('reviews');toggleHeaderMenu()">⭐ Product Reviews</button><button onclick="loadModule('support');toggleHeaderMenu()">🎧 Customer Support</button><button onclick="loadModule('products');toggleHeaderMenu()">📦 Products</button><button onclick="loadModule('orders');toggleHeaderMenu()">🧾 Orders</button><button onclick="loadModule('payments');toggleHeaderMenu()">💳 Payments</button><button onclick="loadModule('delivery');toggleHeaderMenu()">🚚 Delivery</button><button onclick="loadModule('commission');toggleHeaderMenu()">💰 Commission</button><button onclick="loadModule('staff');toggleHeaderMenu()">🛡️ Staff Admin</button><button onclick="loadAdminReports();toggleHeaderMenu()">📊 Reports</button><button onclick="openArchiveManager();toggleHeaderMenu()">🗂️ Archive / Restore</button><button onclick="loadWebsiteImages();toggleHeaderMenu()">🖼️ Website Design & Images</button><button class="menu-logout" onclick="logout()">↪ Logout</button>
+<button onclick="headerGo('dashboard')">🏠 Admin Dashboard</button><button onclick="loadProfile();toggleHeaderMenu()">👤 Profile</button><button onclick="loadCustomers();toggleHeaderMenu()">👥 Customer</button><button onclick="loadSellers();toggleHeaderMenu()">🏪 Seller</button><button onclick="loadModule('garage');toggleHeaderMenu()">🔧 Garage</button><button onclick="loadModule('garage_bookings');toggleHeaderMenu()">📅 Garage Bookings</button><button onclick="loadModule('classified');toggleHeaderMenu()">📢 Classified Ads</button><button onclick="loadModule('reviews');toggleHeaderMenu()">⭐ Product Reviews</button><button onclick="loadModule('support');toggleHeaderMenu()">🎧 Customer Support</button><button onclick="loadModule('products');toggleHeaderMenu()">📦 Products</button><button onclick="loadModule('orders');toggleHeaderMenu()">🧾 Orders</button><button onclick="loadModule('payments');toggleHeaderMenu()">💳 Payments</button><button onclick="loadModule('delivery');toggleHeaderMenu()">🚚 Delivery</button><button onclick="loadModule('commission');toggleHeaderMenu()">💰 Commission Rules</button><button onclick="loadModule('commission_earnings');toggleHeaderMenu()">📊 Commission Earnings</button><button onclick="loadModule('commission_payments');toggleHeaderMenu()">💸 Seller Payment Requests</button><button onclick="loadModule('staff');toggleHeaderMenu()">🛡️ Staff Admin</button><button onclick="loadAdminReports();toggleHeaderMenu()">📊 Reports</button><button onclick="openArchiveManager();toggleHeaderMenu()">🗂️ Archive / Restore</button><button onclick="loadWebsiteImages();toggleHeaderMenu()">🖼️ Website Design & Images</button><button class="menu-logout" onclick="logout()">↪ Logout</button>
 </div></div></header>
 <main class="wrap">
 <section class="welcome"><h2 style="margin:0 0 7px">স্বাগতম, Super Admin</h2><div id="identity">আপনার অ্যাকাউন্ট যাচাই করা হচ্ছে...</div><div id="message"></div></section>
@@ -136,7 +136,7 @@ header p{color:#c6d9d9}
    <div class="cc-stat"><b id="ccOrders">—</b><span>মোট অর্ডার</span></div>
    <button class="cc-stat cc-stat-action" type="button" onclick="loadModule('classified')" aria-label="অপেক্ষমাণ বিজ্ঞাপন খুলুন"><b id="ccApprovals">—</b><span>অপেক্ষমাণ বিজ্ঞাপন · খুলতে চাপ দিন</span></button>
    <div class="cc-stat"><b id="ccProducts">—</b><span>মোট পণ্য</span></div>
-   <div class="cc-stat"><b id="ccSellers">—</b><span>Seller অ্যাকাউন্ট</span></div>
+   <div class="cc-stat"><b id="ccSellers">—</b><span>সক্রিয় Seller / মোট</span></div>
   </div>
  </div>
  <div id="ccHealth" role="status" style="background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;border-radius:10px;padding:10px 12px;font-size:12px;display:none"></div>
@@ -236,6 +236,15 @@ async function loadControlSummary(){
   try{const {data,error}=await db.rpc(rpc);if(error)throw error;
    let rows=Array.isArray(data)?data:[];
    if(id==="ccApprovals")rows=rows.filter(x=>!x.status||x.status==="pending");
+   if(id==="ccSellers"){
+    const archive=await db.rpc("admin_list_archive_records",{p_entity:"sellers",p_include_archived:true});
+    if(archive.error)throw archive.error;
+    const archivedIds=new Set((archive.data||[]).filter(x=>x.archived_at).map(x=>String(x.record_id)));
+    const active=rows.filter(x=>!archivedIds.has(String(x.id))).length;
+    el.textContent=active+" / "+rows.length;
+    el.title="সক্রিয় Seller: "+active+"; মোট রেকর্ড: "+rows.length;
+    return;
+   }
    el.textContent=String(rows.length);
   }catch(err){el.textContent="!";el.title=err.message||"তথ্য লোড হয়নি";errors.push(rpc+": "+(err.message||"লোড হয়নি"));}
  }));
@@ -265,6 +274,7 @@ const MODULES={
  delivery:{title:"Delivery",rpc:"admin_list_delivery_jobs",cols:["id","order_id","delivery_method","status","tracking_note"]},
  commission:{title:"Commission Rules",rpc:"admin_list_commission_rules",cols:["role","rate_percent","active","archived_at"]},
  commission_earnings:{title:"Commission Earnings",rpc:"admin_list_order_commissions",cols:["order_id","seller_user_id","gross_amount","rate_percent","commission_amount","status","created_at"]},
+ commission_payments:{title:"Commission Payment Requests",rpc:"admin_list_commission_payment_requests",cols:["seller_user_id","amount","method","reference","status","admin_note","created_at"]},
  staff:{title:"Staff Admin Permissions",rpc:"admin_list_staff_permissions",cols:["user_id","can_manage_products","can_manage_orders","can_manage_delivery","can_manage_payments","active","archived_at"]}
 };
 async function loadModule(key){
@@ -337,7 +347,7 @@ async function loadModule(key){
   return;
  }
  if(key==="products") result.innerHTML='<form id="productForm" style="display:grid;gap:10px;margin-bottom:18px"><b>নতুন পণ্য যোগ করুন</b><label>পণ্যের নাম<input name="name" maxlength="180" placeholder="নিজে পণ্যের নাম লিখুন" required></label><label>ক্যাটাগরি<input name="category" list="productCategoryOptions" maxlength="100" placeholder="ক্যাটাগরি লিখুন বা নির্বাচন করুন" required><datalist id="productCategoryOptions"><option value="বাইক পার্টস"><option value="গাড়ির পার্টস"><option value="ইঞ্জিন অয়েল"><option value="টায়ার ও ব্যাটারি"><option value="গ্যারেজ সার্ভিস"><option value="গাড়ি ও বাইক"><option value="টুলস ও এক্সেসরিজ"><option value="কার ওয়াশ"></datalist></label><label>ব্র্যান্ড<input name="brand" maxlength="120" placeholder="যেমন Mobil, Total, Shell, Caltex"></label><label>সাব-ক্যাটাগরি<input name="subcategory" maxlength="120" placeholder="যেমন Filter, Brake Pad, Engine Oil"></label><label>গাড়ি/বাইকের ব্র্যান্ড<input name="vehicle_brand" maxlength="120" placeholder="যেমন Toyota, Honda, Yamaha"></label><label>গাড়ি/বাইকের মডেল<input name="vehicle_model" maxlength="120" placeholder="যেমন Axio, Corolla, FZ"></label><label>Oil Grade<input name="oil_grade" maxlength="60" placeholder="যেমন 20W-50, 10W-40"></label><label>Pack Size<input name="pack_size" maxlength="60" placeholder="যেমন 1L, 4L, 5L"></label><label>দাম (৳)<input name="price" type="number" min="0" step="0.01" placeholder="পণ্যের দাম" required></label><label>স্টক<input name="stock" type="number" min="0" step="1" placeholder="কতটি আছে" required></label><label>পণ্যের বিবরণ<textarea name="description" rows="3" maxlength="5000" placeholder="পণ্যের বিস্তারিত লিখুন"></textarea></label><label>জেলা<input name="district" maxlength="100" placeholder="যেমন ঢাকা"></label><label>যোগাযোগ নম্বর<input name="phone" type="tel" maxlength="30" placeholder="মোবাইল নম্বর"></label><label>পণ্যের অবস্থা<select name="condition_label"><option value="নতুন">নতুন</option><option value="ব্যবহৃত">ব্যবহৃত</option></select></label><label>পণ্যের ছবি (JPG, PNG বা WebP)<input id="productImage" name="image" type="file" accept="image/jpeg,image/png,image/webp"></label><img id="productImagePreview" alt="ছবির প্রিভিউ" style="display:none;max-width:150px;max-height:150px;object-fit:contain;border:1px solid #ddd;border-radius:8px"><button id="addProductButton">পণ্য যোগ করুন</button></form><div id="moduleRows">তথ্য আনা হচ্ছে...</div>';
- else if(key==="commission") result.innerHTML='<div style="background:#f4efff;border:1px solid #d9c9f4;border-radius:10px;padding:12px;margin:0 0 14px;line-height:1.65"><b>কমিশন হিসাবের নিয়ম</b><ul style="margin:7px 0 0;padding-left:20px"><li>শুধু পণ্যের মূল্য (Order Items-এর line total) থেকে কমিশন হবে।</li><li>ডেলিভারি চার্জ কমিশনের হিসাবে ধরা হবে না।</li><li>Admin অর্ডারকে “delivered” করলে কমিশন তৈরি হবে; বাতিল অর্ডারে হবে না।</li><li>একই অর্ডার ও বিক্রেতার জন্য কমিশন দ্বিতীয়বার তৈরি হবে না।</li><li>রিটার্ন/রিফান্ডের স্বয়ংক্রিয় সমন্বয় এখনো চালু নয়—এ ধরনের ঘটনা হলে Admin-কে হিসাব যাচাই করতে হবে।</li></ul></div><form id="commissionForm" style="display:grid;gap:8px;margin-bottom:16px"><b>কমিশন সেট করুন</b><label for="commissionRole">যার ওপর কমিশন প্রযোজ্য</label><select id="commissionRole" name="role" required><option value="seller">Seller — বিক্রেতা</option></select><small style="color:#667085">Seller-এর পণ্যের মূল্য থেকে কমিশন হিসাব হবে; ডেলিভারি চার্জ বাদ থাকবে।</small><label for="commissionRate">কমিশন হার (%)</label><input id="commissionRate" name="rate" type="number" min="0" max="100" step="0.01" placeholder="যেমন 10" required><label><input name="active" type="checkbox" checked> চালু</label><button type="submit">সংরক্ষণ</button></form><div id="moduleRows">তথ্য আনা হচ্ছে...</div>';
+ else if(key==="commission") result.innerHTML='<div style="background:#f4efff;border:1px solid #d9c9f4;border-radius:10px;padding:12px;margin:0 0 14px;line-height:1.65"><b>কমিশন হিসাবের নিয়ম</b><ul style="margin:7px 0 0;padding-left:20px"><li>শুধু পণ্যের মূল্য (Order Items-এর line total) থেকে কমিশন হবে।</li><li>ডেলিভারি চার্জ কমিশনের হিসাবে ধরা হবে না।</li><li>Admin অর্ডারকে “delivered” করলে কমিশন তৈরি হবে; বাতিল অর্ডারে হবে না।</li><li>একই অর্ডার ও বিক্রেতার জন্য কমিশন দ্বিতীয়বার তৈরি হবে না।</li><li>পুরনো কমিশনে আগের হার সংরক্ষিত থাকে; নতুন হার শুধু পরবর্তী কমিশনে প্রযোজ্য।</li><li>রিটার্ন/রিফান্ডের স্বয়ংক্রিয় সমন্বয় এখনো চালু নয়—এ ধরনের ঘটনা হলে Admin-কে হিসাব যাচাই করতে হবে।</li></ul></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><button type="button" onclick="loadModule(\'commission_earnings\')">কমিশন হিসাব দেখুন</button><button type="button" style="background:#28605c" onclick="loadModule(\'commission_payments\')">Seller-এর পরিশোধ অনুরোধ</button></div><form id="commissionForm" style="display:grid;gap:8px;margin-bottom:16px"><b>কমিশন সেট করুন</b><label for="commissionRole">যার ওপর কমিশন প্রযোজ্য</label><select id="commissionRole" name="role" required><option value="seller">Seller — বিক্রেতা</option></select><small style="color:#667085">Seller-এর পণ্যের মূল্য থেকে কমিশন হিসাব হবে; ডেলিভারি চার্জ বাদ থাকবে।</small><label for="commissionRate">কমিশন হার (%)</label><input id="commissionRate" name="rate" type="number" min="0" max="100" step="0.01" placeholder="যেমন 10" required><label><input name="active" type="checkbox" checked> চালু</label><button type="submit">সংরক্ষণ</button></form><div id="moduleRows">তথ্য আনা হচ্ছে...</div>';
  else if(key==="staff") result.innerHTML='<p><b>নতুন Staff Admin:</b> আগে Customer হিসেবে অ্যাকাউন্ট খুলতে হবে। তারপর তার User ID দিয়ে Staff Admin করুন। Seller, Garage বা Super Admin role পরিবর্তন করা হবে না।</p><form id="promoteStaffForm" style="display:grid;gap:8px;margin-bottom:16px"><input name="uid" placeholder="নতুন Staff-এর Customer User ID" required><button type="submit">Customer-কে Staff Admin করুন</button></form><hr><p>Staff Admin-এর সীমিত অনুমতি নির্ধারণ করুন:</p><form id="staffForm" style="display:grid;gap:8px;margin-bottom:16px"><input name="uid" placeholder="Staff User UUID" required><label><input name="products" type="checkbox"> পণ্য পরিচালনা</label><label><input name="orders" type="checkbox"> অর্ডার পরিচালনা</label><label><input name="delivery" type="checkbox"> ডেলিভারি পরিচালনা</label><label><input name="payments" type="checkbox"> Payment যাচাই</label><label><input name="active" type="checkbox" checked> Staff সক্রিয়</label><button>অনুমতি সংরক্ষণ</button></form><div id="moduleRows">তথ্য আনা হচ্ছে...</div>';
  else result.innerHTML='<div id="moduleRows">তথ্য আনা হচ্ছে...</div>';
  if(key==="products"){
@@ -377,6 +387,12 @@ async function loadModule(key){
  const {data,error}=await db.rpc(cfg.rpc);
  if(error){rows.textContent="তথ্য আনা যায়নি: "+error.message;return;}
  let visibleData=Array.isArray(data)?data:[];
+ if(key==="commission"){
+  const current=visibleData.find(x=>x.role==="seller"&&x.active&&!x.archived_at)||visibleData.find(x=>x.role==="seller");
+  const rate=document.getElementById("commissionRate"),active=document.querySelector("#commissionForm input[name=active]");
+  if(current&&rate)rate.value=Number(current.rate_percent);
+  if(current&&active)active.checked=!!current.active;
+ }
  if(key==="products"){
   const {data:sellers,error:sellerError}=await db.rpc("admin_list_sellers");
   const sellerByUserId=new Map((sellerError?[]:(sellers||[])).map(seller=>[String(seller.user_id),seller]));
@@ -434,6 +450,12 @@ async function loadModule(key){
    more.append(summary,dl);tr.appendChild(more);
   }else{
    cfg.cols.forEach(c=>{const td=document.createElement("td");if((key==="classified")&&c==="image_url"&&row[c]){const img=document.createElement("img");img.src=row[c];img.alt=row.name||"Product";img.style.cssText="width:96px;height:96px;object-fit:contain;object-position:center;background:#f3f6fa;border:1px solid #e2e8f0;border-radius:8px;padding:4px";img.loading="lazy";td.appendChild(img);}else{td.textContent=row[c]===null||row[c]===undefined?"":String(row[c]);}tr.appendChild(td);});
+  }
+  if(key==="commission_payments"&&row.status==="pending"){
+   [["verified","পেমেন্ট যাচাই করে Paid করুন"],["rejected","Reject করুন"]].forEach(([decision,label])=>{
+    const b=document.createElement("button");b.textContent=label;b.style.margin="2px";b.style.background=decision==="verified"?"#16834a":"#b42318";
+    b.onclick=async()=>{if(!confirm(decision==="verified"?"পেমেন্ট সত্যিই পেয়েছেন এবং রেফারেন্স যাচাই করেছেন? যাচাই করলে সংশ্লিষ্ট কমিশন Paid হবে।":"এই পরিশোধ অনুরোধ Reject করবেন?"))return;const note=prompt("Admin note (ঐচ্ছিক)",row.admin_note||"");if(note===null)return;b.disabled=true;const saved=await db.rpc("admin_review_commission_payment",{p_request_id:row.id,p_decision:decision,p_note:note});if(saved.error){alert("অনুরোধ আপডেট হয়নি: "+saved.error.message);b.disabled=false;return;}alert(decision==="verified"?"পেমেন্ট যাচাই হয়েছে; সংশ্লিষ্ট কমিশন Paid করা হয়েছে।":"পরিশোধ অনুরোধ Reject হয়েছে।");loadModule(key);};action.appendChild(b);
+   });
   }
   const archiveEntityMap={garage:"garages",products:"products",orders:"orders",payments:"payments",delivery:"delivery",commission:"commission",staff:"staff"};
   if(archiveEntityMap[key]){const id=key==="staff"?row.user_id:row.id;const archived=!!row.archived_at;const ab=document.createElement("button");ab.textContent=archived?"Restore":(key==="products"?"Delete (ফিরিয়ে আনা যাবে)":"Archive");ab.style.background=archived?"#087a55":"#b45309";ab.style.margin="2px";ab.onclick=()=>{if(!archived&&key==="products"&&!confirm("এই পণ্যটি ওয়েবসাইট থেকে সরিয়ে Archive করবেন? Archive / Restore থেকে পরে ফিরিয়ে আনতে পারবেন।"))return;setArchiveRecord(archiveEntityMap[key],id,!archived,()=>loadModule(key));};action.appendChild(ab);}
@@ -581,8 +603,14 @@ async function loadSellers(){
  panel.style.display="block";
  result.textContent="Seller তথ্য আনা হচ্ছে...";
  panel.scrollIntoView({behavior:"smooth",block:"start"});
- const {data,error}=await db.rpc("admin_list_sellers");
+ const [{data,error},{data:archiveRows,error:archiveError}]=await Promise.all([
+  db.rpc("admin_list_sellers"),
+  db.rpc("admin_list_archive_records",{p_entity:"sellers",p_include_archived:true})
+ ]);
  if(error){result.textContent="Seller তালিকা আনা যায়নি: "+error.message;return;}
+ if(archiveError){result.textContent="Seller Archive Status যাচাই করা যায়নি: "+archiveError.message;return;}
+ const archiveById=new Map((archiveRows||[]).map(x=>[String(x.record_id),x.archived_at]));
+ data=(data||[]).map(item=>({...item,archived_at:archiveById.get(String(item.id))||null}));
  if(!data||data.length===0){result.textContent="এখনো কোনো Seller আবেদন পাওয়া যায়নি।";return;}
  const table=document.createElement("table");
  table.innerHTML="<thead><tr><th>দোকান / মালিক</th><th>যোগাযোগ</th><th>ঠিকানা</th><th>Status</th><th>Action</th></tr></thead>";
