@@ -272,25 +272,44 @@ async function loadModule(key){
  panel.scrollIntoView({behavior:"smooth",block:"start"});
 
  if(key==="sponsored_ads"){
-  result.innerHTML='<p>পেমেন্ট রেফারেন্স যাচাই করে তারপর Approve করুন। Approve করলে প্যাকেজ অনুযায়ী বিজ্ঞাপন ওয়েবসাইটের উপরে দেখাবে; মেয়াদ শেষ হলে নিজে থেকেই আর দেখাবে না।</p><div id="sponsoredAdminRows">তথ্য আনা হচ্ছে...</div>';
-  const host=document.getElementById("sponsoredAdminRows");
-  const [requests,packages]=await Promise.all([db.from("acb_paid_ad_requests").select("*").order("created_at",{ascending:false}),db.from("acb_ad_packages").select("id,name,duration_days,price")]);
-  if(requests.error){host.textContent="Paid Ads আনা যায়নি: "+requests.error.message;return;}
-  const packageMap=Object.fromEntries((packages.data||[]).map(p=>[p.id,p]));
+  result.innerHTML='<p>পেমেন্ট রেফারেন্স যাচাই করে তারপর অনুমোদন করুন। বিজ্ঞাপন অনুমোদিত হলে প্যাকেজের নির্ধারিত মেয়াদে চালু হবে।</p><label style="display:block;margin:10px 0">বিজ্ঞাপনের Status <select id="paidAdsStatusFilter"><option value="pending">অপেক্ষমাণ</option><option value="approved">অনুমোদিত</option><option value="rejected">প্রত্যাখ্যাত</option><option value="all">সব</option></select></label><div id="sponsoredAdminRows">তথ্য আনা হচ্ছে...</div>';
+  const host=document.getElementById("sponsoredAdminRows"),filter=document.getElementById("paidAdsStatusFilter");
+  filter.value=window.acbPaidAdsStatusFilter||"pending";
+  filter.onchange=()=>{window.acbPaidAdsStatusFilter=filter.value;loadModule("sponsored_ads");};
+  const {data:requests,error}=await db.rpc("admin_list_paid_ad_requests");
+  if(error){host.textContent="Paid Ads আনা যায়নি: "+error.message;return;}
+  const statusFilter=filter.value;
+  const visible=(requests||[]).filter(ad=>statusFilter==="all"||ad.status===statusFilter);
   host.replaceChildren();
-  if(!requests.data||!requests.data.length){host.textContent="এখনো কোনো Paid Ad Request নেই।";return;}
-  requests.data.forEach(ad=>{
+  if(!visible.length){host.textContent="এই Status-এ কোনো Paid Ad Request নেই।";return;}
+  visible.forEach(ad=>{
    const box=document.createElement("article");box.style.cssText="border:1px solid #dce5e8;border-radius:12px;padding:13px;margin:10px 0;background:#fff";
-   const title=document.createElement("h4");title.textContent=ad.title+" — ৳"+Number(ad.amount).toLocaleString("en-BD");title.style.margin="0 0 7px";
-   const pack=packageMap[ad.package_id],info=document.createElement("p");
-   info.textContent="ধরন: "+(ad.ad_type==="business"?"Business Banner":"Vehicle Featured")+" | প্যাকেজ: "+(pack?pack.name:"Unknown")+" | মেয়াদ: "+(pack?pack.duration_days:"—")+" দিন | মাধ্যম: "+ad.payment_method+" | Txn ID: "+ad.payment_reference+" | ফোন: "+ad.contact_phone+" | Status: "+ad.status+(ad.expires_at?" | শেষ: "+new Date(ad.expires_at).toLocaleString("bn-BD"):"");
-   const desc=document.createElement("p");desc.textContent=ad.description||"";box.append(title,info,desc);
+   const title=document.createElement("h4");title.textContent=(ad.title||ad.business_name||"Paid Advertisement")+" — ৳"+Number(ad.amount||0).toLocaleString("en-BD");title.style.margin="0 0 7px";
+   const info=document.createElement("p");
+   info.textContent="ধরন: "+(ad.ad_type==="business"?"Business Banner":"Vehicle Featured")+" | ব্যবসা/প্যাকেজ: "+(ad.business_name||"—")+" / "+(ad.package_name||"—")+" | মাধ্যম: "+(ad.payment_method||"—")+" | Txn ID: "+(ad.payment_reference||"—")+" | ফোন: "+(ad.contact_phone||"—")+" | Status: "+ad.status+(ad.expires_at?" | শেষ: "+new Date(ad.expires_at).toLocaleString("bn-BD"):"");
+   const desc=document.createElement("p");desc.textContent=ad.description||"";
+   box.append(title,info,desc);
    if(ad.image_url){const im=document.createElement("img");im.src=ad.image_url;im.alt="Ad preview";im.style.cssText="max-width:180px;max-height:110px;object-fit:cover;border-radius:8px";box.appendChild(im);}
+   if(ad.target_url){const target=document.createElement("p");target.textContent="Target: "+ad.target_url;box.appendChild(target);}
    if(ad.status==="pending"){
     const approve=document.createElement("button");approve.textContent="পেমেন্ট যাচাই করে Approve";approve.style.marginRight="8px";
-    approve.onclick=async()=>{if(!pack){alert("প্যাকেজ পাওয়া যায়নি; অনুমোদন করা যাচ্ছে না।");return;}if(!confirm("পেমেন্ট যাচাই করেছেন? অনুমোদন করলে "+pack.duration_days+" দিনের জন্য বিজ্ঞাপন চালু হবে।"))return;approve.disabled=true;const now=new Date(),end=new Date(now.getTime()+Number(pack.duration_days)*86400000);const saved=await db.from("acb_paid_ad_requests").update({status:"approved",starts_at:now.toISOString(),expires_at:end.toISOString(),reviewed_at:now.toISOString()}).eq("id",ad.id);if(saved.error){alert("Approve হয়নি: "+saved.error.message);approve.disabled=false;return;}loadModule("sponsored_ads");};
+    approve.onclick=async()=>{
+     if(!confirm("পেমেন্ট রেফারেন্স যাচাই করেছেন? অনুমোদন করলে প্যাকেজ অনুযায়ী বিজ্ঞাপন চালু হবে।"))return;
+     const note=prompt("Admin note (ঐচ্ছিক)",ad.admin_note||"");if(note===null)return;
+     approve.disabled=true;
+     const saved=await db.rpc("admin_review_paid_ad_request",{p_request_id:ad.id,p_decision:"approved",p_note:note});
+     if(saved.error){alert("Approve হয়নি: "+saved.error.message);approve.disabled=false;return;}
+     alert("Paid Advertisement অনুমোদিত হয়েছে।");loadModule("sponsored_ads");
+    };
     const reject=document.createElement("button");reject.textContent="Reject";reject.style.background="#a33";
-    reject.onclick=async()=>{if(!confirm("এই Paid Ad Request Reject করবেন?"))return;reject.disabled=true;const saved=await db.from("acb_paid_ad_requests").update({status:"rejected",reviewed_at:new Date().toISOString()}).eq("id",ad.id);if(saved.error){alert("Reject হয়নি: "+saved.error.message);reject.disabled=false;return;}loadModule("sponsored_ads");};
+    reject.onclick=async()=>{
+     if(!confirm("এই Paid Ad Request Reject করবেন?"))return;
+     const note=prompt("Reject করার কারণ / Admin note (ঐচ্ছিক)",ad.admin_note||"");if(note===null)return;
+     reject.disabled=true;
+     const saved=await db.rpc("admin_review_paid_ad_request",{p_request_id:ad.id,p_decision:"rejected",p_note:note});
+     if(saved.error){alert("Reject হয়নি: "+saved.error.message);reject.disabled=false;return;}
+     alert("Paid Ad Request প্রত্যাখ্যান হয়েছে।");loadModule("sponsored_ads");
+    };
     box.append(approve,reject);
    }
    host.appendChild(box);
@@ -355,13 +374,22 @@ async function loadModule(key){
  const rows=document.getElementById("moduleRows")||result;
  const {data,error}=await db.rpc(cfg.rpc);
  if(error){rows.textContent="তথ্য আনা যায়নি: "+error.message;return;}
- if(!data||!data.length){rows.textContent="এখনো কোনো তথ্য নেই।";return;}
+ let visibleData=Array.isArray(data)?data:[];
+ if(key==="classified"){
+  const filter=document.createElement("select");filter.id="classifiedStatusFilter";filter.style.cssText="width:100%;max-width:320px;padding:10px;margin:0 0 12px";
+  [["pending","শুধু অপেক্ষমাণ বিজ্ঞাপন"],["approved","অনুমোদিত বিজ্ঞাপন"],["rejected","প্রত্যাখ্যাত বিজ্ঞাপন"],["all","সব বিজ্ঞাপন"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;filter.appendChild(option);});
+  filter.value=window.acbClassifiedStatusFilter||"pending";
+  filter.onchange=()=>{window.acbClassifiedStatusFilter=filter.value;loadModule("classified");};
+  rows.parentNode.insertBefore(filter,rows);
+  if(filter.value!=="all")visibleData=visibleData.filter(row=>row.status===filter.value);
+ }
+ if(!visibleData.length){rows.textContent=key==="classified"?"এই Status-এ কোনো বিজ্ঞাপন নেই।":"এখনো কোনো তথ্য নেই।";return;}
  const table=document.createElement("table"),head=document.createElement("tr");
  const actionHead=document.createElement("th");actionHead.textContent="Action";head.appendChild(actionHead);
  cfg.cols.forEach(c=>{const th=document.createElement("th");th.textContent=c;head.appendChild(th);});
  const thead=document.createElement("thead");thead.appendChild(head);table.appendChild(thead);
  const tbody=document.createElement("tbody");
- data.forEach(row=>{
+ visibleData.forEach(row=>{
   const tr=document.createElement("tr");
   const action=document.createElement("td");
   cfg.cols.forEach(c=>{const td=document.createElement("td");if((key==="products"||key==="classified")&&c==="image_url"&&row[c]){const img=document.createElement("img");img.src=row[c];img.alt=row.name||"Product";img.style.cssText="width:96px;height:96px;object-fit:contain;object-position:center;background:#f3f6fa;border:1px solid #e2e8f0;border-radius:8px;padding:4px";img.loading="lazy";td.appendChild(img);}else{td.textContent=row[c]===null||row[c]===undefined?"":String(row[c]);}tr.appendChild(td);});
@@ -466,7 +494,7 @@ async function loadModule(key){
   if(key==="garage"&&row.archived_at){const note=document.createElement("div");note.textContent="Archived Garage — আগে Restore করুন";note.style.cssText="font-size:12px;color:#9a3412;margin-top:6px";action.appendChild(note);}
   if(key==="orders"){
    const detailBtn=document.createElement("button");detailBtn.textContent="পণ্যের বিবরণ";detailBtn.style.margin="2px";
-   detailBtn.onclick=async()=>{const x=await db.rpc("admin_list_order_items",{p_order_id:row.id});if(x.error){alert("অর্ডারের পণ্য দেখা যায়নি: "+x.error.message);return;}const lines=(x.data||[]).map(v=>v.product_name+" × "+v.quantity+" = ৳"+v.line_total);alert(lines.length?lines.join("\\n"):"এই অর্ডারে পণ্যের বিবরণ নেই।");};
+   detailBtn.disabled=!!row.archived_at;detailBtn.onclick=async()=>{const x=await db.rpc("admin_list_order_items_with_seller",{p_order_id:row.id});if(x.error){alert("অর্ডারের পণ্য দেখা যায়নি: "+x.error.message);return;}const labels={pending:"বিক্রেতার সিদ্ধান্ত অপেক্ষমাণ",accepted:"গ্রহণ করেছেন",rejected:"গ্রহণ করেননি",preparing:"পণ্য প্রস্তুত হচ্ছে",ready_for_dispatch:"কুরিয়ারে দেওয়ার জন্য প্রস্তুত"};const lines=(x.data||[]).map(v=>v.product_name+" × "+v.quantity+" = ৳"+v.line_total+"\\nদোকান: "+v.seller_shop_name+"\\nSeller Status: "+(labels[v.seller_status]||v.seller_status)+(v.seller_note?"\\nনোট: "+v.seller_note:""));alert(lines.length?lines.join("\\n\\n"):"এই অর্ডারে পণ্যের বিবরণ নেই।");};
    action.appendChild(detailBtn);
    if(row.archived_at){
     const note=document.createElement("div");note.textContent="Archived Order — আগে Restore করুন";note.style.cssText="font-size:12px;color:#9a3412";action.appendChild(note);
