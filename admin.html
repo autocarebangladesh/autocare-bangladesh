@@ -122,10 +122,10 @@ header p{color:#c6d9d9}
 </head>
 <body>
 <header><div><h1>AutoCare Bangladesh</h1><p>Super Admin Dashboard</p></div><div class="header-menu"><button type="button" aria-label="Admin menu" onclick="toggleHeaderMenu()">⋮</button><div id="headerMenu" class="header-menu-list">
-<button onclick="headerGo('dashboard')">🏠 Admin Dashboard</button><button onclick="loadProfile();toggleHeaderMenu()">👤 Profile</button><button onclick="loadCustomers();toggleHeaderMenu()">👥 Customer</button><button onclick="loadSellers();toggleHeaderMenu()">🏪 Seller</button><button onclick="loadModule('garage');toggleHeaderMenu()">🔧 Garage</button><button onclick="loadModule('garage_bookings');toggleHeaderMenu()">📅 Garage Bookings</button><button onclick="loadModule('classified');toggleHeaderMenu()">📢 Classified Ads</button><button onclick="loadModule('reviews');toggleHeaderMenu()">⭐ Product Reviews</button><button onclick="loadModule('support');toggleHeaderMenu()">🎧 Customer Support</button><button onclick="loadModule('products');toggleHeaderMenu()">📦 Products</button><button onclick="loadModule('orders');toggleHeaderMenu()">🧾 Orders</button><button onclick="loadModule('payments');toggleHeaderMenu()">💳 Payments</button><button onclick="loadModule('delivery');toggleHeaderMenu()">🚚 Delivery</button><button onclick="loadModule('commission');toggleHeaderMenu()">💰 Commission</button><button onclick="loadModule('staff');toggleHeaderMenu()">🛡️ Staff Admin</button><button onclick="loadAdminReports();toggleHeaderMenu()">📊 Reports</button><button onclick="openArchiveManager();toggleHeaderMenu()">🗂️ Archive / Restore</button><button onclick="loadWebsiteImages();toggleHeaderMenu()">🖼️ Website Design & Images</button><button class="menu-logout" onclick="logout()">↪ Logout</button>
+<button onclick="headerGo('dashboard')">🏠 Admin Dashboard</button><button onclick="loadProfile();toggleHeaderMenu()">👤 Profile</button><button onclick="loadCustomers();toggleHeaderMenu()">👥 Customer</button><button onclick="loadSellers();toggleHeaderMenu()">🏪 Seller</button><button onclick="loadModule('garage');toggleHeaderMenu()">🔧 Garage</button><button onclick="loadModule('garage_bookings');toggleHeaderMenu()">📅 Garage Bookings</button><button onclick="loadPaidAdRequests();toggleHeaderMenu()">💎 Paid Ads · পেমেন্ট ও অনুমোদন</button><button onclick="loadModule('classified');toggleHeaderMenu()">📢 Classified Ads</button><button onclick="loadModule('reviews');toggleHeaderMenu()">⭐ Product Reviews</button><button onclick="loadModule('support');toggleHeaderMenu()">🎧 Customer Support</button><button onclick="loadModule('products');toggleHeaderMenu()">📦 Products</button><button onclick="loadModule('orders');toggleHeaderMenu()">🧾 Orders</button><button onclick="loadModule('payments');toggleHeaderMenu()">💳 Payments</button><button onclick="loadModule('delivery');toggleHeaderMenu()">🚚 Delivery</button><button onclick="loadModule('commission');toggleHeaderMenu()">💰 Commission</button><button onclick="loadModule('staff');toggleHeaderMenu()">🛡️ Staff Admin</button><button onclick="loadAdminReports();toggleHeaderMenu()">📊 Reports</button><button onclick="openArchiveManager();toggleHeaderMenu()">🗂️ Archive / Restore</button><button onclick="loadWebsiteImages();toggleHeaderMenu()">🖼️ Website Design & Images</button><button class="menu-logout" onclick="logout()">↪ Logout</button>
 </div></div></header>
 <main class="wrap">
-<section class="welcome"><h2 style="margin:0 0 7px">স্বাগতম, Super Admin</h2><div id="identity">আপনার অ্যাকাউন্ট যাচাই করা হচ্ছে...</div><div id="message"></div></section>
+<section class="welcome"><h2 style="margin:0 0 7px">স্বাগতম, Super Admin</h2><div id="identity">আপনার অ্যাকাউন্ট যাচাই করা হচ্ছে...</div><div id="message"></div><button id="acbAdminPushEnable" type="button" style="margin-top:12px;background:#5b2ca0">🔔 Admin Order Alert চালু করুন</button><span id="acbAdminPushStatus" role="status" style="display:block;font-size:13px;margin-top:7px"></span></section>
 
 <section class="cc-dashboard" aria-label="Business Control Center">
  <div class="cc-hero">
@@ -782,5 +782,52 @@ async function loadWebsiteImages(){
  });
 })();
 </script>
+
+<script>
+async function loadPaidAdRequests(){
+ const panel=document.getElementById("modulePanel"),title=document.getElementById("moduleTitle"),host=document.getElementById("moduleResult");
+ panel.style.display="block";title.textContent="Paid Ads — Payment Verification & Approval";host.textContent="বিজ্ঞাপন আবেদন লোড হচ্ছে...";panel.scrollIntoView({behavior:"smooth",block:"start"});
+ const {data,error}=await db.rpc("admin_list_paid_ad_requests");if(error){host.textContent="তথ্য আনা যায়নি: "+error.message;return;}
+ if(!data||!data.length){host.textContent="এখনো কোনো Paid Ad আবেদন জমা হয়নি।";return;}
+ host.replaceChildren();
+ data.forEach(row=>{
+  const card=document.createElement("article");card.style.cssText="border:1px solid #e3d7f2;border-radius:12px;padding:14px;margin:10px 0;background:#fff";
+  const heading=document.createElement("h3");heading.textContent=row.title+" · "+(row.ad_type==="business"?"Business Ad":"Featured Car/Bike");
+  const details=document.createElement("p");details.textContent="ব্যবসা: "+(row.business_name||"—")+" | প্যাকেজ: "+(row.package_name||"—")+" | মূল্য: ৳"+Number(row.amount||0).toLocaleString("en-BD")+" | Status: "+row.status;
+  const contact=document.createElement("p");contact.textContent="ফোন: "+row.contact_phone+" | পেমেন্ট: "+row.payment_method+" | Transaction ID: "+row.payment_reference;
+  const description=document.createElement("p");description.textContent=row.description||"";
+  const expiry=document.createElement("p");expiry.textContent=row.expires_at?"মেয়াদ শেষ: "+new Date(row.expires_at).toLocaleString("bn-BD"):"এখনো প্রকাশিত হয়নি";
+  card.append(heading,details,contact,description,expiry);
+  if(row.status==="pending"){
+   const note=document.createElement("input");note.placeholder="Admin Note (ঐচ্ছিক)";note.maxLength=500;note.style.cssText="width:100%;padding:10px;margin:6px 0;border:1px solid #d9cfe5;border-radius:8px";
+   const approve=document.createElement("button");approve.textContent="পেমেন্ট যাচাই করে অনুমোদন";approve.style.background="#16834a";
+   const reject=document.createElement("button");reject.textContent="প্রত্যাখ্যান";reject.style.background="#a33b3b";reject.style.marginLeft="8px";
+   const act=async(decision,btn)=>{if(decision==="approved"&&!confirm("লেনদেনের তথ্য যাচাই করেছেন? অনুমোদন করলে বিজ্ঞাপন প্রকাশ হবে।"))return;btn.disabled=true;const result=await db.rpc("admin_review_paid_ad_request",{p_request_id:row.id,p_decision:decision,p_note:note.value.trim()});if(result.error){alert("আপডেট হয়নি: "+result.error.message);btn.disabled=false;return;}alert(decision==="approved"?"বিজ্ঞাপন অনুমোদিত ও প্রকাশিত হয়েছে।":"বিজ্ঞাপন আবেদন প্রত্যাখ্যান করা হয়েছে।");loadPaidAdRequests();};
+   approve.onclick=()=>act("approved",approve);reject.onclick=()=>act("rejected",reject);card.append(note,approve,reject);
+  }
+  host.appendChild(card);
+ });
+}
+(function(){
+ const button=document.getElementById("acbAdminPushEnable"),status=document.getElementById("acbAdminPushStatus");if(!button)return;
+ button.addEventListener("click",async()=>{
+  button.disabled=true;status.textContent="নোটিফিকেশন প্রস্তুত হচ্ছে...";
+  try{
+   if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)||!window.isSecureContext)throw new Error("HTTPS-এ Chrome ব্যবহার করুন।");
+   if(await Notification.requestPermission()!=="granted")throw new Error("Notification permission অনুমোদন করা হয়নি।");
+   const {data:{session},error}=await db.auth.getSession();if(error||!session)throw new Error("আবার Admin Login করুন।");
+   const endpoint=SUPABASE_URL+"/functions/v1/acb-push",keyResponse=await fetch(endpoint+"?action=public-key",{headers:{apikey:SUPABASE_ANON_KEY}}),key=await keyResponse.json().catch(()=>({}));
+   if(!keyResponse.ok||!key.publicKey)throw new Error(key.error||"VAPID Public Key পাওয়া যায়নি।");
+   const raw=atob((key.publicKey+"=".repeat((4-key.publicKey.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/")),applicationServerKey=Uint8Array.from(raw,c=>c.charCodeAt(0));
+   const registration=await navigator.serviceWorker.ready;let subscription=await registration.pushManager.getSubscription();
+   if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});
+   const saved=await fetch(endpoint,{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({action:"subscribe",subscription:subscription.toJSON()})});
+   const result=await saved.json().catch(()=>({}));if(!saved.ok||!result.ok)throw new Error(result.error||"সাবস্ক্রিপশন সংরক্ষণ হয়নি।");
+   status.textContent="Admin নতুন অর্ডার Alert চালু হয়েছে।";button.textContent="✓ Admin Alert চালু আছে";
+  }catch(e){status.textContent=e.message||"Alert চালু করা যায়নি।";button.disabled=false;}
+ });
+})();
+</script>
+
 </body>
 </html>
