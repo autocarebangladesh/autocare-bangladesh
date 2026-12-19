@@ -394,16 +394,47 @@ async function loadModule(key){
   if(filter.value!=="all")visibleData=visibleData.filter(row=>row.status===filter.value);
  }
  if(!visibleData.length){rows.textContent=key==="classified"?"এই Status-এ কোনো বিজ্ঞাপন নেই।":"এখনো কোনো তথ্য নেই।";return;}
- const table=document.createElement("table"),head=document.createElement("tr");
- const actionHead=document.createElement("th");actionHead.textContent="Action";head.appendChild(actionHead);
- const productColumnLabels={name:"পণ্যের নাম",seller_shop_name:"বিক্রেতার দোকান",seller_owner_name:"মালিকের নাম",seller_phone:"বিক্রেতার ফোন",seller_district:"বিক্রেতার জেলা",seller_status:"বিক্রেতার অবস্থা",category:"ক্যাটাগরি",price:"দাম",stock:"স্টক",active:"সক্রিয়"};
- cfg.cols.forEach(c=>{const th=document.createElement("th");th.textContent=key==="products"?(productColumnLabels[c]||c):c;head.appendChild(th);});
- const thead=document.createElement("thead");thead.appendChild(head);table.appendChild(thead);
- const tbody=document.createElement("tbody");
+ const productCards=key==="products"?document.createElement("div"):null;
+ if(productCards)productCards.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;align-items:start";
+ const table=key==="products"?null:document.createElement("table"),head=key==="products"?null:document.createElement("tr");
+ if(key!=="products"){
+  const actionHead=document.createElement("th");actionHead.textContent="Action";head.appendChild(actionHead);
+  cfg.cols.forEach(c=>{const th=document.createElement("th");th.textContent=c;head.appendChild(th);});
+  const thead=document.createElement("thead");thead.appendChild(head);table.appendChild(thead);
+ }
+ const tbody=key==="products"?null:document.createElement("tbody");
  visibleData.forEach(row=>{
-  const tr=document.createElement("tr");
-  const action=document.createElement("td");
-  cfg.cols.forEach(c=>{const td=document.createElement("td");if(key==="products"&&c==="name"){td.style.fontWeight="700";td.textContent=row[c]||"নাম নেই";}else if(key==="products"&&c==="seller_shop_name"){td.style.fontWeight="700";td.textContent=row[c]||"তথ্য নেই";}else if((key==="products"||key==="classified")&&c==="image_url"&&row[c]){const img=document.createElement("img");img.src=row[c];img.alt=row.name||"Product";img.style.cssText="width:96px;height:96px;object-fit:contain;object-position:center;background:#f3f6fa;border:1px solid #e2e8f0;border-radius:8px;padding:4px";img.loading="lazy";td.appendChild(img);}else{td.textContent=row[c]===null||row[c]===undefined?"":String(row[c]);}tr.appendChild(td);});
+  const tr=document.createElement(key==="products"?"article":"tr");
+  if(key==="products")tr.style.cssText="min-width:0;border:1px solid #e3e8ef;border-radius:16px;padding:14px;background:#fff;box-shadow:0 3px 14px #1725540b;display:flex;flex-direction:column;gap:10px";
+  const action=document.createElement(key==="products"?"div":"td");
+  if(key==="products"){
+   action.style.cssText="display:flex;flex-wrap:wrap;gap:7px;border-top:1px solid #edf0f4;padding-top:10px;margin-top:auto";
+   const top=document.createElement("div");top.style.cssText="display:flex;gap:12px;align-items:center;min-width:0";
+   const img=document.createElement("img");img.alt=row.name||"Product";img.loading="lazy";img.style.cssText="width:88px;height:88px;flex:0 0 88px;object-fit:contain;background:#f5f7fb;border:1px solid #e7ebf1;border-radius:12px;padding:5px";
+   if(row.image_url)img.src=row.image_url;else img.style.visibility="hidden";
+   const info=document.createElement("div");info.style.cssText="min-width:0;display:grid;gap:5px";
+   const name=document.createElement("strong");name.textContent=row.name||"নাম নেই";name.style.cssText="font-size:16px;line-height:1.35;overflow-wrap:anywhere";
+   const category=document.createElement("small");category.textContent=row.category||"ক্যাটাগরি নেই";category.style.color="#64748b";
+   const price=document.createElement("b");price.textContent="৳"+Number(row.price||0).toLocaleString("en-BD");price.style.cssText="font-size:17px;color:#4f2783";
+   info.append(name,category,price);top.append(img,info);tr.appendChild(top);
+   const seller=document.createElement("div");seller.style.cssText="background:#f7f8fc;border-radius:11px;padding:10px;display:grid;gap:4px;font-size:13px";
+   const shop=document.createElement("b");shop.textContent="🏪 "+(row.seller_shop_name||"বিক্রেতার তথ্য নেই");
+   const owner=document.createElement("span");owner.textContent="মালিক: "+(row.seller_owner_name||"—");
+   const phone=document.createElement("span");phone.textContent="ফোন: "+(row.seller_phone||"—");
+   const district=document.createElement("span");district.textContent="জেলা: "+(row.seller_district||"—");
+   const status=document.createElement("span");status.textContent="Seller অবস্থা: "+(row.seller_status||"—");
+   seller.append(shop,owner,phone,district,status);tr.appendChild(seller);
+   const stats=document.createElement("div");stats.style.cssText="display:flex;gap:8px;flex-wrap:wrap;font-size:12px";
+   [["স্টক",row.stock??"—"],["সক্রিয়",row.active===true?"হ্যাঁ":row.active===false?"না":"—"],["তালিকা",row.listing_type||"Marketplace"]].forEach(([k,v])=>{const tag=document.createElement("span");tag.textContent=k+": "+v;tag.style.cssText="background:#f1f5f9;padding:5px 8px;border-radius:20px";stats.appendChild(tag);});tr.appendChild(stats);
+   const more=document.createElement("details");more.style.cssText="border-top:1px solid #edf0f4;padding-top:8px;font-size:12px";
+   const summary=document.createElement("summary");summary.textContent="পণ্যের সব তথ্য দেখুন";summary.style.cssText="cursor:pointer;color:#4f2783;font-weight:700;padding:4px 0";
+   const dl=document.createElement("dl");dl.style.cssText="display:grid;grid-template-columns:minmax(105px,40%) 1fr;gap:7px;margin:10px 0 0;overflow-wrap:anywhere";
+   const labels={brand:"ব্র্যান্ড",subcategory:"সাব-ক্যাটাগরি",vehicle_brand:"গাড়ি/বাইকের ব্র্যান্ড",vehicle_model:"মডেল",oil_grade:"Oil Grade",pack_size:"প্যাক সাইজ",image_url:"ছবির URL",description:"বিবরণ",district:"পণ্যের জেলা",contact_phone:"যোগাযোগ নম্বর",seller_user_id:"Seller ID",created_at:"তৈরির সময়"};
+   cfg.cols.filter(c=>!["name","seller_shop_name","seller_owner_name","seller_phone","seller_district","seller_status","category","price","stock","active","listing_type"].includes(c)).forEach(c=>{const dt=document.createElement("dt");dt.textContent=labels[c]||c;dt.style.cssText="color:#64748b";const dd=document.createElement("dd");dd.textContent=row[c]===null||row[c]===undefined||row[c]===""?"—":String(row[c]);dd.style.cssText="margin:0;font-weight:600";dl.append(dt,dd);});
+   more.append(summary,dl);tr.appendChild(more);
+  }else{
+   cfg.cols.forEach(c=>{const td=document.createElement("td");if((key==="classified")&&c==="image_url"&&row[c]){const img=document.createElement("img");img.src=row[c];img.alt=row.name||"Product";img.style.cssText="width:96px;height:96px;object-fit:contain;object-position:center;background:#f3f6fa;border:1px solid #e2e8f0;border-radius:8px;padding:4px";img.loading="lazy";td.appendChild(img);}else{td.textContent=row[c]===null||row[c]===undefined?"":String(row[c]);}tr.appendChild(td);});
+  }
   const archiveEntityMap={garage:"garages",products:"products",orders:"orders",payments:"payments",delivery:"delivery",commission:"commission",staff:"staff"};
   if(archiveEntityMap[key]){const id=key==="staff"?row.user_id:row.id;const archived=!!row.archived_at;const ab=document.createElement("button");ab.textContent=archived?"Restore":(key==="products"?"Delete (ফিরিয়ে আনা যাবে)":"Archive");ab.style.background=archived?"#087a55":"#b45309";ab.style.margin="2px";ab.onclick=()=>{if(!archived&&key==="products"&&!confirm("এই পণ্যটি ওয়েবসাইট থেকে সরিয়ে Archive করবেন? Archive / Restore থেকে পরে ফিরিয়ে আনতে পারবেন।"))return;setArchiveRecord(archiveEntityMap[key],id,!archived,()=>loadModule(key));};action.appendChild(ab);}
   if((key==="products"||key==="classified")&&!row.archived_at){
@@ -529,8 +560,10 @@ async function loadModule(key){
    const sel=document.createElement("select");["pending","assigned","picked_up","in_transit","delivered","failed"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;o.selected=v===row.status;sel.appendChild(o);});
    const b=document.createElement("button");b.textContent="Update Delivery";b.onclick=async()=>{const note=prompt("Tracking note / Delivery person তথ্য লিখুন",row.tracking_note||"");if(note===null)return;const x=await db.rpc("admin_set_delivery_details",{p_id:row.id,p_method:method.value,p_status:sel.value,p_note:note});if(x.error)alert(x.error.message);else loadModule(key);};action.append(method,sel,b);
   }
-  tr.appendChild(action);tbody.appendChild(tr);
+  tr.appendChild(action);
+  if(key==="products")productCards.appendChild(tr);else tbody.appendChild(tr);
  });
+ if(key==="products"){rows.replaceChildren(productCards);return;}
  table.appendChild(tbody);const scroll=document.createElement("div");scroll.className="table-scroll";scroll.appendChild(table);rows.replaceChildren(scroll);
 }
 
