@@ -431,7 +431,24 @@ footer{background:#30145f!important}
 .acb-customer-bottom-nav{display:none}
 @media(max-width:600px){.acb-customer-hero{margin:10px 10px 13px;padding:21px 17px;min-height:190px;border-radius:16px}.acb-customer-hero-copy{max-width:78%}.acb-customer-hero h2{font-size:24px}.acb-customer-hero p{font-size:12px}.acb-customer-hero-art{font-size:48px;position:absolute;right:13px;bottom:15px;opacity:.34}.acb-customer-hero-art span{font-size:38px}.acb-customer-bottom-nav{position:fixed;z-index:999;left:9px;right:9px;bottom:max(8px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:7px 5px;background:#fff;border:1px solid #e5daf5;border-radius:16px;box-shadow:0 5px 25px #24104430}.acb-customer-bottom-nav button{background:transparent;color:#6b5b82;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 1px;min-width:0;box-shadow:none}.acb-customer-bottom-nav button span{font-size:20px;line-height:1.15}.acb-customer-bottom-nav button b{font-size:10px;font-weight:700}.acb-customer-bottom-nav button:active{background:#f2eaff;color:#5b2ba7}body{padding-bottom:82px!important}}
 @media(min-width:601px){.acb-customer-hero{margin-left:18px;margin-right:18px}}
-\n</style>
+\n
+/* Dec 19: visible customer help line + clearer product photography */
+.acb-help-line{max-width:1160px;margin:26px auto 18px;padding:0 18px}
+.acb-help-line-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 22px;background:linear-gradient(120deg,#4c2498,#7542c8);color:#fff;border-radius:18px;box-shadow:0 10px 26px #4c249822}
+.acb-help-line h2{color:#fff!important;text-align:left;margin:0 0 5px;font-size:20px}
+.acb-help-line p{margin:0;color:#f0e9ff;font-size:13px;line-height:1.6}
+.acb-help-actions{display:flex;gap:8px;flex-wrap:wrap}
+.acb-help-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 14px;border-radius:10px;text-decoration:none;font-size:13px;font-weight:800;background:#fff;color:#4c2498}
+.acb-help-actions a.whatsapp{background:#dff8e9;color:#126b3a}
+.acb-help-actions a.email{background:#f1eaff;color:#4c2498}
+.acb-help-float{position:fixed;right:14px;bottom:86px;z-index:999;background:#6d35c8;color:#fff;text-decoration:none;border-radius:999px;padding:12px 16px;font-size:13px;font-weight:800;box-shadow:0 5px 18px #24104455}
+.product-card-media{height:220px!important;background:#fff!important;padding:5px!important}
+.product-card-media img{width:100%!important;height:100%!important;max-width:100%;max-height:100%;object-fit:contain!important;object-position:center!important;padding:2px!important;background:#fff!important}
+.product-card{border:1px solid #e1d8ee!important}
+.product-info h3{font-size:14px!important;line-height:1.5!important;min-height:42px}
+@media(max-width:600px){.acb-help-line{padding:0 10px;margin:18px auto}.acb-help-line-inner{padding:16px;border-radius:15px}.acb-help-actions{width:100%}.acb-help-actions a{flex:1;padding:10px 8px;font-size:12px}.product-card-media{height:180px!important}.product-info{padding:11px!important}.acb-help-float{right:10px;bottom:82px;padding:11px 13px}}
+
+</style>
 </head>
 <body>
 
@@ -717,7 +734,18 @@ footer{background:#30145f!important}
  <button type="button" onclick="acbOpenPanel('cartPanel')"><span>🛒</span><b>কার্ট</b></button>
  <button type="button" onclick="acbOpenPanel('accountMenu')"><span>♙</span><b>অ্যাকাউন্ট</b></button>
 </nav>
-\n<footer>
+\n<section class="acb-help-line" aria-label="AutoCare Bangladesh customer help line">
+ <div class="acb-help-line-inner">
+  <div><h2>☎ AutoCare Bangladesh Help Line</h2><p>অর্ডার, পণ্য, ডেলিভারি, গ্যারেজ বা বিক্রেতা সংক্রান্ত সহায়তার জন্য যোগাযোগ করুন।<br>সাপোর্ট: 01968583350</p></div>
+  <div class="acb-help-actions">
+   <a href="tel:+8801968583350">📞 কল করুন</a>
+   <a class="whatsapp" href="https://wa.me/8801968583350" target="_blank" rel="noopener">WhatsApp</a>
+   <a class="email" href="mailto:autocarebangladesh612@gmail.com">ইমেইল</a>
+  </div>
+ </div>
+</section>
+<a class="acb-help-float" href="https://wa.me/8801968583350" target="_blank" rel="noopener" aria-label="WhatsApp Help Line">☎ Help Line</a>
+<footer>
 AutoCare Bangladesh<br>
 সবার জন্য অটোমোটিভ মার্কেটপ্লেস
 </footer>
