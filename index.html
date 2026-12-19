@@ -1322,13 +1322,27 @@ async function loadSellerWorkspace(){
   const address=document.createElement("p");address.textContent="ঠিকানা: "+(o.delivery_address||"");
   const fulfil=document.createElement("p");fulfil.textContent="আপনার পণ্যের প্রস্তুতি: "+(o.seller_status||"pending")+(o.seller_note?" | Note: "+o.seller_note:"");
   card.append(title,amount,customer,address,fulfil);
-  const next=o.seller_status==="pending"?["accepted","rejected"]:o.seller_status==="accepted"?["preparing"]:o.seller_status==="preparing"?["ready_for_dispatch"]:[];
-  if(next.length&&o.order_status!=="cancelled"&&o.order_status!=="delivered"){
-   const select=document.createElement("select");select.style.cssText="width:100%;padding:10px;margin:6px 0";next.forEach(v=>select.add(new Option(v,v)));
-   const note=document.createElement("input");note.placeholder="Order Note (ঐচ্ছিক)";
-   const update=document.createElement("button");update.className="full";update.textContent="অর্ডার Status আপডেট";
-   update.onclick=async()=>{update.disabled=true;const x=await db.rpc("seller_update_my_order_item_status",{p_item_id:o.order_item_id,p_status:select.value,p_note:note.value.trim()});if(x.error){alert("আপডেট হয়নি: "+x.error.message);update.disabled=false;}else{alert("আপনার পণ্যের অর্ডার আপডেট হয়েছে।");loadSellerWorkspace();}};
-   card.append(select,note,update);
+  const statusLabels={pending:"নতুন অর্ডার — আপনার সিদ্ধান্তের অপেক্ষায়",accepted:"আপনি অর্ডার গ্রহণ করেছেন",preparing:"পণ্য প্রস্তুত করা হচ্ছে",ready_for_dispatch:"কুরিয়ারে দেওয়ার জন্য প্রস্তুত",rejected:"অর্ডারটি আপনি গ্রহণ করেননি"};
+  const currentStatus=o.seller_status||"pending";
+  fulfil.textContent="অর্ডারের অবস্থা: "+(statusLabels[currentStatus]||currentStatus)+(o.seller_note?" | Note: "+o.seller_note:"");
+  if(o.order_status!=="cancelled"&&o.order_status!=="delivered"){
+   const note=document.createElement("input");note.placeholder="বিক্রেতার নোট (ঐচ্ছিক)";
+   const runStatus=async(status,button)=>{
+    button.disabled=true;
+    const x=await db.rpc("seller_update_my_order_item_status",{p_item_id:o.order_item_id,p_status:status,p_note:note.value.trim()});
+    if(x.error){alert("অর্ডার আপডেট হয়নি: "+x.error.message);button.disabled=false;}
+    else{alert(status==="accepted"?"অর্ডারটি গ্রহণ করা হয়েছে।":status==="rejected"?"অর্ডারটি বাতিল/প্রত্যাখ্যান করা হয়েছে।":"অর্ডারের অবস্থা আপডেট হয়েছে।");loadSellerWorkspace();}
+   };
+   if(currentStatus==="pending"){
+    const actions=document.createElement("div");actions.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px";
+    const accept=document.createElement("button");accept.textContent="✓ অর্ডার গ্রহণ করুন";accept.style.background="#16834a";accept.onclick=()=>runStatus("accepted",accept);
+    const reject=document.createElement("button");reject.textContent="অর্ডার গ্রহণ করবেন না";reject.style.background="#b42318";reject.onclick=()=>{if(confirm("আপনি কি নিশ্চিতভাবে এই অর্ডারটি গ্রহণ করবেন না?"))runStatus("rejected",reject);};
+    actions.append(accept,reject);card.append(note,actions);
+   }else if(currentStatus==="accepted"||currentStatus==="preparing"){
+    const nextStatus=currentStatus==="accepted"?"preparing":"ready_for_dispatch";
+    const update=document.createElement("button");update.className="full";update.style.background="#6d35c8";update.textContent=currentStatus==="accepted"?"📦 পণ্য প্রস্তুত করা শুরু করুন":"✓ কুরিয়ারে দেওয়ার জন্য প্রস্তুত";
+    update.onclick=()=>runStatus(nextStatus,update);card.append(note,update);
+   }
   }
   const date=document.createElement("small");date.textContent="তারিখ: "+new Date(o.order_created_at).toLocaleString("bn-BD");card.appendChild(date);host.appendChild(card);
  });
