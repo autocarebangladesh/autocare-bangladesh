@@ -543,6 +543,58 @@ footer{background:#102b46!important;color:#dce6f2!important;padding:28px 16px!im
  .acb-help-float{font-size:10px!important;padding:8px 10px}
 }
 
+
+/* Customer-attraction refresh: clearer hierarchy, high-contrast hero, and benefit strip */
+.acb-mix-hero.acb-customer-hero{background:linear-gradient(112deg,#21103e 0%,#51258f 58%,#7650b5 100%)!important;border:1px solid #ffffff24;box-shadow:0 18px 42px #31145e2b!important}
+.acb-mix-hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 82% 22%,#ffffff20,transparent 34%),linear-gradient(90deg,transparent 48%,#ffffff08)}
+.acb-mix-hero-copy{max-width:690px}
+.acb-mix-hero .acb-customer-kicker{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid #ffffff35;border-radius:30px;background:#ffffff12;color:#f1e5ff!important;letter-spacing:.7px!important}
+.acb-mix-hero h2{max-width:650px;font-size:clamp(30px,4.4vw,48px)!important;letter-spacing:-.8px!important}
+.acb-mix-hero h2 em{color:#ffd98b!important}
+.acb-mix-hero p{max-width:590px;font-size:15px!important;line-height:1.85!important}
+.acb-mix-hero-actions button{min-height:47px;box-shadow:0 7px 18px #16082c30}
+.acb-mix-hero-actions button:first-child{background:#ffd36e!important;color:#32165d!important}
+.acb-mix-hero-actions .acb-hero-secondary{background:#ffffff16!important;border:1px solid #ffffff70!important;color:#fff!important}
+.acb-mix-trust{gap:10px!important;margin-top:20px!important}
+.acb-mix-trust span{display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid #ffffff2b;border-radius:30px;background:#ffffff10;color:#fff!important}
+.acb-mix-hero-visual{border-radius:24px;background:linear-gradient(140deg,#ffffff16,#ffffff05);border:1px solid #ffffff25;min-height:230px}
+.acb-hero-orbit{border-color:#ffffff40!important}
+.acb-hero-car{filter:drop-shadow(0 15px 12px #0007)!important}
+.acb-hero-bike{filter:drop-shadow(0 12px 8px #0007)!important}
+.acb-hero-tag{background:#fff!important;color:#4c2498!important}
+.acb-hero-search-slot{max-width:1160px!important;padding:0 12px!important;margin:0 auto 15px!important}
+.acb-hero-search-slot .search{height:58px!important;border:2px solid #e1d4f4!important;border-radius:15px!important;padding:0 19px!important;font-size:16px!important;box-shadow:0 8px 24px #4c249814!important}
+.acb-quick-categories button{min-height:98px!important;border-radius:16px!important}
+.acb-quick-categories button>span{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:#f0e8ff!important;color:#6333a6!important}
+.acb-quick-categories button b{font-size:13px!important}
+.acb-benefit-strip{max-width:1160px;margin:4px auto 24px;padding:0 8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.acb-benefit-strip article{display:flex;align-items:center;gap:12px;min-width:0;padding:15px 16px;background:#fff;border:1px solid #e8e1f2;border-radius:15px;box-shadow:0 6px 20px #4c24980b}
+.acb-benefit-strip article>span{flex:0 0 43px;width:43px;height:43px;display:grid;place-items:center;border-radius:13px;background:#f1eaff;font-size:22px}
+.acb-benefit-strip b{display:block;color:#382052;font-size:14px}
+.acb-benefit-strip small{display:block;margin-top:3px;color:#776b88;font-size:11px;line-height:1.5}
+@media(max-width:760px){
+ .acb-mix-hero.acb-customer-hero{margin:12px 10px!important;padding:22px 18px!important;min-height:0!important;border-radius:19px!important}
+ .acb-mix-hero-copy{max-width:100%!important}
+ .acb-mix-hero h2{font-size:29px!important;max-width:100%;line-height:1.25!important}
+ .acb-mix-hero p{font-size:13px!important;line-height:1.7!important;max-width:100%}
+ .acb-mix-hero-visual{position:absolute!important;right:8px;bottom:14px;width:112px;height:112px;min-height:112px;opacity:.2}
+ .acb-mix-trust{max-width:100%;gap:6px!important;margin-top:15px!important}
+ .acb-mix-trust span{font-size:10px;padding:6px 8px}
+ .acb-mix-hero-actions{gap:7px!important}
+ .acb-mix-hero-actions button{padding:11px 12px!important;font-size:12px!important}
+ .acb-hero-search-slot{padding:0 11px!important}
+ .acb-hero-search-slot .search{height:51px!important;font-size:14px!important}
+ .acb-quick-categories{padding:0 10px!important;gap:8px!important}
+ .acb-quick-categories button{min-height:82px!important;padding:8px 3px!important}
+ .acb-quick-categories button>span{width:38px;height:38px;font-size:22px!important}
+ .acb-quick-categories button b{font-size:11px!important}
+ .acb-benefit-strip{grid-template-columns:1fr;padding:0 11px;margin:0 auto 18px;gap:8px}
+ .acb-benefit-strip article{padding:11px 13px}
+ .acb-benefit-strip article>span{width:38px;height:38px;flex-basis:38px;font-size:19px}
+ .acb-benefit-strip b{font-size:13px}
+}
+@media(min-width:761px){.acb-benefit-strip{padding:0 0}.acb-mix-hero-visual{min-width:230px}}
+
 </style>
 </head>
 <body>
@@ -566,14 +618,14 @@ footer{background:#102b46!important;color:#dce6f2!important;padding:28px 16px!im
 
 <section class="acb-customer-hero acb-mix-hero" aria-label="AutoCare Bangladesh মার্কেটপ্লেস">
  <div class="acb-mix-hero-copy">
-  <span class="acb-customer-kicker">BANGLADESH'S AUTOMOTIVE MARKETPLACE</span>
-  <h2>গাড়ি-বাইকের <em>কেনাকাটা</em> এখন আরও সহজ</h2>
-  <p>এক জায়গায় খুঁজুন গাড়ি ও বাইকের বিজ্ঞাপন, অরিজিনাল পার্টস, ইঞ্জিন অয়েল এবং নির্ভরযোগ্য গ্যারেজ সার্ভিস। পণ্য অর্ডার করুন সরাসরি ওয়েবসাইটে।</p>
+  <span class="acb-customer-kicker">AUTOCARE BANGLADESH • এক ঠিকানায় সব সমাধান</span>
+  <h2>আপনার গাড়ি ও বাইকের <em>সব প্রয়োজন</em> এখন এক জায়গায়</h2>
+  <p>পছন্দের পার্টস ও ইঞ্জিন অয়েল খুঁজুন, ওয়েবসাইটে অর্ডার করুন, গাড়ি-বাইকের বিজ্ঞাপন দেখুন এবং গ্যারেজ সার্ভিস বুক করুন।</p>
   <div class="acb-mix-hero-actions">
-   <button type="button" onclick="document.getElementById('publicProducts').scrollIntoView({behavior:'smooth',block:'start'})">🛒 পণ্য কিনুন</button>
+   <button type="button" onclick="document.getElementById('publicProducts').scrollIntoView({behavior:'smooth',block:'start'})">🛒 পণ্য খুঁজুন <span>→</span></button>
    <button type="button" class="acb-hero-secondary" onclick="document.getElementById('vehicleMarketplace').scrollIntoView({behavior:'smooth',block:'start'})">🚘 গাড়ি-বাইক দেখুন</button>
   </div>
-  <div class="acb-mix-trust"><span>✓ অনলাইন অর্ডার</span><span>✓ দেশজুড়ে সেবা</span><span>✓ গ্যারেজ বুকিং</span></div>
+  <div class="acb-mix-trust"><span>✓ ক্যাশ অন ডেলিভারি</span><span>✓ অর্ডার ট্র্যাকিং</span><span>✓ গ্যারেজ বুকিং</span></div>
  </div>
  <div class="acb-mix-hero-visual" aria-hidden="true"><div class="acb-hero-orbit"></div><div class="acb-hero-car">🚙</div><div class="acb-hero-bike">🏍️</div><div class="acb-hero-tag">আপনার অটোমোটিভ সঙ্গী</div></div>
 </section>
@@ -585,6 +637,11 @@ footer{background:#102b46!important;color:#dce6f2!important;padding:28px 16px!im
  <button type="button" data-category="টায়ার ও ব্যাটারি"><span>🛞</span><b>টায়ার</b></button>
  <button type="button" data-category="গ্যারেজ সার্ভিস" aria-label="গ্যারেজ সার্ভিস"><span class="acb-garage-logo" aria-hidden="true"><svg viewBox="0 0 96 64" role="img" xmlns="http://www.w3.org/2000/svg"><path d="M9 29 48 7l39 22v28H9z" fill="#f4edff" stroke="#6422b8" stroke-width="4" stroke-linejoin="round"/><path d="M19 30 48 14l29 16" fill="none" stroke="#9b5de5" stroke-width="3"/><path d="M22 34h52v23H22z" fill="#fff" stroke="#6422b8" stroke-width="3"/><path d="M29 39h38v18H29z" fill="#e7d7ff"/><path d="M35 57V43h26v14" fill="none" stroke="#6422b8" stroke-width="2"/><path d="M10 14 15 8l8 4-3 8-8 1z" fill="#f4b942" stroke="#6422b8" stroke-width="2"/><path d="m77 8 7-5 7 7-5 7-8-2z" fill="#f4b942" stroke="#6422b8" stroke-width="2"/><path d="M38 49h20" stroke="#6422b8" stroke-width="2" stroke-linecap="round"/></svg></span><b>গ্যারেজ</b></button>
  <button type="button" data-category="টুলস ও এক্সেসরিজ"><span>🧰</span><b>অন্যান্য</b></button>
+</section>
+<section class="acb-benefit-strip" aria-label="AutoCare সুবিধা">
+ <article><span>🛍️</span><div><b>সহজ অনলাইন অর্ডার</b><small>অ্যাকাউন্ট ছাড়াই পণ্য অর্ডার করুন</small></div></article>
+ <article><span>📦</span><div><b>অর্ডার ট্র্যাকিং</b><small>অর্ডারের অবস্থা নিজেই দেখুন</small></div></article>
+ <article><span>💬</span><div><b>সরাসরি সহায়তা</b><small>প্রয়োজনে Admin Support-এ যোগাযোগ</small></div></article>
 </section>
 <div id="accountProfileModal" role="dialog" aria-modal="true" aria-label="আমার Profile" style="display:none;position:fixed;inset:0;z-index:3000;background:#061a3180;align-items:center;justify-content:center;padding:18px"><div style="width:min(100%,430px);background:#fff;border-radius:16px;padding:20px;box-shadow:0 15px 45px #0004"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">👤 আমার Profile</h2><button type="button" onclick="closeAccountProfile()">✕</button></div><div id="accountProfileContent" style="margin-top:12px"></div><button class="full" type="button" onclick="closeAccountProfile()">বন্ধ করুন</button></div></div>
 <section id="accountBar" style="display:none;max-width:900px;margin:12px auto;padding:10px 16px;background:#eaf3fb;border:1px solid #cbdced;border-radius:10px;align-items:center;justify-content:space-between;gap:10px">
