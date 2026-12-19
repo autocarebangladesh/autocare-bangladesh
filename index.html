@@ -1010,7 +1010,7 @@ function renderRoleDashboardMenu(role){
   html+=item("🛒 আমার অর্ডার","sellerMenuGo('orders')");
   html+=item("💰 বিক্রি ও কমিশন","sellerMenuGo('sales')");
   html+=item("🚚 ডেলিভারি","sellerMenuGo('delivery')");
-  html+=item("＋ নতুন পণ্য যোগ","openSellerProductForm();toggleSellerThreeDotMenu()","background:#16834a");
+  html+=item("＋ নতুন পণ্য যোগ","closeAccountThreeDotMenu();openSellerProductForm()","background:#16834a");
  }else if(role==="garage"){
   html+=item("🏪 Garage Dashboard","garageMenuGo()","background:#245b91");
   html+=item("🔧 আমার গ্যারেজ বুকিং","garageMenuGo()");
@@ -1018,6 +1018,7 @@ function renderRoleDashboardMenu(role){
  host.innerHTML=html;
 }
 function garageMenuGo(){
+ closeAccountThreeDotMenu();
  const menu=document.getElementById("sellerThreeDotMenu");if(menu)menu.style.display="none";
  document.getElementById("garageDashboardSection")?.scrollIntoView({behavior:"smooth",block:"start"});
  loadGarageOwnerBookings();
@@ -1027,6 +1028,7 @@ function toggleSellerThreeDotMenu(){
  if(menu)menu.style.display=menu.style.display==="block"?"none":"block";
 }
 function sellerMenuGo(section){
+ closeAccountThreeDotMenu();
  const menu=document.getElementById("sellerThreeDotMenu");if(menu)menu.style.display="none";
  if(section==="dashboard"){document.getElementById("sellerDashboardSection")?.scrollIntoView({behavior:"smooth",block:"start"});loadSellerWorkspace();return;}
  if(section==="posts"){loadMyClassifiedAds();setTimeout(()=>document.getElementById("myClassifiedAds")?.scrollIntoView({behavior:"smooth",block:"start"}),250);return;}
@@ -1560,6 +1562,8 @@ function toggleAccountThreeDotMenu(){
 function closeAccountThreeDotMenu(){
  const menu=document.getElementById("accountThreeDotMenu");
  if(menu)menu.style.display="none";
+ const account=document.getElementById("accountMenu");
+ if(account)account.open=false;
 }
 async function openAccountProfile(){
  closeAccountThreeDotMenu();
