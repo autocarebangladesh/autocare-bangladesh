@@ -827,7 +827,7 @@ footer{background:#102b46!important;color:#dce6f2!important;padding:28px 16px!im
 
 <div class="modal" id="orderModal"><div class="modal-box">
 <h2>অর্ডার তথ্য</h2>
-<p style="font-size:13px;color:#555">অ্যাকাউন্ট ছাড়াই অর্ডার করতে আপনার নাম, মোবাইল নম্বর ও ডেলিভারি ঠিকানা দিন।</p>
+<p style="font-size:13px;color:#555">অ্যাকাউন্ট ছাড়াই অর্ডার করতে আপনার নাম, মোবাইল নম্বর ও ডেলিভারি ঠিকানা দিন। পণ্য হাতে পেয়ে Cash on Delivery-তে টাকা পরিশোধ করবেন।</p>
 <input id="orderCustomerName" placeholder="আপনার নাম">
 <input id="orderPhone" inputmode="tel" placeholder="মোবাইল নম্বর">
 <input id="orderAddress" placeholder="সম্পূর্ণ ডেলিভারি ঠিকানা">
@@ -1363,13 +1363,20 @@ async function placeCustomerOrder(){
   const orderTotal=Number(orderData.total_amount||0);
   customerCart=[];renderCart();document.getElementById("orderModal").style.display="none";
   window.lastSubmittedOrderId=orderId;window.lastSubmittedOrderPhone=phone;
-  document.getElementById("paymentOrderInfo").textContent="Order ID: "+orderId+" | মোট: ৳ "+orderTotal.toLocaleString("en-BD");
-  document.getElementById("paymentAmount").value=orderTotal.toFixed(2);
-  document.getElementById("paymentReference").value="";
-  document.getElementById("paymentMessage").textContent="";
-  document.getElementById("paymentModal").style.display="flex";
   document.getElementById("trackOrderId").value=orderId;
   document.getElementById("trackOrderPhone").value=phone;
+  const trackingPanel=document.getElementById("orderTrackPanel");
+  trackingPanel.hidden=false;
+  const success=document.getElementById("guestOrderTrackResult");
+  success.replaceChildren();
+  const heading=document.createElement("b");
+  heading.textContent="অর্ডার সফলভাবে জমা হয়েছে!";
+  const details=document.createElement("p");
+  details.textContent="অর্ডার নম্বর: "+orderId+" | মোট (ডেলিভারি চার্জসহ): ৳ "+orderTotal.toLocaleString("en-BD");
+  const cod=document.createElement("p");
+  cod.textContent="পেমেন্ট পদ্ধতি: পণ্য হাতে পেয়ে Cash on Delivery-তে পরিশোধ করবেন। এখন কোনো পেমেন্ট তথ্য দেওয়ার প্রয়োজন নেই।";
+  success.append(heading,details,cod);
+  trackingPanel.scrollIntoView({behavior:"smooth",block:"start"});
   await loadPublicProducts();
  }catch(error){message.textContent="অর্ডার জমা হয়নি: "+error.message;}
 }
