@@ -1226,23 +1226,26 @@ function acbStartSellerOrderPolling(userId){
   if(document.visibilityState==="hidden"||!db)return;
   try{
    const {data,error}=await db.rpc("seller_list_my_order_items_v2");
-   acbUpdateSellerOrderAlert(userId,data||[],error);
+   const hasNewOrder=acbUpdateSellerOrderAlert(userId,data||[],error);
+   if(hasNewOrder) await loadSellerWorkspace();
   }catch(e){console.warn("Seller order refresh failed:",e);}
  },30000);
 }
 function acbUpdateSellerOrderAlert(userId,rows,hasError){
  const badge=document.getElementById("sellerOrderBadge"),alertBox=document.getElementById("sellerOrderAlert");
- if(!badge||!alertBox)return;
- if(hasError){badge.textContent="অর্ডার আপডেট পাওয়া যাচ্ছে না";return;}
+ if(!badge||!alertBox)return false;
+ if(hasError){badge.textContent="অর্ডার আপডেট পাওয়া যাচ্ছে না";return false;}
  const pending=(rows||[]).filter(x=>(x.seller_status||"pending")==="pending"&&x.order_status!=="cancelled"&&x.order_status!=="delivered");
  badge.textContent="নতুন অর্ডার: "+pending.length.toLocaleString("bn-BD");
  const key="acb_seller_seen_order_items_"+userId;
  const ids=(rows||[]).map(x=>String(x.order_item_id||"")).filter(Boolean);
  let previous=null;try{previous=JSON.parse(sessionStorage.getItem(key)||"null");}catch(_){}
+ let hasNewOrder=false;
  if(Array.isArray(previous)){
   const fresh=ids.filter(id=>!previous.includes(id));
   if(fresh.length){
-   alertBox.textContent="🔔 আপনার দোকানে "+fresh.length.toLocaleString("bn-BD")+"টি নতুন অর্ডার এসেছে। নিচে অর্ডার তালিকা দেখুন।";
+   hasNewOrder=true;
+   alertBox.textContent="🔔 আপনার দোকানে "+fresh.length.toLocaleString("bn-BD")+"টি নতুন অর্ডার এসেছে। অর্ডারের তালিকা আপডেট করা হয়েছে।";
    alertBox.style.display="block";
    if("Notification" in window && Notification.permission==="granted"){
     try{const notice=new Notification("AutoCare Bangladesh — নতুন অর্ডার",{body:"আপনার দোকানে "+fresh.length+"টি নতুন অর্ডার এসেছে। Seller Dashboard খুলে দেখুন।",icon:"/icon.svg",tag:"acb-seller-orders"});notice.onclick=()=>{window.focus();document.getElementById("sellerOrdersSection")?.scrollIntoView({behavior:"smooth",block:"start"});notice.close();};}catch(e){console.warn("Seller notification could not be shown:",e);}
@@ -1252,6 +1255,7 @@ function acbUpdateSellerOrderAlert(userId,rows,hasError){
   alertBox.style.display="none";
  }
  try{sessionStorage.setItem(key,JSON.stringify(ids));}catch(_){}
+ return hasNewOrder;
 }
 
 async function loadSellerWorkspace(){
@@ -1494,13 +1498,22 @@ async function trackGuestOrder(){
   const labels={pending:"অপেক্ষমাণ",confirmed:"নিশ্চিত",processing:"প্রস্তুত করা হচ্ছে",shipped:"পাঠানো হয়েছে",delivered:"ডেলিভারি সম্পন্ন",cancelled:"বাতিল"};
   const paymentLabels={pending:"যাচাইয়ের অপেক্ষায়",verified:"যাচাই সম্পন্ন",paid:"পরিশোধিত",failed:"ব্যর্থ",rejected:"বাতিল"};
   const deliveryLabels={pending:"ডেলিভারি অপেক্ষমাণ",assigned:"ডেলিভারি বরাদ্দ হয়েছে",picked_up:"পণ্য সংগ্রহ করা হয়েছে",in_transit:"পথে আছে",delivered:"পৌঁছে দেওয়া হয়েছে",failed:"ডেলিভারি ব্যর্থ"};
+  const sellerLabels={pending:"বিক্রেতার সিদ্ধান্তের অপেক্ষায়",accepted:"বিক্রেতা অর্ডার গ্রহণ করেছেন",rejected:"বিক্রেতা অর্ডার গ্রহণ করেননি",preparing:"বিক্রেতা পণ্য প্রস্তুত করছেন",ready_for_dispatch:"কুরিয়ারে দেওয়ার জন্য প্রস্তুত"};
   const title=document.createElement("b");title.textContent="অর্ডার #"+String(order.order_id).toUpperCase();
   const amount=document.createElement("p");amount.textContent="মোট: ৳ "+Number(order.total_amount||0).toLocaleString("en-BD");
   const status=document.createElement("p");status.textContent="অর্ডার: "+(labels[order.order_status]||order.order_status);
   const payment=document.createElement("p");payment.textContent="পেমেন্ট: "+(paymentLabels[order.payment_status]||order.payment_status||"তথ্য জমা হয়নি");
   const delivery=document.createElement("p");delivery.textContent="ডেলিভারি: "+(deliveryLabels[order.delivery_status]||order.delivery_status||"আপডেট অপেক্ষমাণ");
   host.append(title,amount,status,payment,delivery);
-  (order.items||[]).forEach(item=>{const row=document.createElement("p");row.textContent=item.product_name+" × "+item.quantity+" — ৳ "+Number(item.line_total||0).toLocaleString("en-BD");host.appendChild(row);});
+  (order.items||[]).forEach(item=>{
+   const card=document.createElement("article");card.style.cssText="border:1px solid #dce5ed;border-radius:9px;padding:10px;margin:8px 0;background:#fff";
+   const name=document.createElement("b");name.textContent=item.product_name+" × "+item.quantity+" — ৳ "+Number(item.line_total||0).toLocaleString("en-BD");
+   const sellerStatus=document.createElement("p");sellerStatus.style.margin="7px 0 0";sellerStatus.textContent="বিক্রেতার অবস্থা: "+(sellerLabels[item.seller_status||"pending"]||item.seller_status||sellerLabels.pending);
+   card.append(name,sellerStatus);
+   if(item.seller_note){const note=document.createElement("p");note.style.margin="5px 0 0";note.textContent="বিক্রেতার নোট: "+item.seller_note;card.appendChild(note);}
+   if(item.seller_updated_at){const updated=document.createElement("small");updated.textContent="সর্বশেষ আপডেট: "+new Date(item.seller_updated_at).toLocaleString("bn-BD");card.appendChild(updated);}
+   host.appendChild(card);
+  });
  }catch(error){host.textContent=error.message;}
 }
 function openOrderForm(){if(!customerCart.length){alert("আগে কার্টে পণ্য যোগ করুন।");return;}document.getElementById("orderModal").style.display="flex";document.getElementById("orderMessage").textContent="";}
