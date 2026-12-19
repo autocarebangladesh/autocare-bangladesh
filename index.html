@@ -560,8 +560,10 @@ footer{background:#30145f!important}
 </section>
 <section id="sellerDashboardSection" style="display:none;background:#edf5ff;padding:16px;border-radius:12px;margin:20px 0">
 <h2 style="margin:0 0 8px;text-align:left">🏬 Seller Dashboard</h2>
-<p style="font-size:14px;text-align:center">তিন ডট মেনু থেকে নিজের দোকান, পণ্য, পোস্ট, অর্ডার ও ডেলিভারির তথ্য দেখুন।</p>
-<button class="full" style="background:#245b91" onclick="loadSellerWorkspace()">ড্যাশবোর্ড রিফ্রেশ করুন</button>
+<p style="font-size:14px;text-align:center">নিজের দোকান, পণ্য, অনলাইন অর্ডার ও ডেলিভারি পরিচালনা করুন।</p>
+<div id="sellerOrderAlert" role="status" style="display:none;background:#fff7df;border:1px solid #f1d48a;color:#76500a;padding:11px;border-radius:9px;margin:10px 0;font-size:13px"></div>
+<p id="sellerOrderBadge" style="margin:8px 0;text-align:center;color:#4c2498;font-weight:700">অর্ডারের তথ্য দেখতে ড্যাশবোর্ড রিফ্রেশ করুন</p>
+<button class="full" style="background:#245b91" onclick="loadSellerWorkspace()">↻ ড্যাশবোর্ড ও নতুন অর্ডার রিফ্রেশ করুন</button>
 <div id="sellerWorkspace" style="margin-top:12px"></div>
 </section>
 <section id="garageDashboardSection" style="display:none;background:#fff8e8;padding:16px;border-radius:12px;margin:20px 0">
@@ -1038,6 +1040,7 @@ async function loadSellerWorkspace(){
   db.rpc("seller_list_my_delivery_jobs"),
   db.rpc("seller_get_my_sales_summary")
  ]);
+ acbUpdateSellerOrderAlert(user.id,ordersResult.data||[],!!ordersResult.error);
  if(productsResult.error){host.textContent="পণ্য আনা যায়নি: "+productsResult.error.message;return;}
  host.replaceChildren();
  const shopBox=document.createElement("div");
@@ -1085,14 +1088,16 @@ async function loadSellerWorkspace(){
  else ordersResult.data.forEach(o=>{
   const card=document.createElement("article");card.style.cssText="background:white;border:1px solid #dce4ed;border-radius:8px;padding:10px;margin:8px 0";
   const title=document.createElement("b");title.textContent=o.product_name+" × "+o.quantity;
-  const amount=document.createElement("p");amount.textContent="মোট: ৳"+Number(o.line_total).toLocaleString("en-BD")+" | অর্ডার Status: "+o.order_status;
+  const statusLabels={pending:"অপেক্ষমাণ",confirmed:"নিশ্চিত",processing:"প্রস্তুত হচ্ছে",shipped:"পাঠানো হয়েছে",delivered:"ডেলিভারি সম্পন্ন",cancelled:"বাতিল",accepted:"গ্রহণ করা হয়েছে",rejected:"বাতিল করেছেন",preparing:"প্রস্তুত হচ্ছে",ready_for_dispatch:"ডেলিভারির জন্য প্রস্তুত"};
+  const orderRef=document.createElement("small");orderRef.textContent="অর্ডার নম্বর: "+String(o.order_id||"").slice(0,8).toUpperCase();
+  const amount=document.createElement("p");amount.textContent="পণ্যের মোট: ৳"+Number(o.line_total).toLocaleString("en-BD")+" | অর্ডার: "+(statusLabels[o.order_status]||o.order_status);
   const customer=document.createElement("p");customer.textContent="Customer: "+(o.customer_name||"")+" | ফোন: "+(o.customer_phone||"");
   const address=document.createElement("p");address.textContent="ঠিকানা: "+(o.delivery_address||"");
   const fulfil=document.createElement("p");fulfil.textContent="আপনার পণ্যের প্রস্তুতি: "+(o.seller_status||"pending")+(o.seller_note?" | Note: "+o.seller_note:"");
-  card.append(title,amount,customer,address,fulfil);
+  card.append(title,orderRef,amount,customer,address,fulfil);
   const next=o.seller_status==="pending"?["accepted","rejected"]:o.seller_status==="accepted"?["preparing"]:o.seller_status==="preparing"?["ready_for_dispatch"]:[];
   if(next.length&&o.order_status!=="cancelled"&&o.order_status!=="delivered"){
-   const select=document.createElement("select");select.style.cssText="width:100%;padding:10px;margin:6px 0";next.forEach(v=>select.add(new Option(v,v)));
+   const select=document.createElement("select");select.style.cssText="width:100%;padding:10px;margin:6px 0";next.forEach(v=>select.add(new Option(({accepted:"অর্ডার গ্রহণ",rejected:"অর্ডার বাতিল",preparing:"পণ্য প্রস্তুত হচ্ছে",ready_for_dispatch:"ডেলিভারির জন্য প্রস্তুত"})[v]||v,v)));
    const note=document.createElement("input");note.placeholder="Order Note (ঐচ্ছিক)";
    const update=document.createElement("button");update.className="full";update.textContent="অর্ডার Status আপডেট";
    update.onclick=async()=>{update.disabled=true;const x=await db.rpc("seller_update_my_order_item_status",{p_item_id:o.order_item_id,p_status:select.value,p_note:note.value.trim()});if(x.error){alert("আপডেট হয়নি: "+x.error.message);update.disabled=false;}else{alert("আপনার পণ্যের অর্ডার আপডেট হয়েছে।");loadSellerWorkspace();}};
