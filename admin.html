@@ -124,7 +124,7 @@ header p{color:#c6d9d9}
 </head>
 <body>
 <header><div><h1>AutoCare Bangladesh</h1><p>Super Admin Dashboard</p></div><div class="header-menu"><button type="button" aria-label="Admin menu" onclick="toggleHeaderMenu()">⋮</button><div id="headerMenu" class="header-menu-list">
-<button onclick="headerGo('dashboard')">🏠 Admin Dashboard</button><button onclick="loadProfile();toggleHeaderMenu()">👤 Profile</button><button onclick="loadCustomers();toggleHeaderMenu()">👥 Customer</button><button onclick="loadSellers();toggleHeaderMenu()">🏪 Seller</button><button onclick="loadModule('garage');toggleHeaderMenu()">🔧 Garage</button><button onclick="loadModule('garage_bookings');toggleHeaderMenu()">📅 Garage Bookings</button><button onclick="loadModule('classified');toggleHeaderMenu()">📢 Classified Ads</button><button onclick="loadModule('reviews');toggleHeaderMenu()">⭐ Product Reviews</button><button onclick="loadModule('support');toggleHeaderMenu()">🎧 Customer Support</button><button onclick="loadModule('products');toggleHeaderMenu()">📦 Products</button><button onclick="loadModule('orders');toggleHeaderMenu()">🧾 Orders</button><button onclick="loadModule('payments');toggleHeaderMenu()">💳 Payments</button><button onclick="loadModule('delivery');toggleHeaderMenu()">🚚 Delivery</button><button onclick="loadModule('commission');toggleHeaderMenu()">💰 Commission Rules</button><button onclick="loadModule('commission_earnings');toggleHeaderMenu()">📊 Commission Earnings</button><button onclick="loadModule('commission_payments');toggleHeaderMenu()">💸 Seller Payment Requests</button><button onclick="loadModule('activity_log');toggleHeaderMenu()">🧾 Admin Activity Log</button><button onclick="loadModule('staff');toggleHeaderMenu()">🛡️ Staff Admin</button><button onclick="loadAdminReports();toggleHeaderMenu()">📊 Reports</button><button onclick="openArchiveManager();toggleHeaderMenu()">🗂️ Archive / Restore</button><button onclick="loadWebsiteImages();toggleHeaderMenu()">🖼️ Website Design & Images</button><button class="menu-logout" onclick="logout()">↪ Logout</button>
+<button onclick="headerGo('dashboard')">🏠 Admin Dashboard</button><button onclick="loadProfile();toggleHeaderMenu()">👤 Profile</button><button onclick="loadCustomers();toggleHeaderMenu()">👥 Customer</button><button onclick="loadSellers();toggleHeaderMenu()">🏪 Seller</button><button onclick="loadModule('garage');toggleHeaderMenu()">🔧 Garage</button><button onclick="loadModule('garage_bookings');toggleHeaderMenu()">📅 Garage Bookings</button><button onclick="loadModule('classified');toggleHeaderMenu()">📢 Classified Ads</button><button onclick="loadModule('reviews');toggleHeaderMenu()">⭐ Product Reviews</button><button onclick="loadModule('support');toggleHeaderMenu()">🎧 Customer Support</button><button onclick="loadModule('products');toggleHeaderMenu()">📦 Products</button><button onclick="loadModule('orders');toggleHeaderMenu()">🧾 Orders</button><button onclick="loadModule('payments');toggleHeaderMenu()">💳 Payments</button><button onclick="loadModule('delivery');toggleHeaderMenu()">🚚 Delivery</button><button onclick="loadModule('commission');toggleHeaderMenu()">💰 Commission Rules</button><button onclick="loadModule('commission_earnings');toggleHeaderMenu()">📊 Commission Earnings</button><button onclick="loadModule('commission_payments');toggleHeaderMenu()">💸 Seller Payment Requests</button><button onclick="loadModule('activity_log');toggleHeaderMenu()">🧾 Admin Activity Log</button><button onclick="loadModule('low_stock');toggleHeaderMenu()">⚠️ Low Stock Alert</button><button onclick="loadModule('seller_accounts');toggleHeaderMenu()">💼 Seller Outstanding Accounts</button><button onclick="loadModule('staff');toggleHeaderMenu()">🛡️ Staff Admin</button><button onclick="loadAdminReports();toggleHeaderMenu()">📊 Reports</button><button onclick="openArchiveManager();toggleHeaderMenu()">🗂️ Archive / Restore</button><button onclick="loadWebsiteImages();toggleHeaderMenu()">🖼️ Website Design & Images</button><button class="menu-logout" onclick="logout()">↪ Logout</button>
 </div></div></header>
 <main class="wrap">
 <section class="welcome"><h2 style="margin:0 0 7px">স্বাগতম, Super Admin</h2><div id="identity">আপনার অ্যাকাউন্ট যাচাই করা হচ্ছে...</div><div id="message"></div></section>
@@ -141,6 +141,7 @@ header p{color:#c6d9d9}
   </div>
  </div>
  <div id="ccHealth" role="status" style="background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;border-radius:10px;padding:10px 12px;font-size:12px;display:none"></div>
+ <div id="ccLowStockNotice" role="status" style="display:none;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;border-radius:12px;padding:13px 15px;font-size:13px;line-height:1.5"><b>⚠️ Low Stock Alert</b><span id="ccLowStockNoticeText"></span><button type="button" onclick="loadModule('low_stock')" style="margin-left:8px;background:#9a3412">কম স্টকের পণ্য দেখুন</button></div>
  <div class="cc-toolbar"><div><h3>ব্যবসা পরিচালনা</h3><p>যে বিভাগে কাজ করবেন সেটি নির্বাচন করুন</p></div><button class="cc-refresh" type="button" onclick="loadControlSummary()">↻ তথ্য রিফ্রেশ</button></div>
  <div class="cc-actions">
   <button class="cc-action" type="button" onclick="loadModule('orders')"><span class="cc-icon">🧾</span><b>অর্ডার পরিচালনা</b><small>নতুন অর্ডার, স্ট্যাটাস ও পণ্যের বিবরণ</small><em>Order Center</em></button>
@@ -157,7 +158,7 @@ header p{color:#c6d9d9}
   <button class="cc-action" type="button" onclick="loadModule('garage_bookings')"><span class="cc-icon">📅</span><b>গ্যারেজ বুকিং</b><small>সার্ভিস বুকিং ও স্ট্যাটাস</small><em>Bookings</em></button>
   <button class="cc-action" type="button" onclick="loadCustomers()"><span class="cc-icon">👥</span><b>Customer পরিচালনা</b><small>গ্রাহকের তথ্য ও অ্যাকাউন্ট</small><em>Customers</em></button>
   <button class="cc-action" type="button" onclick="loadModule('staff')"><span class="cc-icon">🛡️</span><b>Staff অনুমতি</b><small>কোন Staff কোন কাজ করতে পারবে</small><em>Security</em></button>
-  <button class="cc-action" type="button" onclick="loadModule('activity_log')"><span class="cc-icon">🧾</span><b>Admin Activity Log</b><small>কে কখন কোন তথ্য পরিবর্তন করেছেন</small><em>Audit Trail</em></button>
+  <button class="cc-action" type="button" onclick="loadModule('activity_log')"><span class="cc-icon">🧾</span><b>Admin Activity Log</b><small>কে কখন কোন তথ্য পরিবর্তন করেছেন</small><em>Audit Trail</em></button><button class="cc-action" type="button" onclick="loadModule('low_stock')"><span class="cc-icon">⚠️</span><b>Low Stock Notification</b><small>স্টক ৫ বা কম এমন সক্রিয় পণ্য</small><em>Inventory Alert</em></button><button class="cc-action" type="button" onclick="loadModule('seller_accounts')"><span class="cc-icon">💼</span><b>Seller Outstanding Account</b><small>Seller-এর বাকি ও পরিশোধিত কমিশন</small><em>Seller Finance</em></button>
  </div>
  <div class="cc-lower">
   <div class="cc-box"><h3>জরুরি কাজের তালিকা</h3>
@@ -243,6 +244,8 @@ async function loadControlSummary(){
     const low=rows.filter(x=>x.active===true&&!x.archived_at&&Number(x.stock||0)<=5).length;
     el.textContent=String(low);
     el.title="সক্রিয় ও প্রকাশিত পণ্যের মধ্যে স্টক ৫ বা কম";
+    const notice=document.getElementById("ccLowStockNotice"),noticeText=document.getElementById("ccLowStockNoticeText");
+    if(notice&&noticeText){notice.style.display=low>0?"block":"none";noticeText.textContent=low>0?" — "+low+"টি সক্রিয় পণ্যের স্টক ৫ বা কম। দ্রুত পুনরায় স্টক দিন।":"";}
     return;
    }
    if(id==="ccSellers"){
@@ -285,6 +288,8 @@ const MODULES={
  commission_earnings:{title:"Commission Earnings",rpc:"admin_list_order_commissions",cols:["order_id","seller_user_id","gross_amount","rate_percent","commission_amount","status","created_at"]},
  commission_payments:{title:"Commission Payment Requests",rpc:"admin_list_commission_payment_requests",cols:["seller_user_id","amount","method","reference","status","admin_note","created_at"]},
  activity_log:{title:"Admin Activity Log — কে কখন কী পরিবর্তন করেছেন",rpc:"admin_list_activity_log",cols:["actor_name","actor_role","action","table_name","record_id","changed_data","created_at"]},
+ low_stock:{title:"⚠️ Low Stock Notification — স্টক ৫ বা কম",rpc:"admin_list_marketplace_products",cols:[]},
+ seller_accounts:{title:"Seller Outstanding Commission & Payment Accounts",rpc:"admin_list_order_commissions",cols:[]},
  staff:{title:"Staff Admin Permissions",rpc:"admin_list_staff_permissions",cols:["user_id","can_manage_products","can_manage_orders","can_manage_delivery","can_manage_payments","active","archived_at"]}
 };
 async function loadModule(key){
@@ -337,6 +342,33 @@ async function loadModule(key){
    host.appendChild(box);
   });
   return;
+ }
+ if(key==="low_stock"){
+  const {data:products,error}=await db.rpc("admin_list_marketplace_products");
+  if(error){result.textContent="কম স্টকের তালিকা আনা যায়নি: "+error.message;return;}
+  const [sellerResult]=await Promise.all([db.rpc("admin_list_sellers")]);
+  const sellerMap=new Map((sellerResult.error?[]:(sellerResult.data||[])).map(s=>[String(s.user_id),s]));
+  const low=(products||[]).filter(p=>p.active===true&&!p.archived_at&&Number(p.stock??0)<=5).sort((a,b)=>Number(a.stock??0)-Number(b.stock??0));
+  result.replaceChildren();const intro=document.createElement("p");intro.textContent="শুধু সক্রিয় ও Archive না করা পণ্য দেখানো হচ্ছে। স্টক ০ হলে পণ্য শেষ, ১–৫ হলে দ্রুত পুনরায় স্টক দিন।";result.appendChild(intro);
+  if(!low.length){const empty=document.createElement("p");empty.textContent="এখন কোনো সক্রিয় পণ্যের স্টক ৫ বা কম নেই।";result.appendChild(empty);return;}
+  const grid=document.createElement("div");grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px";
+  low.forEach(p=>{const s=sellerMap.get(String(p.seller_user_id||""));const card=document.createElement("article");card.style.cssText="border:1px solid #f3c98b;border-radius:13px;padding:13px;background:#fffaf1;display:grid;gap:7px";const name=document.createElement("b");name.textContent=p.name||"নাম নেই";const stock=document.createElement("strong");stock.textContent="বর্তমান স্টক: "+Number(p.stock??0);stock.style.cssText="font-size:19px;color:"+(Number(p.stock??0)===0?"#b42318":"#9a6700");const shop=document.createElement("span");shop.textContent="Seller: "+(s?.shop_name||"Admin-এর পণ্য");const price=document.createElement("span");price.textContent="দাম: ৳"+Number(p.price||0).toLocaleString("en-BD");const category=document.createElement("small");category.textContent="ক্যাটাগরি: "+(p.category||"—");card.append(name,stock,shop,price,category);grid.appendChild(card);});
+  result.appendChild(grid);return;
+ }
+ if(key==="seller_accounts"){
+  result.textContent="Seller কমিশন ও পেমেন্ট হিসাব আনা হচ্ছে...";
+  const [cr,sr,pr]=await Promise.all([db.rpc("admin_list_order_commissions"),db.rpc("admin_list_sellers"),db.rpc("admin_list_commission_payment_requests")]);
+  const failed=[cr,sr,pr].find(x=>x.error);if(failed){result.textContent="হিসাব আনা যায়নি: "+failed.error.message;return;}
+  const commissions=cr.data||[],sellers=sr.data||[],requests=pr.data||[],sellerMap=new Map(sellers.map(s=>[String(s.user_id),s])),accounts=new Map();
+  commissions.forEach(c=>{const id=String(c.seller_user_id||"");if(!id)return;if(!accounts.has(id))accounts.set(id,{seller_id:id,total:0,paid:0,outstanding:0,records:0});const a=accounts.get(id),v=Number(c.commission_amount||0);a.total+=v;a.records++;if(c.status==="paid")a.paid+=v;else if(c.status==="pending")a.outstanding+=v;});
+  const money=v=>"৳"+Number(v||0).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2}),pendingRequests=requests.filter(r=>r.status==="pending");
+  const summary=document.createElement("div");summary.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin-bottom:14px";
+  [["মোট কমিশন",commissions.reduce((s,c)=>s+Number(c.commission_amount||0),0)],["পরিশোধিত",commissions.filter(c=>c.status==="paid").reduce((s,c)=>s+Number(c.commission_amount||0),0)],["বাকি কমিশন",commissions.filter(c=>c.status==="pending").reduce((s,c)=>s+Number(c.commission_amount||0),0)],["অপেক্ষমাণ পেমেন্ট অনুরোধ",pendingRequests.reduce((s,r)=>s+Number(r.amount||0),0)]].forEach(([label,value])=>{const box=document.createElement("div");box.style.cssText="background:#f2f7f5;border:1px solid #dcece5;border-radius:10px;padding:12px";const l=document.createElement("small");l.textContent=label;const v=document.createElement("b");v.textContent=money(value);v.style.cssText="display:block;font-size:18px;margin-top:5px";box.append(l,v);summary.appendChild(box);});
+  result.replaceChildren(summary);const note=document.createElement("p");note.style.cssText="font-size:12px;color:#667085";note.textContent="বাকি কমিশন = delivered অর্ডারের pending কমিশন। Payment request আলাদা দেখানো হয়েছে, যাতে দ্বিগুণ হিসাব না হয়।";result.appendChild(note);
+  const wrap=document.createElement("div");wrap.style.cssText="overflow-x:auto;max-width:100%";const table=document.createElement("table");table.style.cssText="width:100%;min-width:720px;border-collapse:collapse";const head=document.createElement("tr");
+  ["দোকান","মোট কমিশন","পরিশোধিত","বাকি","কমিশন রেকর্ড","Pending Request"].forEach(v=>{const th=document.createElement("th");th.textContent=v;th.style.cssText="text-align:left;padding:9px;background:#edf5f2";head.appendChild(th);});const thead=document.createElement("thead");thead.appendChild(head);table.appendChild(thead);const tbody=document.createElement("tbody");
+  [...accounts.values()].sort((a,b)=>b.outstanding-a.outstanding).forEach(a=>{const s=sellerMap.get(a.seller_id),pending=pendingRequests.filter(r=>String(r.seller_user_id)===a.seller_id),tr=document.createElement("tr");[s?.shop_name||s?.owner_name||a.seller_id,money(a.total),money(a.paid),money(a.outstanding),String(a.records),pending.length+"টি / "+money(pending.reduce((sum,r)=>sum+Number(r.amount||0),0))].forEach(v=>{const td=document.createElement("td");td.textContent=v;td.style.cssText="padding:9px;border-bottom:1px solid #e5ece9";tr.appendChild(td);});tbody.appendChild(tr);});
+  table.appendChild(tbody);wrap.appendChild(table);result.appendChild(wrap);if(!accounts.size){const empty=document.createElement("p");empty.textContent="এখনো কোনো Seller কমিশন রেকর্ড নেই।";result.appendChild(empty);}return;
  }
  if(key==="vehicle_catalog"){
   result.innerHTML='<p>নিচের তালিকায় গাড়ির ধরন, Brand এবং Model সম্পাদনা করুন। JSON-এর কাঠামো ঠিক রেখে পরিবর্তন করবেন।</p><textarea id="vehicleCatalogEditor" rows="22" spellcheck="false" style="width:100%;padding:12px;border:1px solid #b8c6d5;border-radius:8px;font-family:monospace;font-size:13px"></textarea><button type="button" id="saveVehicleCatalogButton">তালিকা সংরক্ষণ করুন</button><p id="vehicleCatalogMessage"></p>';
@@ -830,6 +862,12 @@ async function loadAdminReports(){
  const failed=results.filter(x=>x.error);
  note.textContent="হিসাবের নিয়ম: বিক্রির পরিমাণে শুধু Order Items-এর line total (ডেলিভারি চার্জ বাদ) ধরা হয়েছে। কমিশন শুধু delivered অর্ডারের total_amount থেকে সংশ্লিষ্ট কমিশন বাদ দিয়ে Seller-এর আনুমানিক পাওনা দেখানো হয়েছে। চলমান অর্ডার আলাদা দেখানো হয়েছে। "+(failed.length?failed.length+"টি রিপোর্ট উৎস থেকে তথ্য পাওয়া যায়নি: "+failed.map(x=>x.label).join(", "):"সব রিপোর্ট উৎস থেকে তথ্য পাওয়া গেছে।");
  host.appendChild(note);
+ // Daily and monthly sales: delivered orders only; item line value excludes delivery fee.
+ const dateKey=(iso,kind)=>{const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:kind==="day"?"2-digit":undefined}).formatToParts(new Date(iso));const v=Object.fromEntries(parts.map(p=>[p.type,p.value]));return kind==="day"?v.year+"-"+v.month+"-"+v.day:v.year+"-"+v.month;};
+ const aggregate=kind=>{const map=new Map();delivered.forEach(o=>{if(!o.created_at)return;const key=dateKey(o.created_at,kind);if(!map.has(key))map.set(key,{period:key,orders:0,sales:0});const x=map.get(key);x.orders++;x.sales+=itemSubtotals.get(String(o.id))||0;});return [...map.values()].sort((a,b)=>b.period.localeCompare(a.period));};
+ const addSalesTable=(headingText,rows)=>{const h=document.createElement("h4");h.textContent=headingText;h.style.margin="20px 0 8px";host.appendChild(h);const wrap=document.createElement("div");wrap.style.cssText="overflow-x:auto;max-width:100%";const t=document.createElement("table");t.style.cssText="width:100%;min-width:420px;border-collapse:collapse";const hr=document.createElement("tr");["সময়কাল","সম্পন্ন অর্ডার","বিক্রি (ডেলিভারি চার্জ বাদ)"].forEach(v=>{const th=document.createElement("th");th.textContent=v;th.style.cssText="text-align:left;padding:9px;background:#edf5f2";hr.appendChild(th);});const thd=document.createElement("thead");thd.appendChild(hr);t.appendChild(thd);const bd=document.createElement("tbody");rows.forEach(r=>{const tr=document.createElement("tr");[r.period,String(r.orders),money(r.sales)].forEach(v=>{const td=document.createElement("td");td.textContent=v;td.style.cssText="padding:9px;border-bottom:1px solid #e7edf3";tr.appendChild(td);});bd.appendChild(tr);});if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=3;td.textContent="এখনো কোনো delivered অর্ডার নেই।";tr.appendChild(td);bd.appendChild(tr);}t.appendChild(bd);wrap.appendChild(t);host.appendChild(wrap);};
+ addSalesTable("দৈনিক বিক্রির রিপোর্ট (সর্বশেষ ১৪ দিন)",aggregate("day").slice(0,14));
+ addSalesTable("মাসিক বিক্রির রিপোর্ট (সর্বশেষ ১২ মাস)",aggregate("month").slice(0,12));
  const financeResult=get("গ্যারেজ আয়-ব্যয়ের রিপোর্ট");
  if(!financeResult.error&&financeResult.data.length){
   const heading=document.createElement("h4");heading.textContent="গ্যারেজভিত্তিক আয়-ব্যয়";heading.style.marginTop="18px";host.appendChild(heading);
