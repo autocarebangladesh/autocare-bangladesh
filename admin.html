@@ -118,6 +118,8 @@ header p{color:#c6d9d9}
  .cc-action{min-width:0;overflow-wrap:anywhere}
  .table-scroll{max-width:100%;overflow-x:auto}
 }
+
+#adminBackDashboard{position:fixed;left:14px;bottom:16px;z-index:2000;display:none;border:0;border-radius:999px;padding:12px 17px;background:#214f4a;color:#fff;font-weight:700;box-shadow:0 5px 18px #17364035;font-size:15px}#adminBackDashboard:focus-visible{outline:3px solid #a8d8c8;outline-offset:3px}
 </style>
 </head>
 <body>
@@ -836,6 +838,17 @@ async function loadWebsiteImages(){
   const toolbar=document.querySelector(".admin-tools");if(toolbar){const btn=document.createElement("button");btn.type="button";btn.textContent="✨ Product Suggestions";btn.style.background="#6d35c8";btn.onclick=openCatalog;toolbar.appendChild(btn);}
   observe();
  });
+})();
+</script>
+<button id="adminBackDashboard" type="button" onclick="adminBackToDashboard()">← Admin Dashboard-এ ফিরুন</button>
+<script>
+function adminBackToDashboard(){document.querySelectorAll("main.wrap .panel").forEach(p=>p.style.display="none");const b=document.getElementById("adminBackDashboard");if(b)b.style.display="none";document.querySelector(".cc-dashboard")?.scrollIntoView({behavior:"smooth",block:"start"});}
+(function(){
+ const b=document.getElementById("adminBackDashboard");if(!b)return;
+ const update=()=>{const visible=[...document.querySelectorAll("main.wrap .panel")].some(p=>getComputedStyle(p).display!=="none");b.style.display=visible?"block":"none";};
+ const panels=document.querySelectorAll("main.wrap .panel");panels.forEach(p=>new MutationObserver(update).observe(p,{attributes:true,attributeFilter:["style","hidden"]}));
+ const main=document.querySelector("main.wrap");if(main)new MutationObserver(update).observe(main,{childList:true,subtree:true,attributes:true,attributeFilter:["style","hidden"]});
+ update();
 })();
 </script>
 </body>
