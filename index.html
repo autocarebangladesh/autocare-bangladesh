@@ -448,6 +448,27 @@ footer{background:#30145f!important}
 .product-info h3{font-size:14px!important;line-height:1.5!important;min-height:42px}
 @media(max-width:600px){.acb-help-line{padding:0 10px;margin:18px auto}.acb-help-line-inner{padding:16px;border-radius:15px}.acb-help-actions{width:100%}.acb-help-actions a{flex:1;padding:10px 8px;font-size:12px}.product-card-media{height:180px!important}.product-info{padding:11px!important}.acb-help-float{right:10px;bottom:82px;padding:11px 13px}}
 
+\n/* Preserve the already-approved production product-card and help-line styling */
+.product-wish-btn{display:none!important}
+.acb-help-line h2{font-size:16px!important;line-height:1.35}
+.acb-help-line p{font-size:11px!important;line-height:1.45}
+.acb-help-actions a{font-size:11px!important;min-height:36px;padding:8px 11px}
+.acb-help-float{font-size:11px!important;padding:9px 11px}
+@media(max-width:600px){
+ .acb-help-line h2{font-size:14px!important}
+ .acb-help-line p{font-size:10px!important}
+ .acb-help-actions a{font-size:10px!important;min-height:34px;padding:7px 8px}
+ .acb-help-float{font-size:10px!important;padding:8px 10px}
+}
+
+/* Compact familiar account dropdown in the bottom navigation */
+#sellerHeaderMenu{display:none!important}
+#accountMenu{max-width:640px;margin:14px auto 90px;box-shadow:0 4px 18px #17395c12}
+#accountMenu summary{font-size:15px;padding:13px 15px;text-align:left;background:#fff}
+#accountMenu .account-menu-items{padding:8px 12px 14px}
+#accountMenu .account-menu-items button{font-size:14px;border-radius:8px}
+#accountRoleMenuItems:empty{display:none}
+#accountLoggedInMenu[hidden],#accountGuestMenu[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -534,8 +555,17 @@ footer{background:#30145f!important}
 </section>
 
 <details class="account-menu" id="accountMenu" hidden>
-<summary>👤 আপনার অ্যাকাউন্ট ও লগইন</summary>
+<summary>👤 Account Menu</summary>
 <div class="account-menu-items">
+<div id="accountLoggedInMenu" hidden>
+<div id="accountRoleMenuItems"></div>
+<button class="full" type="button" onclick="openAccountProfile()">👤 Profile / প্রোফাইল</button>
+<button class="full" type="button" onclick="accountMenuGo('orders')">🛒 My Orders / আমার অর্ডার</button>
+<button class="full" type="button" onclick="openAccountSettings()">⚙️ Settings / সেটিংস</button>
+<div class="account-menu-divider"></div>
+<button class="full" type="button" style="background:#a33b3b" onclick="logoutCurrentAccount()">↪ Logout / লগআউট</button>
+</div>
+<div id="accountGuestMenu">
 <button class="full" type="button" onclick="openLogin('customer')">১. Customer Login — ক্রেতা লগইন</button>
 <button class="full" type="button" onclick="openLogin('seller')">২. Seller Login — বিক্রেতা লগইন</button>
 <button class="full" type="button" onclick="openLogin('garage')">২. Garage Login — গ্যারেজ লগইন</button>
@@ -543,7 +573,8 @@ footer{background:#30145f!important}
 <button class="full" type="button" onclick="openLogin('staff_admin')">৪. Staff Admin Login</button>
 <div class="account-menu-divider"></div>
 <button class="full" type="button" onclick="openSellerRegister()">৫. নতুন Seller আবেদন / Registration</button>
-<button class="full" type="button" style="background:#16834a" onclick="openGarageRegister()">৬. নতুন Garage আবেদন / Registration</button>
+<button class="full" type="button" style="background:#16834a" onclick="openGarageRegister()">নতুন Garage আবেদন / Registration</button>
+</div>
 </div>
 </details>
 
@@ -968,7 +999,7 @@ async function submitSellerProduct(){
  loadSellerWorkspace();
 }
 function renderRoleDashboardMenu(role){
- const host=document.getElementById("roleDashboardMenuItems");if(!host)return;
+ const host=document.getElementById("accountRoleMenuItems");if(!host)return;
  const item=(label,handler,style="")=>'<button class="full" style="margin:2px 0;text-align:left;'+style+'" onclick="'+handler+'">'+label+'</button>';
  let html="";
  if(role==="seller"){
@@ -979,7 +1010,7 @@ function renderRoleDashboardMenu(role){
   html+=item("🛒 আমার অর্ডার","sellerMenuGo('orders')");
   html+=item("💰 বিক্রি ও কমিশন","sellerMenuGo('sales')");
   html+=item("🚚 ডেলিভারি","sellerMenuGo('delivery')");
-  html+=item("＋ নতুন পণ্য যোগ","openSellerProductForm();toggleSellerThreeDotMenu()","background:#16834a");
+  html+=item("＋ নতুন পণ্য যোগ","closeAccountThreeDotMenu();openSellerProductForm()","background:#16834a");
  }else if(role==="garage"){
   html+=item("🏪 Garage Dashboard","garageMenuGo()","background:#245b91");
   html+=item("🔧 আমার গ্যারেজ বুকিং","garageMenuGo()");
@@ -987,6 +1018,7 @@ function renderRoleDashboardMenu(role){
  host.innerHTML=html;
 }
 function garageMenuGo(){
+ closeAccountThreeDotMenu();
  const menu=document.getElementById("sellerThreeDotMenu");if(menu)menu.style.display="none";
  document.getElementById("garageDashboardSection")?.scrollIntoView({behavior:"smooth",block:"start"});
  loadGarageOwnerBookings();
@@ -996,6 +1028,7 @@ function toggleSellerThreeDotMenu(){
  if(menu)menu.style.display=menu.style.display==="block"?"none":"block";
 }
 function sellerMenuGo(section){
+ closeAccountThreeDotMenu();
  const menu=document.getElementById("sellerThreeDotMenu");if(menu)menu.style.display="none";
  if(section==="dashboard"){document.getElementById("sellerDashboardSection")?.scrollIntoView({behavior:"smooth",block:"start"});loadSellerWorkspace();return;}
  if(section==="posts"){loadMyClassifiedAds();setTimeout(()=>document.getElementById("myClassifiedAds")?.scrollIntoView({behavior:"smooth",block:"start"}),250);return;}
@@ -1493,9 +1526,14 @@ function applyRoleSections(role){
 function setHeaderAccountButton(isLoggedIn){
  const button=document.getElementById("guestLoginBtn");
  if(!button)return;
- button.textContent=isLoggedIn?"আমার অ্যাকাউন্ট":"লগইন / প্রোফাইল";
- button.onclick=isLoggedIn?toggleSellerThreeDotMenu:()=>openLogin("customer");
- button.setAttribute("aria-label",isLoggedIn?"আমার অ্যাকাউন্ট মেনু":"লগইন / প্রোফাইল");
+ button.textContent="লগইন / প্রোফাইল";
+ button.onclick=()=>openLogin("customer");
+ button.setAttribute("aria-label","লগইন / প্রোফাইল");
+ button.style.display=isLoggedIn?"none":"inline-block";
+ const loggedInMenu=document.getElementById("accountLoggedInMenu");
+ const guestMenu=document.getElementById("accountGuestMenu");
+ if(loggedInMenu)loggedInMenu.hidden=!isLoggedIn;
+ if(guestMenu)guestMenu.hidden=!!isLoggedIn;
 }
 async function refreshAccountBar(user=null){
  const bar=document.getElementById("accountBar");
@@ -1512,7 +1550,7 @@ async function refreshAccountBar(user=null){
  document.getElementById("accountUserName").textContent=profile.full_name||meta.full_name||meta.name||user.phone||"ব্যবহারকারী";
  document.getElementById("accountRoleLabel").textContent=labels[profile.role]+" · "+(profile.phone||user.phone||"");
  setHeaderAccountButton(true);
- const hm=document.getElementById("sellerHeaderMenu");if(hm)hm.style.display=["customer","seller","garage"].includes(profile.role)?"block":"none";
+ const hm=document.getElementById("sellerHeaderMenu");if(hm)hm.style.display="none";
  renderRoleDashboardMenu(profile.role);
  bar.style.display="none";
  applyRoleSections(profile.role);
@@ -1524,6 +1562,8 @@ function toggleAccountThreeDotMenu(){
 function closeAccountThreeDotMenu(){
  const menu=document.getElementById("accountThreeDotMenu");
  if(menu)menu.style.display="none";
+ const account=document.getElementById("accountMenu");
+ if(account)account.open=false;
 }
 async function openAccountProfile(){
  closeAccountThreeDotMenu();

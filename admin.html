@@ -266,6 +266,7 @@ const MODULES={
 };
 async function loadModule(key){
  const cfg=MODULES[key],panel=document.getElementById("modulePanel"),result=document.getElementById("moduleResult");
+ if(!cfg||!panel||!result){alert("এই Admin বিভাগটি পাওয়া যায়নি। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।");return;}
  document.getElementById("moduleTitle").textContent=cfg.title;
  panel.style.display="block";result.textContent="তথ্য আনা হচ্ছে...";
  panel.scrollIntoView({behavior:"smooth",block:"start"});
@@ -325,8 +326,10 @@ async function loadModule(key){
  if(key==="staff") document.getElementById("promoteStaffForm").onsubmit=async e=>{e.preventDefault();const uid=new FormData(e.target).get("uid").trim();if(!confirm("এই Customer account-কে Staff Admin করবেন?"))return;const x=await db.rpc("admin_promote_customer_to_staff",{p_user_id:uid});if(x.error)alert("Staff role দেওয়া যায়নি: "+x.error.message);else{alert("Staff Admin role দেওয়া হয়েছে। এখন সীমিত অনুমতি সেট করুন।");loadModule(key);}};
  if(key==="staff") document.getElementById("staffForm").onsubmit=async e=>{e.preventDefault();const d=new FormData(e.target);const x=await db.rpc("admin_set_staff_permissions",{p_user_id:d.get("uid"),p_products:d.has("products"),p_orders:d.has("orders"),p_delivery:d.has("delivery"),p_active:d.has("active"),p_payments:d.has("payments")});if(x.error)alert(x.error.message);else{alert("Staff permission সংরক্ষণ হয়েছে");loadModule(key);}};
  const rows=document.getElementById("moduleRows")||result;
- const {data,error}=await db.rpc(cfg.rpc);
- if(error){rows.textContent="তথ্য আনা যায়নি: "+error.message;return;}
+ let data,error;
+ try{const response=await db.rpc(cfg.rpc);data=response.data;error=response.error;}
+ catch(err){rows.textContent="তথ্য আনা যায়নি: "+(err?.message||"সার্ভার সংযোগে সমস্যা");return;}
+ if(error){rows.textContent="তথ্য আনা যায়নি: "+error.message+" — আবার চেষ্টা করুন।";return;}
  if(!data||!data.length){rows.textContent="এখনো কোনো তথ্য নেই।";return;}
  const table=document.createElement("table"),head=document.createElement("tr");
  const actionHead=document.createElement("th");actionHead.textContent="Action";head.appendChild(actionHead);
