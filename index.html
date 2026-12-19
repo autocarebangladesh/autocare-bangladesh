@@ -611,7 +611,7 @@ footer{background:#30145f!important}
 </div></div>
 <h2>সাম্প্রতিক বিজ্ঞাপন</h2>
 <div id="classifiedAds" class="product-grid"><div class="product-empty">বিজ্ঞাপন লোড হচ্ছে...</div></div>
-<div class="modal" id="acbPaidAdModal"><div class="modal-box" style="max-height:90vh;overflow:auto"><h2>💎 পেইড বিজ্ঞাপন দিন</h2><p style="font-size:13px;color:#586579">আপনার গাড়ি/বাইক বা ব্যবসার বিজ্ঞাপন পছন্দের প্যাকেজে প্রচার করুন। পেমেন্ট যাচাই ও Admin অনুমোদনের পর বিজ্ঞাপন চালু হবে।</p><label>বিজ্ঞাপনের ধরন<select id="acbPaidAdType" onchange="acbLoadPaidAdPackages()" style="width:100%;padding:12px;margin:7px 0"><option value="vehicle_featured">Featured Car/Bike Ad</option><option value="business">Paid Business Ad</option></select></label><label>প্যাকেজ<select id="acbPaidAdPackage" style="width:100%;padding:12px;margin:7px 0"><option value="">প্যাকেজ লোড হচ্ছে...</option></select></label><input id="acbPaidAdTitle" maxlength="160" placeholder="বিজ্ঞাপনের শিরোনাম"><input id="acbPaidAdBusiness" maxlength="160" placeholder="ব্যবসা/দোকানের নাম (Business Ad হলে)"><textarea id="acbPaidAdDescription" maxlength="2500" placeholder="বিজ্ঞাপনের বিবরণ" style="width:100%;min-height:90px;padding:12px;margin:7px 0"></textarea><input id="acbPaidAdPhone" inputmode="tel" placeholder="যোগাযোগের মোবাইল নম্বর"><label>পেমেন্ট মাধ্যম<select id="acbPaidAdMethod" style="width:100%;padding:12px;margin:7px 0"><option value="bKash">বিকাশ</option><option value="Nagad">নগদ</option><option value="Bank">ব্যাংক</option></select></label><input id="acbPaidAdReference" maxlength="120" placeholder="পেমেন্ট Transaction ID / রেফারেন্স"><p style="font-size:12px;color:#9a5a12">টাকা পাঠানোর নম্বর Admin সেটিংসে নিশ্চিত করে নিন। Transaction ID ছাড়া আবেদন জমা হবে না। টাকা স্বয়ংক্রিয়ভাবে কাটা হবে না।</p><button class="full" type="button" onclick="acbSubmitPaidAd()">পেমেন্ট তথ্যসহ আবেদন জমা দিন</button><p id="acbPaidAdMessage" role="status"></p><button class="full close" type="button" onclick="document.getElementById('acbPaidAdModal').style.display='none'">বন্ধ করুন</button></div></div><div class="modal" id="adModal"><div class="modal-box" style="max-height:90vh;overflow:auto">
+<div class="modal" id="acbPaidAdModal"><div class="modal-box" style="max-height:90vh;overflow:auto"><h2>💎 পেইড বিজ্ঞাপন দিন</h2><p style="font-size:13px;color:#586579">আপনার গাড়ি/বাইক বা ব্যবসার বিজ্ঞাপন পছন্দের প্যাকেজে প্রচার করুন। পেমেন্ট যাচাই ও Admin অনুমোদনের পর বিজ্ঞাপন চালু হবে।</p><label>বিজ্ঞাপনের ধরন<select id="acbPaidAdType" onchange="acbLoadPaidAdPackages()" style="width:100%;padding:12px;margin:7px 0"><option value="vehicle_featured">Featured Car/Bike Ad</option><option value="business">Paid Business Ad</option></select></label><label>প্যাকেজ<select id="acbPaidAdPackage" style="width:100%;padding:12px;margin:7px 0"><option value="">প্যাকেজ লোড হচ্ছে...</option></select></label><label id="acbPaidAdVehicleWrap" style="display:none">আপনার নিজের গাড়ি/বাইকের বিজ্ঞাপন<select id="acbPaidAdVehicle" style="width:100%;padding:12px;margin:7px 0"><option value="">আগে বিজ্ঞাপন নির্বাচন করুন</option></select></label><input id="acbPaidAdTitle" maxlength="160" placeholder="বিজ্ঞাপনের শিরোনাম"><input id="acbPaidAdBusiness" maxlength="160" placeholder="ব্যবসা/দোকানের নাম (Business Ad হলে)"><textarea id="acbPaidAdDescription" maxlength="2500" placeholder="বিজ্ঞাপনের বিবরণ" style="width:100%;min-height:90px;padding:12px;margin:7px 0"></textarea><input id="acbPaidAdPhone" inputmode="tel" placeholder="যোগাযোগের মোবাইল নম্বর"><label>পেমেন্ট মাধ্যম<select id="acbPaidAdMethod" style="width:100%;padding:12px;margin:7px 0"><option value="bKash">বিকাশ</option><option value="Nagad">নগদ</option><option value="Bank">ব্যাংক</option></select></label><input id="acbPaidAdReference" maxlength="120" placeholder="পেমেন্ট Transaction ID / রেফারেন্স"><p style="font-size:12px;color:#9a5a12">টাকা পাঠানোর নম্বর Admin সেটিংসে নিশ্চিত করে নিন। Transaction ID ছাড়া আবেদন জমা হবে না। টাকা স্বয়ংক্রিয়ভাবে কাটা হবে না।</p><button class="full" type="button" onclick="acbSubmitPaidAd()">পেমেন্ট তথ্যসহ আবেদন জমা দিন</button><p id="acbPaidAdMessage" role="status"></p><button class="full close" type="button" onclick="document.getElementById('acbPaidAdModal').style.display='none'">বন্ধ করুন</button></div></div><div class="modal" id="adModal"><div class="modal-box" style="max-height:90vh;overflow:auto">
 <h2>নতুন বিজ্ঞাপন দিন</h2>
 <p style="font-size:13px;color:#555">Customer, Seller অথবা Garage অ্যাকাউন্টে লগইন থাকতে হবে। গাড়ি/বাইকের বিজ্ঞাপন Admin অনুমোদনের পর প্রকাশ হবে।</p>
 <input id="adName" placeholder="পণ্য / সেবার নাম">
@@ -1846,7 +1846,8 @@ function acbOpenPanel(id,action){
 </script>
 <script>
 async function acbLoadPaidAdPackages(){
- const type=document.getElementById("acbPaidAdType")?.value,sel=document.getElementById("acbPaidAdPackage");if(!sel||!db)return;
+ const type=document.getElementById("acbPaidAdType")?.value,sel=document.getElementById("acbPaidAdPackage"),vehicleWrap=document.getElementById("acbPaidAdVehicleWrap");if(!sel||!db)return;
+ if(vehicleWrap)vehicleWrap.style.display=type==="vehicle_featured"?"block":"none";
  sel.replaceChildren(new Option("প্যাকেজ লোড হচ্ছে...",""));
  const {data,error}=await db.from("acb_ad_packages").select("id,name,price,duration_days").eq("active",true).eq("ad_type",type).order("sort_order");
  sel.replaceChildren();
@@ -1858,14 +1859,64 @@ async function acbSubmitPaidAd(){
  const {data:{user},error:authError}=await db.auth.getUser();if(authError||!user){msg.textContent="আগে Customer/Seller/Garage Login করুন।";return;}
  const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",user.id).maybeSingle();
  if(profileError||!profile||profile.archived_at||!["customer","seller","garage"].includes(profile.role)){msg.textContent="সক্রিয় Customer/Seller/Garage অ্যাকাউন্ট প্রয়োজন।";return;}
- const packageId=document.getElementById("acbPaidAdPackage").value,adType=document.getElementById("acbPaidAdType").value,title=document.getElementById("acbPaidAdTitle").value.trim(),description=document.getElementById("acbPaidAdDescription").value.trim(),phone=document.getElementById("acbPaidAdPhone").value.trim(),method=document.getElementById("acbPaidAdMethod").value,reference=document.getElementById("acbPaidAdReference").value.trim(),business=document.getElementById("acbPaidAdBusiness").value.trim();
- if(!packageId||!title||!description||!phone||!reference||(adType==="business"&&!business)){msg.textContent="সব প্রয়োজনীয় তথ্য পূরণ করুন।";return;}
+ const packageId=document.getElementById("acbPaidAdPackage").value,adType=document.getElementById("acbPaidAdType").value,title=document.getElementById("acbPaidAdTitle").value.trim(),description=document.getElementById("acbPaidAdDescription").value.trim(),phone=document.getElementById("acbPaidAdPhone").value.trim(),method=document.getElementById("acbPaidAdMethod").value,reference=document.getElementById("acbPaidAdReference").value.trim(),business=document.getElementById("acbPaidAdBusiness").value.trim(),vehicleProductId=document.getElementById("acbPaidAdVehicle")?.value||null;
+ if(!packageId||!title||!description||!phone||!reference||(adType==="business"&&!business)||(adType==="vehicle_featured"&&!vehicleProductId)){msg.textContent="সব প্রয়োজনীয় তথ্য পূরণ করুন এবং নিজের গাড়ি/বাইকের বিজ্ঞাপন নির্বাচন করুন।";return;}
  const {data:pkg,error:pkgError}=await db.from("acb_ad_packages").select("id,price,ad_type").eq("id",packageId).eq("active",true).maybeSingle();
  if(pkgError||!pkg||pkg.ad_type!==adType){msg.textContent="প্যাকেজটি পাওয়া যায়নি। আবার নির্বাচন করুন।";return;}
- const {error}=await db.from("acb_paid_ad_requests").insert({seller_user_id:user.id,ad_type:adType,title,description,business_name:business||null,contact_phone:phone,package_id:pkg.id,amount:pkg.price,payment_method:method,payment_reference:reference,status:"pending"});
+ const {error}=await db.from("acb_paid_ad_requests").insert({seller_user_id:user.id,ad_type:adType,vehicle_product_id:vehicleProductId,business_name:business||null,title,description,contact_phone:phone,package_id:pkg.id,amount:pkg.price,payment_method:method,payment_reference:reference,status:"pending"});
  if(error){msg.textContent="আবেদন জমা হয়নি: "+error.message;return;}
  msg.textContent="আবেদন জমা হয়েছে। Admin পেমেন্ট যাচাই ও অনুমোদন করলে বিজ্ঞাপন প্রকাশ হবে।";
 }
-document.addEventListener("DOMContentLoaded",()=>{if(document.getElementById("acbPaidAdPackage"))acbLoadPaidAdPackages();});
-</script></body>
+document.addEventListener("DOMContentLoaded",()=>{if(document.getElementById("acbPaidAdPackage")){acbLoadPaidAdPackages();document.getElementById("acbPaidAdType")?.addEventListener("change",acbLoadPaidAdPackages);}});
+async function acbLoadMyFeaturedVehicleOptions(){
+ const select=document.getElementById("acbPaidAdVehicle");if(!select||!db)return;
+ select.replaceChildren(new Option("আপনার বিজ্ঞাপন লোড হচ্ছে...",""));
+ const {data:{user}}=await db.auth.getUser();if(!user)return;
+ const {data,error}=await db.from("acb_products").select("id,name,category,listing_type,vehicle_brand,vehicle_model").eq("seller_user_id",user.id).is("archived_at",null).order("created_at",{ascending:false});
+ select.replaceChildren();
+ const rows=(data||[]).filter(x=>String(x.listing_type||"").includes("গাড়ি")||String(x.listing_type||"").includes("বাইক")||String(x.category||"").toLowerCase().includes("vehicle"));
+ if(error||!rows.length){select.add(new Option("নিজের কোনো সক্রিয় গাড়ি/বাইকের বিজ্ঞাপন পাওয়া যায়নি",""));return;}
+ rows.forEach(x=>select.add(new Option([x.name,x.vehicle_brand,x.vehicle_model].filter(Boolean).join(" — "),x.id)));
+}
+const acbPaidAdTypeControl=document.getElementById("acbPaidAdType");if(acbPaidAdTypeControl)acbPaidAdTypeControl.addEventListener("change",()=>{if(acbPaidAdTypeControl.value==="vehicle_featured")acbLoadMyFeaturedVehicleOptions();});
+</script>
+<script>
+(function(){
+ const PUSH_URL=SUPABASE_URL+"/functions/v1/acb-push";
+ function b64ToBytes(value){const pad="=".repeat((4-value.length%4)%4),raw=atob((value+pad).replace(/-/g,"+").replace(/_/g,"/"));const out=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);return out;}
+ async function enablePush(role,button,status){
+  button.disabled=true;status.textContent="নোটিফিকেশন প্রস্তুত করা হচ্ছে...";
+  try{
+   if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))throw new Error("এই ব্রাউজারে Push Notification সমর্থিত নয়। Chrome দিয়ে চেষ্টা করুন।");
+   if(!window.isSecureContext)throw new Error("নিরাপদ HTTPS সংযোগ প্রয়োজন।");
+   const permission=await Notification.requestPermission();if(permission!=="granted")throw new Error("Notification permission অনুমোদন করা হয়নি।");
+   const {data:{session},error:sessionError}=await db.auth.getSession();if(sessionError||!session)throw new Error("আবার লগইন করুন।");
+   const keyResponse=await fetch(PUSH_URL+"?action=public-key",{headers:{apikey:SUPABASE_ANON_KEY}});
+   const keyData=await keyResponse.json().catch(()=>({}));if(!keyResponse.ok||!keyData.publicKey)throw new Error(keyData.error||"Push key পাওয়া যায়নি। Admin-কে VAPID key সেট করতে হবে।");
+   const registration=await navigator.serviceWorker.ready;
+   let subscription=await registration.pushManager.getSubscription();
+   if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToBytes(keyData.publicKey)});
+   const response=await fetch(PUSH_URL,{method:"POST",headers:{apikey:SUPABASE_ANON_KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify({action:"subscribe",subscription:subscription.toJSON()})});
+   const result=await response.json().catch(()=>({}));if(!response.ok||!result.ok)throw new Error(result.error||"নোটিফিকেশন সাবস্ক্রিপশন সংরক্ষণ হয়নি।");
+   status.textContent=role==="seller"?"নতুন অর্ডারের নোটিফিকেশন চালু হয়েছে।":"Admin নতুন অর্ডারের Alert চালু হয়েছে।";
+   button.textContent="✓ নোটিফিকেশন চালু আছে";
+  }catch(error){status.textContent=error.message||"নোটিফিকেশন চালু করা যায়নি।";button.disabled=false;}
+ }
+ function addButton(host,role){
+  if(!host||host.querySelector("#acbPushEnableButton"))return;
+  const box=document.createElement("div");box.style.cssText="display:flex;gap:9px;align-items:center;flex-wrap:wrap;background:#f5f0fc;border:1px solid #e3d7f2;border-radius:10px;padding:12px;margin:10px 0";
+  const button=document.createElement("button");button.id="acbPushEnableButton";button.type="button";button.textContent="🔔 নতুন অর্ডার নোটিফিকেশন চালু করুন";button.style.cssText="background:#5b2ca0;color:#fff;padding:10px 14px;border:0;border-radius:8px";
+  const status=document.createElement("span");status.id="acbPushEnableStatus";status.setAttribute("role","status");status.style.cssText="font-size:13px;color:#4d3670";
+  button.addEventListener("click",()=>enablePush(role,button,status));box.append(button,status);host.prepend(box);
+ }
+ function watchSeller(){
+  const host=document.getElementById("sellerWorkspace");if(!host)return;
+  const observer=new MutationObserver(()=>{if(host.children.length)addButton(host,"seller");});
+  observer.observe(host,{childList:true});if(host.children.length)addButton(host,"seller");
+ }
+ document.addEventListener("DOMContentLoaded",watchSeller);
+})();
+</script>
+
+</body>
 </html>
