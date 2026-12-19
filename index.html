@@ -640,14 +640,23 @@ footer{background:#102b46!important;color:#dce6f2!important;padding:28px 16px!im
 <details class="account-menu" id="accountMenu" hidden>
 <summary>👤 আপনার অ্যাকাউন্ট ও লগইন</summary>
 <div class="account-menu-items">
+<div id="accountLoggedInMenu" hidden>
+<button class="full" type="button" onclick="openAccountProfile()">👤 Profile / প্রোফাইল</button>
+<button class="full" type="button" onclick="accountMenuGo('orders')">🛒 My Orders / আমার অর্ডার</button>
+<button class="full" type="button" onclick="openAccountSettings()">⚙️ Settings / সেটিংস</button>
+<div class="account-menu-divider"></div>
+<button class="full" type="button" style="background:#a33b3b" onclick="logoutCurrentAccount()">↪ Logout / লগআউট</button>
+</div>
+<div id="accountGuestMenu">
 <button class="full" type="button" onclick="openLogin('customer')">১. Customer Login — ক্রেতা লগইন</button>
 <button class="full" type="button" onclick="openLogin('seller')">২. Seller Login — বিক্রেতা লগইন</button>
-<button class="full" type="button" onclick="openLogin('garage')">২. Garage Login — গ্যারেজ লগইন</button>
-<button class="full" type="button" onclick="openLogin('super_admin')">৩. Super Admin Login</button>
-<button class="full" type="button" onclick="openLogin('staff_admin')">৪. Staff Admin Login</button>
+<button class="full" type="button" onclick="openLogin('garage')">৩. Garage Login — গ্যারেজ লগইন</button>
+<button class="full" type="button" onclick="openLogin('super_admin')">৪. Super Admin Login</button>
+<button class="full" type="button" onclick="openLogin('staff_admin')">৫. Staff Admin Login</button>
 <div class="account-menu-divider"></div>
-<button class="full" type="button" onclick="openSellerRegister()">৫. নতুন Seller আবেদন / Registration</button>
-<button class="full" type="button" style="background:#16834a" onclick="openGarageRegister()">৬. নতুন Garage আবেদন / Registration</button>
+<button class="full" type="button" onclick="openSellerRegister()">নতুন Seller আবেদন / Registration</button>
+<button class="full" type="button" style="background:#16834a" onclick="openGarageRegister()">নতুন Garage আবেদন / Registration</button>
+</div>
 </div>
 </details>
 
@@ -1575,9 +1584,14 @@ function applyRoleSections(role){
 function setHeaderAccountButton(isLoggedIn){
  const button=document.getElementById("guestLoginBtn");
  if(!button)return;
- button.textContent=isLoggedIn?"আমার অ্যাকাউন্ট":"লগইন / প্রোফাইল";
- button.onclick=isLoggedIn?toggleSellerThreeDotMenu:()=>openLogin("customer");
- button.setAttribute("aria-label",isLoggedIn?"আমার অ্যাকাউন্ট মেনু":"লগইন / প্রোফাইল");
+ button.textContent="লগইন / প্রোফাইল";
+ button.onclick=()=>openLogin("customer");
+ button.setAttribute("aria-label","লগইন / প্রোফাইল");
+ button.style.display=isLoggedIn?"none":"inline-block";
+ const loggedInMenu=document.getElementById("accountLoggedInMenu");
+ const guestMenu=document.getElementById("accountGuestMenu");
+ if(loggedInMenu)loggedInMenu.hidden=!isLoggedIn;
+ if(guestMenu)guestMenu.hidden=!!isLoggedIn;
 }
 async function refreshAccountBar(user=null){
  const bar=document.getElementById("accountBar");
