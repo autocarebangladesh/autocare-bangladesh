@@ -2166,7 +2166,7 @@ function acbOpenPanel(id,action){
  let rows=[],ready=false;
  async function load(){if(ready)return;const {data,error}=await db.from("acb_product_suggestions").select("category,field_key,value,parent_value").eq("active",true);if(!error){rows=data||[];ready=true;}}
  function options(cat,key,parent){return [...new Set(rows.filter(x=>x.category===cat&&x.field_key===key&&(!x.parent_value||!parent||x.parent_value.toLowerCase()===parent.toLowerCase())).map(x=>x.value))];}
- function dl(input,id,values){if(!input)return;let list=document.getElementById(id);if(!list){list=document.createElement("datalist");list.id=id;input.insertAdjacentElement("afterend",list);input.setAttribute("list",id);}list.replaceChildren(...values.map(v=>{const o=document.createElement("option");o.value=v;return o;}));}
+ function dl(input,id,values){if(!input)return;let list=document.getElementById(id);if(!list){list=document.createElement("datalist");list.id=id;input.insertAdjacentElement("afterend",list);input.setAttribute("list",id);}const existing=[...list.options].map(o=>o.value);const merged=[...new Set([...existing,...values])];list.replaceChildren(...merged.map(v=>{const o=document.createElement("option");o.value=v;return o;}));}
  async function seller(){const cat=document.getElementById("sellerProductCategory"),brand=document.getElementById("sellerProductBrand");if(!cat||!brand)return;await load();const c=cat.value,b=brand.value;
   const brands=options(c,"brand");brand.replaceChildren(new Option("ব্র্যান্ড নির্বাচন করুন",""),...brands.map(v=>new Option(v,v)));
   const name=document.getElementById("sellerProductName"),sub=document.getElementById("sellerProductSubcategory");
