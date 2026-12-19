@@ -424,6 +424,30 @@ footer{background:#30145f!important}
 .acb-quick-categories button .acb-garage-logo{display:flex;align-items:center;justify-content:center;width:58px;height:42px;line-height:1}
 .acb-quick-categories button .acb-garage-logo svg{display:block;width:58px;height:42px}
 @media(max-width:600px){.acb-quick-categories button .acb-garage-logo,.acb-quick-categories button .acb-garage-logo svg{width:48px;height:35px}}
+
+/* Customer home banner and compact mobile navigation */
+.acb-customer-hero{max-width:1160px;margin:14px auto 16px;padding:27px 30px;min-height:205px;border-radius:20px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:space-between;gap:18px;background:linear-gradient(112deg,#241044 0%,#56309a 58%,#7950bb 100%);color:#fff;box-shadow:0 12px 30px #4c249826}
+.acb-customer-hero-copy{position:relative;z-index:1;max-width:680px}.acb-customer-kicker{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#e0d0ff}.acb-customer-hero h2{color:#fff;text-align:left;font-size:clamp(25px,4vw,38px);line-height:1.2;margin:9px 0}.acb-customer-hero h2 em{font-style:normal;color:#ffd66b}.acb-customer-hero p{color:#f0eaff;font-size:14px;line-height:1.6;margin:0 0 14px}.acb-customer-hero button{background:#ffd66b;color:#32165d;font-weight:800;padding:11px 18px}.acb-customer-hero button span{font-size:18px;margin-left:7px}.acb-customer-hero-art{font-size:76px;white-space:nowrap;opacity:.96;filter:drop-shadow(0 8px 8px #16082c55)}.acb-customer-hero-art span{display:block;font-size:58px;text-align:right;margin-top:-12px}
+.acb-customer-bottom-nav{display:none}
+@media(max-width:600px){.acb-customer-hero{margin:10px 10px 13px;padding:21px 17px;min-height:190px;border-radius:16px}.acb-customer-hero-copy{max-width:78%}.acb-customer-hero h2{font-size:24px}.acb-customer-hero p{font-size:12px}.acb-customer-hero-art{font-size:48px;position:absolute;right:13px;bottom:15px;opacity:.34}.acb-customer-hero-art span{font-size:38px}.acb-customer-bottom-nav{position:fixed;z-index:999;left:9px;right:9px;bottom:max(8px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:7px 5px;background:#fff;border:1px solid #e5daf5;border-radius:16px;box-shadow:0 5px 25px #24104430}.acb-customer-bottom-nav button{background:transparent;color:#6b5b82;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 1px;min-width:0;box-shadow:none}.acb-customer-bottom-nav button span{font-size:20px;line-height:1.15}.acb-customer-bottom-nav button b{font-size:10px;font-weight:700}.acb-customer-bottom-nav button:active{background:#f2eaff;color:#5b2ba7}body{padding-bottom:82px!important}}
+@media(min-width:601px){.acb-customer-hero{margin-left:18px;margin-right:18px}}
+\n
+/* Dec 19: visible customer help line + clearer product photography */
+.acb-help-line{max-width:1160px;margin:26px auto 18px;padding:0 18px}
+.acb-help-line-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 22px;background:linear-gradient(120deg,#4c2498,#7542c8);color:#fff;border-radius:18px;box-shadow:0 10px 26px #4c249822}
+.acb-help-line h2{color:#fff!important;text-align:left;margin:0 0 5px;font-size:20px}
+.acb-help-line p{margin:0;color:#f0e9ff;font-size:13px;line-height:1.6}
+.acb-help-actions{display:flex;gap:8px;flex-wrap:wrap}
+.acb-help-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 14px;border-radius:10px;text-decoration:none;font-size:13px;font-weight:800;background:#fff;color:#4c2498}
+.acb-help-actions a.whatsapp{background:#dff8e9;color:#126b3a}
+.acb-help-actions a.email{background:#f1eaff;color:#4c2498}
+.acb-help-float{position:fixed;right:14px;bottom:86px;z-index:999;background:#6d35c8;color:#fff;text-decoration:none;border-radius:999px;padding:12px 16px;font-size:13px;font-weight:800;box-shadow:0 5px 18px #24104455}
+.product-card-media{height:220px!important;background:#fff!important;padding:5px!important}
+.product-card-media img{width:100%!important;height:100%!important;max-width:100%;max-height:100%;object-fit:contain!important;object-position:center!important;padding:2px!important;background:#fff!important}
+.product-card{border:1px solid #e1d8ee!important}
+.product-info h3{font-size:14px!important;line-height:1.5!important;min-height:42px}
+@media(max-width:600px){.acb-help-line{padding:0 10px;margin:18px auto}.acb-help-line-inner{padding:16px;border-radius:15px}.acb-help-actions{width:100%}.acb-help-actions a{flex:1;padding:10px 8px;font-size:12px}.product-card-media{height:180px!important}.product-info{padding:11px!important}.acb-help-float{right:10px;bottom:82px;padding:11px 13px}}
+
 </style>
 </head>
 <body>
@@ -444,7 +468,12 @@ footer{background:#30145f!important}
 <div class='acb-header-actions'><button id='guestLoginBtn' type='button' onclick='openLogin("customer")'>লগইন / প্রোফাইল</button><button id='installAppBtn' type='button' style='display:none;background:#16834a'>অ্যাপ ইনস্টল</button></div>
 </header>
 
-<div id="acbHeroSearchSlot" class="acb-hero-search-slot acb-home-search"></div>
+
+<section class="acb-customer-hero" aria-label="AutoCare Bangladesh পরিচিতি">
+ <div class="acb-customer-hero-copy"><span class="acb-customer-kicker">AUTOCARE BANGLADESH MARKETPLACE</span><h2>গাড়ি ও বাইকের সব প্রয়োজন <em>এক জায়গায়</em></h2><p>বিশ্বস্ত বিক্রেতার পণ্য খুঁজুন, অনলাইনে অর্ডার করুন এবং গ্যারেজ সার্ভিস বুক করুন।</p><button type="button" onclick="document.getElementById('publicProducts').scrollIntoView({behavior:'smooth',block:'start'})">পণ্য দেখুন <span>→</span></button></div>
+ <div class="acb-customer-hero-art" aria-hidden="true">🚘<span>🏍️</span></div>
+</section>
+\n<div id="acbHeroSearchSlot" class="acb-hero-search-slot acb-home-search"></div>
 <section class="acb-quick-categories" aria-label="প্রধান ক্যাটাগরি">
  <button type="button" data-category="বাইক পার্টস"><span>🏍️</span><b>বাইক পার্টস</b></button>
  <button type="button" data-category="গাড়ির পার্টস"><span>🚘</span><b>কার পার্টস</b></button>
@@ -697,6 +726,25 @@ footer{background:#30145f!important}
 <p id="garageMessage"></p>
 </div></div>
 
+
+<nav class="acb-customer-bottom-nav" aria-label="কাস্টমার নেভিগেশন">
+ <button type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})"><span>⌂</span><b>হোম</b></button>
+ <button type="button" onclick="document.getElementById('publicProducts').scrollIntoView({behavior:'smooth'})"><span>▦</span><b>পণ্য</b></button>
+ <button type="button" onclick="openAdForm()"><span>＋</span><b>বিজ্ঞাপন</b></button>
+ <button type="button" onclick="acbOpenPanel('cartPanel')"><span>🛒</span><b>কার্ট</b></button>
+ <button type="button" onclick="acbOpenPanel('accountMenu')"><span>♙</span><b>অ্যাকাউন্ট</b></button>
+</nav>
+\n<section class="acb-help-line" aria-label="AutoCare Bangladesh customer help line">
+ <div class="acb-help-line-inner">
+  <div><h2>☎ AutoCare Bangladesh Help Line</h2><p>অর্ডার, পণ্য, ডেলিভারি, গ্যারেজ বা বিক্রেতা সংক্রান্ত সহায়তার জন্য যোগাযোগ করুন।<br>সাপোর্ট: 01968583350</p></div>
+  <div class="acb-help-actions">
+   <a href="tel:+8801968583350">📞 কল করুন</a>
+   <a class="whatsapp" href="https://wa.me/8801968583350" target="_blank" rel="noopener">WhatsApp</a>
+   <a class="email" href="mailto:autocarebangladesh612@gmail.com">ইমেইল</a>
+  </div>
+ </div>
+</section>
+<a class="acb-help-float" href="https://wa.me/8801968583350" target="_blank" rel="noopener" aria-label="WhatsApp Help Line">☎ Help Line</a>
 <footer>
 AutoCare Bangladesh<br>
 সবার জন্য অটোমোটিভ মার্কেটপ্লেস
@@ -1308,8 +1356,8 @@ function renderVehicleListings(){
   const title=document.createElement("h3");title.textContent=ad.name||"গাড়ি / বাইক";
   const price=document.createElement("p");price.className="product-price";price.textContent="৳ "+Number(ad.price||0).toLocaleString("en-BD");
   const meta=document.createElement("p");meta.textContent=[ad.condition_label,ad.district].filter(Boolean).join(" • ");
-  const call=document.createElement("a");call.href="tel:"+String(ad.contact_phone||"").replace(/[^+0-9]/g,"");call.textContent="বিক্রেতার সঙ্গে যোগাযোগ";call.style.cssText="display:block;text-align:center;background:#16834a;color:white;text-decoration:none;padding:10px;border-radius:8px;margin-top:8px";
-  info.append(title,price,meta,call);card.appendChild(info);host.appendChild(card);
+  const request=document.createElement("button");request.type="button";request.textContent="ওয়েবসাইটে অর্ডার সহায়তা নিন";request.style.cssText="display:block;width:100%;text-align:center;background:#16834a;color:white;border:0;padding:10px;border-radius:8px;margin-top:8px";request.onclick=()=>openClassifiedOrderRequest(ad);
+  info.append(title,price,meta,request);card.appendChild(info);host.appendChild(card);
  });
 }
 async function loadClassifiedAds(query=""){
@@ -1332,8 +1380,8 @@ function renderClassifiedAds(query=""){
   const price=document.createElement("p");price.className="product-price";price.textContent="৳ "+Number(ad.price||0).toLocaleString("en-BD");
   const meta=document.createElement("p");meta.textContent=[ad.category,ad.condition_label,ad.district].filter(Boolean).join(" • ");
   const desc=document.createElement("p");desc.textContent=ad.description||"";
-  const call=document.createElement("a");call.href="tel:"+ad.contact_phone;call.textContent="বিক্রেতাকে ফোন করুন";call.style.cssText="display:block;text-align:center;background:#16834a;color:white;text-decoration:none;padding:11px;border-radius:7px;margin-top:8px";
-  info.append(title,price,meta,desc,call);card.appendChild(info);host.appendChild(card);
+  const request=document.createElement("button");request.type="button";request.textContent="ওয়েবসাইটে অর্ডার সহায়তা নিন";request.style.cssText="display:block;width:100%;text-align:center;background:#16834a;color:white;border:0;padding:11px;border-radius:7px;margin-top:8px";request.onclick=()=>openClassifiedOrderRequest(ad);
+  info.append(title,price,meta,desc,request);card.appendChild(info);host.appendChild(card);
  });
 }
 async function submitClassifiedAd(){
@@ -1358,7 +1406,7 @@ async function submitClassifiedAd(){
  if(!vals.name||!vals.category||!Number.isFinite(vals.price)||vals.price<0||!vals.district||!vals.phone||!vals.description){msg.textContent="সব তথ্য পূরণ করুন।";return;}
  if(file&&(!file.type.startsWith("image/")||file.size>5*1024*1024)){msg.textContent="ছবি JPG/PNG/WebP হতে হবে এবং ৫ MB-এর মধ্যে হতে হবে।";return;}
  const {data:{user},error:userError}=await db.auth.getUser();
- if(userError||!user){msg.textContent="আগে Seller অথবা Garage Login করুন।";return;}
+ if(userError||!user){msg.textContent="আগে Customer, Seller অথবা Garage Login করুন।";return;}
  const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",user.id).maybeSingle();
  if(profileError||!profile||profile.archived_at||!["customer","seller","garage"].includes(profile.role)){msg.textContent="বিজ্ঞাপন দিতে সক্রিয় Customer, Seller অথবা Garage অ্যাকাউন্ট প্রয়োজন।";return;}
  msg.textContent="বিজ্ঞাপন জমা হচ্ছে...";
@@ -1377,13 +1425,23 @@ async function submitClassifiedAd(){
  await loadClassifiedAds(document.getElementById("search").value);
  await loadMyClassifiedAds();
 }
+function openClassifiedOrderRequest(ad){
+ const category=document.getElementById("supportCategory");
+ const subject=document.getElementById("supportSubject");
+ const message=document.getElementById("supportMessage");
+ if(!category||!subject||!message){alert("অর্ডার সহায়তা ফর্ম পাওয়া যায়নি।");return;}
+ category.value="order";
+ subject.value=("বিজ্ঞাপন অর্ডার সহায়তা: "+(ad.name||"বিজ্ঞাপন")).slice(0,160);
+ message.value="আমি এই বিজ্ঞাপনটির বিষয়ে AutoCare Bangladesh-এর মাধ্যমে অর্ডার সহায়তা চাই।\\nবিজ্ঞাপন ID: "+(ad.id||"")+"\\nনাম: "+(ad.name||"")+"\\nদাম: ৳"+Number(ad.price||0).toLocaleString("bn-BD")+"\\nএলাকা: "+(ad.district||"")+"\\nধরন: "+(ad.listing_type||"");
+ openSupportForm();
+}
 async function loadMyClassifiedAds(){
  const host=document.getElementById("myClassifiedAds");
  host.textContent="আপনার বিজ্ঞাপন আনা হচ্ছে...";
  const {data:{user},error:userError}=await db.auth.getUser();
  if(userError||!user){host.textContent="আগে Login করুন।";return;}
  const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",user.id).maybeSingle();
- if(profileError||!profile||profile.archived_at||!["seller","garage"].includes(profile.role)){host.textContent="সক্রিয় Customer, Seller অথবা Garage অ্যাকাউন্ট প্রয়োজন।";return;}
+ if(profileError||!profile||profile.archived_at||!["customer","seller","garage"].includes(profile.role)){host.textContent="সক্রিয় Customer, Seller অথবা Garage অ্যাকাউন্ট প্রয়োজন।";return;}
  const {data,error}=await db.rpc("acb_list_my_classified_ads");
  if(error){host.textContent="বিজ্ঞাপন আনা যায়নি: "+error.message;return;}
  host.replaceChildren();
@@ -1394,8 +1452,8 @@ async function loadMyClassifiedAds(){
   const detail=document.createElement("p");detail.textContent="ক্যাটাগরি: "+ad.category+" | এলাকা: "+ad.district+" | ধরন: "+ad.listing_type;
   const status=document.createElement("p");status.textContent=ad.active?"প্রকাশিত":"অনুমোদনের অপেক্ষায়";
   card.append(title,detail,status);
-  const btn=document.createElement("button");btn.textContent="বিজ্ঞাপন প্রত্যাহার";btn.style.background="#a33";
-  btn.onclick=async()=>{if(!confirm("এই বিজ্ঞাপনটি প্রত্যাহার করবেন?"))return;btn.disabled=true;const x=await db.rpc("acb_withdraw_my_classified_ad",{p_id:ad.id});if(x.error){alert("প্রত্যাহার হয়নি: "+x.error.message);btn.disabled=false;}else loadMyClassifiedAds();};
+  const btn=document.createElement("button");btn.textContent="বিজ্ঞাপন মুছুন";btn.style.background="#a33";
+  btn.onclick=async()=>{if(!confirm("আপনার বিজ্ঞাপনটি তালিকা থেকে মুছে ফেলবেন?"))return;btn.disabled=true;const x=await db.rpc("acb_withdraw_my_classified_ad",{p_id:ad.id});if(x.error){alert("প্রত্যাহার হয়নি: "+x.error.message);btn.disabled=false;}else loadMyClassifiedAds();};
   card.appendChild(btn);host.appendChild(card);
  });
 }
