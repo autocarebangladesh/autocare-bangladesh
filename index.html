@@ -665,6 +665,7 @@ footer{background:#102b46!important;color:#dce6f2!important;padding:28px 16px!im
 <div class="container">
 
 <section id="sellerDashboardSection" style="display:none;background:#edf5ff;padding:16px;border-radius:12px;margin:20px 0">
+<div id="sellerWorkspace" style="margin-top:12px"></div>
 <h2 style="margin:0 0 8px;text-align:left">🏬 Seller Dashboard</h2>
 <p style="font-size:14px;text-align:center">আপনার দোকানের অর্ডার ও ডেলিভারি এখানে দেখুন।</p>
 <div id="sellerOrderBadge" style="background:#fff;border:1px solid #cbdced;border-radius:10px;padding:10px;margin:8px 0;font-weight:700;color:#245b91">অর্ডার যাচাই হচ্ছে...</div>
@@ -672,7 +673,6 @@ footer{background:#102b46!important;color:#dce6f2!important;padding:28px 16px!im
 <button class="full" type="button" style="background:#16834a;margin:6px 0" onclick="acbEnableSellerNotifications()">🔔 ফোনে নোটিফিকেশন চালু করুন</button>
 <p id="sellerNotificationStatus" style="font-size:12px;color:#536579;margin:4px 0 10px">নতুন অর্ডারের সতর্কতা পেতে নোটিফিকেশন অনুমতি দিন।</p>
 <button class="full" style="background:#245b91" onclick="loadSellerWorkspace()">ড্যাশবোর্ড রিফ্রেশ করুন</button>
-<div id="sellerWorkspace" style="margin-top:12px"></div>
 </section>
 
 <div class="acb-search-note"><span>⌕</span> পণ্য, পার্টস বা গ্যারেজ খুঁজুন</div>
@@ -1320,14 +1320,14 @@ async function loadSellerWorkspace(){
  }else{
   const e=document.createElement("p");e.textContent="আপনার দোকানের তথ্য পাওয়া যায়নি। Seller আবেদন অনুমোদিত হয়েছে কি না Admin-এর সঙ্গে যাচাই করুন।";shopBox.appendChild(e);
  }
- host.appendChild(shopBox);
+ let salesSummaryBox=null;
  if(salesSummaryResult&&!salesSummaryResult.error&&salesSummaryResult.data&&salesSummaryResult.data.length){
   const s=salesSummaryResult.data[0],box=document.createElement("div");
   box.style.cssText="background:#eaf3fb;border:1px solid #cbdced;border-radius:9px;padding:12px;margin:8px 0 16px";
   const title=document.createElement("b");title.textContent="বিক্রি ও কমিশনের সারাংশ";box.appendChild(title);
   const detail=document.createElement("p");detail.style.marginBottom="0";
   detail.textContent="মোট অর্ডার: "+s.order_count+" | মোট বিক্রি: ৳"+Number(s.total_sales).toLocaleString("en-BD")+" | Delivered: ৳"+Number(s.delivered_sales).toLocaleString("en-BD")+" | চলমান: ৳"+Number(s.pending_sales).toLocaleString("en-BD")+" | বকেয়া কমিশন: ৳"+Number(s.pending_commission).toLocaleString("en-BD")+" | পরিশোধিত কমিশন: ৳"+Number(s.paid_commission).toLocaleString("en-BD");
-  box.appendChild(detail);host.appendChild(box);
+  box.appendChild(detail);salesSummaryBox=box;
  }
  // Seller commission payment request: only bKash and Nagad.
  const commissionPanel=document.createElement("section");
@@ -1382,6 +1382,8 @@ async function loadSellerWorkspace(){
   const requestHistory=document.createElement("p");requestHistory.style.cssText="font-size:12px;color:#756d86;margin:10px 0 0";requestHistory.textContent="পেমেন্ট অনুরোধ Admin যাচাই করার পরই কমিশন Paid হবে। একই বকেয়া কমিশনের জন্য একাধিক অনুরোধ গ্রহণ করা হবে না.";commissionPanel.appendChild(requestHistory);
  }
  host.appendChild(commissionPanel);
+ if(salesSummaryBox)host.appendChild(salesSummaryBox);
+ host.appendChild(shopBox);
  const productTitle=document.createElement("h3");productTitle.id="sellerProductsSection";productTitle.textContent="আমার পণ্য";
  host.appendChild(productTitle);
  if(!productsResult.data||!productsResult.data.length){
