@@ -1927,7 +1927,7 @@ function closeAccountThreeDotMenu(){
  const menu=document.getElementById("accountThreeDotMenu");
  if(menu)menu.style.display="none";
 }
-async async function openAccountProfile(){
+async function openAccountProfile(){
  closeAccountThreeDotMenu();
  if(!db)return;
  const auth=await db.auth.getUser(),user=auth.data?.user;
@@ -1966,7 +1966,7 @@ function openAccountSettings(){
  closeAccountThreeDotMenu();
  alert("Account Settings\\nনিরাপত্তার জন্য Password পরিবর্তন/রিসেট করতে Admin-এর সহায়তা নিন।");
 }
-async async function logoutCurrentAccount(){
+async function logoutCurrentAccount(){
  if(!db)return;
  const {error}=await db.auth.signOut();
  if(error){alert("Logout হয়নি: "+error.message);return;}
