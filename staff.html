@@ -66,12 +66,13 @@ async function loadOrders(){
  if(error){document.getElementById("ordersTile").style.display="none";box.textContent="এই মডিউলের অনুমতি নেই অথবা তথ্য পাওয়া যায়নি।";return false;}
  dataCache.orders=data||[];document.getElementById("ordersTile").style.display="block";
  if(!dataCache.orders.length){box.textContent="কোনো অর্ডার নেই।";return true;}
- box.innerHTML=table(["Order ID","Customer","Phone","ঠিকানা","মোট","Status","Update"],dataCache.orders.map(o=>'<tr><td>'+esc(o.id)+'</td><td>'+esc(o.customer_name)+'</td><td>'+esc(o.customer_phone)+'</td><td>'+esc(o.delivery_address)+'</td><td>৳'+esc(o.total_amount)+'</td><td>'+esc(o.status)+'</td><td><select id="os_'+o.id+'">'+["confirmed","processing","shipped"].map(s=>'<option value="'+s+'" '+(o.status===s?"selected":"")+'>'+s+'</option>').join("")+(["confirmed","processing","shipped"].includes(o.status)?"":'<option value="'+esc(o.status)+'" selected disabled>'+esc(o.status)+' (বর্তমান)</option>')+'</select><button onclick="setOrderStatus(\''+o.id+'\')">Save</button></td></tr>').join(""));
+ const orderStatusLabels={pending:"অপেক্ষমাণ",confirmed:"নিশ্চিত",processing:"প্রক্রিয়াধীন",shipped:"কুরিয়ারে পাঠানো হয়েছে",delivered:"ক্রেতার হাতে পৌঁছেছে",cancelled:"বাতিল"};
+ box.innerHTML=table(["Order ID","Customer","Phone","ঠিকানা","মোট","Status","Update"],dataCache.orders.map(o=>'<tr><td>'+esc(o.id)+'</td><td>'+esc(o.customer_name)+'</td><td>'+esc(o.customer_phone)+'</td><td>'+esc(o.delivery_address)+'</td><td>৳'+esc(o.total_amount)+'</td><td>'+esc(orderStatusLabels[o.status]||o.status)+'</td><td><select id="os_'+o.id+'">'+["confirmed","processing","shipped"].map(s=>'<option value="'+s+'" '+(o.status===s?"selected":"")+'>'+orderStatusLabels[s]+'</option>').join("")+(["confirmed","processing","shipped"].includes(o.status)?"":'<option value="'+esc(o.status)+'" selected disabled>'+esc(orderStatusLabels[o.status]||o.status)+' (বর্তমান)</option>')+'</select><button onclick="setOrderStatus(\''+o.id+'\')">Save</button></td></tr>').join(""));
  return true;
 }
 async function setOrderStatus(id){
  const status=document.getElementById("os_"+id).value;
- if(!confirm("অর্ডারের Status "+status+" করবেন?"))return;
+ if(!confirm("অর্ডারের নতুন অবস্থা: "+status+" — আপডেট করবেন?"))return;
  const {error}=await db.rpc("staff_set_order_status",{p_order_id:id,p_status:status});
  if(error){alert("Status পরিবর্তন হয়নি: "+error.message);return;} await loadOrders();
 }

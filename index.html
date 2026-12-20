@@ -621,6 +621,8 @@ footer{background:#102b46!important;color:#dce6f2!important;padding:28px 16px!im
 .acb-sponsored-label{font-size:10px;font-weight:800;color:#6d35c8;display:block;margin-bottom:6px}
 @media(max-width:650px){.acb-sponsored-wrap{padding:0 10px}.acb-sponsored-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.acb-sponsored-card img{height:112px}.acb-sponsored-body{padding:9px}.acb-sponsored-body h3{font-size:13px}}
 
+
+.acb-inline-back{display:inline-flex;align-items:center;gap:7px;margin:0 0 14px;padding:10px 15px;border:1px solid #d9c9f4;border-radius:10px;background:#f4edff;color:#4c2498;font-size:14px;font-weight:700;box-shadow:none}.acb-inline-back:focus-visible{outline:3px solid #b99be9;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -661,6 +663,17 @@ footer{background:#102b46!important;color:#dce6f2!important;padding:28px 16px!im
 <section id="accountBar" hidden aria-hidden="true"><b id="accountUserName">ব্যবহারকারী</b><span id="accountRoleLabel">অ্যাকাউন্ট</span><div id="accountThreeDotMenu" hidden></div></section>
 
 <div class="container">
+
+<section id="sellerDashboardSection" style="display:none;background:#edf5ff;padding:16px;border-radius:12px;margin:20px 0">
+<h2 style="margin:0 0 8px;text-align:left">🏬 Seller Dashboard</h2>
+<p style="font-size:14px;text-align:center">আপনার দোকানের অর্ডার ও ডেলিভারি এখানে দেখুন।</p>
+<div id="sellerOrderBadge" style="background:#fff;border:1px solid #cbdced;border-radius:10px;padding:10px;margin:8px 0;font-weight:700;color:#245b91">অর্ডার যাচাই হচ্ছে...</div>
+<div id="sellerOrderAlert" role="status" aria-live="polite" style="display:none;background:#fff4d6;border:1px solid #edcf79;border-radius:10px;padding:12px;margin:8px 0;color:#704b00;font-weight:700"></div>
+<button class="full" type="button" style="background:#16834a;margin:6px 0" onclick="acbEnableSellerNotifications()">🔔 ফোনে নোটিফিকেশন চালু করুন</button>
+<p id="sellerNotificationStatus" style="font-size:12px;color:#536579;margin:4px 0 10px">নতুন অর্ডারের সতর্কতা পেতে নোটিফিকেশন অনুমতি দিন।</p>
+<button class="full" style="background:#245b91" onclick="loadSellerWorkspace()">ড্যাশবোর্ড রিফ্রেশ করুন</button>
+<div id="sellerWorkspace" style="margin-top:12px"></div>
+</section>
 
 <div class="acb-search-note"><span>⌕</span> পণ্য, পার্টস বা গ্যারেজ খুঁজুন</div>
 <input class="search" id="search" placeholder="পণ্যের নাম, Brand, Category বা দোকানের নাম লিখুন" aria-label="পণ্য খুঁজুন">
@@ -739,12 +752,6 @@ footer{background:#102b46!important;color:#dce6f2!important;padding:28px 16px!im
 <button type="button" class="full" onclick="openPromoteAdModal()">প্যাকেজ দেখুন ও বিজ্ঞাপন দিন</button>
 </div>
 </section>
-<section id="sellerDashboardSection" style="display:none;background:#edf5ff;padding:16px;border-radius:12px;margin:20px 0">
-<h2 style="margin:0 0 8px;text-align:left">🏬 Seller Dashboard</h2>
-<p style="font-size:14px;text-align:center">তিন ডট মেনু থেকে নিজের দোকান, পণ্য, পোস্ট, অর্ডার ও ডেলিভারির তথ্য দেখুন।</p>
-<button class="full" style="background:#245b91" onclick="loadSellerWorkspace()">ড্যাশবোর্ড রিফ্রেশ করুন</button>
-<div id="sellerWorkspace" style="margin-top:12px"></div>
-</section>
 <section id="garageDashboardSection" style="display:none;background:#fff8e8;padding:16px;border-radius:12px;margin:20px 0">
 <h2 style="margin:0 0 8px">🏪 গ্যারেজ মালিক ড্যাশবোর্ড</h2>
 <p style="font-size:14px;text-align:center">Garage Login করে নিজের গ্যারেজে আসা বুকিং দেখুন এবং সার্ভিসের Status আপডেট করুন।</p>
@@ -761,10 +768,10 @@ footer{background:#102b46!important;color:#dce6f2!important;padding:28px 16px!im
 <div class="modal" id="sellerProductModal"><div class="modal-box" style="max-height:90vh;overflow:auto">
 <h2>নতুন পণ্য জমা দিন</h2>
 <p style="font-size:13px;color:#555">শুধু অনুমোদিত Seller জমা দিতে পারবেন। Admin অনুমোদনের পর পণ্য প্রকাশ হবে।</p>
-<input id="sellerProductName" placeholder="পণ্যের নাম">
-<label>ক্যাটাগরি<select id="sellerProductCategory" onchange="updateSellerProductOptions()" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><option value="">ক্যাটাগরি নির্বাচন করুন</option><option value="Engine Oil">ইঞ্জিন অয়েল</option><option value="Bike Parts">বাইক পার্টস</option><option value="Car Parts">কার পার্টস</option><option value="Tyre">টায়ার</option><option value="Garage">গ্যারেজ</option><option value="Other">অন্যান্য</option></select></label>
-<label>ব্র্যান্ড<select id="sellerProductBrand" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><option value="">ব্র্যান্ড নির্বাচন করুন</option></select></label>
-<label>সাব-ক্যাটাগরি<input id="sellerProductSubcategory" placeholder="যেমন: Engine Oil Filter / Brake Pad"></label>
+<input id="sellerProductName" placeholder="পণ্যের নাম লিখুন — যেমন Mobil 20W-50 / Brake Pad" oninput="autoDetectSellerProductCategory()" style="width:100%;padding:13px;margin:8px 0;border:1px solid #bbb;border-radius:9px"><small id="sellerAutoCategoryMessage" style="display:block;color:#287447;margin:-2px 0 8px">পণ্যের নাম দেখে ক্যাটাগরি স্বয়ংক্রিয়ভাবে নির্বাচন করার চেষ্টা করবে।</small>
+<label style="display:block;font-weight:700;margin-top:8px">পণ্যের প্রধান ক্যাটাগরি<select id="sellerProductCategory" onchange="updateSellerProductOptions()" required style="width:100%;padding:13px;margin:8px 0;border:1px solid #cfc2e5;border-radius:9px;background:#fff;font-size:15px"><option value="">প্রধান ক্যাটাগরি নির্বাচন করুন</option><option value="Bike Parts">🏍️ বাইক পার্টস</option><option value="Car Parts">🚗 গাড়ির পার্টস</option><option value="Engine Oil">🛢️ ইঞ্জিন অয়েল ও লুব্রিকেন্ট</option><option value="Tyre">🛞 টায়ার ও ব্যাটারি</option><option value="Other">🧰 টুলস, এক্সেসরিজ ও অন্যান্য পণ্য</option></select></label>
+<label>ব্র্যান্ড / কোম্পানির নাম<input id="sellerProductBrand" type="text" list="acbSellerBrands" placeholder="ব্র্যান্ড লিখুন বা তালিকা থেকে বেছে নিন" autocomplete="off" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><datalist id="acbSellerBrands"></datalist><small style="display:block;color:#716482;margin:-3px 0 8px">তালিকায় না থাকলে কোম্পানির নাম নিজে লিখতে পারবেন।</small></label>
+<label style="display:block;font-weight:700">পণ্যের সাব-ক্যাটাগরি<input id="sellerProductSubcategory" placeholder="ক্যাটাগরি বেছে নিলে উদাহরণ দেখাবে" list="acbSellerSubcategories" style="width:100%;padding:12px;margin:8px 0;border:1px solid #bbb;border-radius:7px"><small id="sellerSubcategoryHint" style="display:block;color:#716482;font-weight:400;margin:-3px 0 8px">পণ্যের ধরন নির্বাচন করুন বা লিখুন।</small></label>
 <div id="sellerVehicleFields" style="display:none"><input id="sellerProductVehicleBrand" placeholder="গাড়ি / বাইকের ব্র্যান্ড"><input id="sellerProductVehicleModel" placeholder="গাড়ি / বাইকের মডেল"></div>
 <div id="sellerOilFields" style="display:none"><input id="sellerProductOilGrade" placeholder="গ্রেড: 20W-50 / 10W-40"><input id="sellerProductPackSize" placeholder="প্যাক সাইজ: 1L / 4L"></div>
 <input id="sellerProductPrice" type="number" min="0.01" step="0.01" placeholder="বিক্রয় মূল্য (৳)">
@@ -1099,21 +1106,31 @@ async function openGarageBooking(){
  (data||[]).forEach(g=>sel.add(new Option(g.garage_name+" — "+[g.district,g.address].filter(Boolean).join(", "),g.id)));
  if(!data||!data.length)msg.textContent="এখনো কোনো অনুমোদিত গ্যারেজ নেই।";
 }
+function autoDetectSellerProductCategory(){
+ const input=document.getElementById("sellerProductName"),sel=document.getElementById("sellerProductCategory"),note=document.getElementById("sellerAutoCategoryMessage");
+ if(!input||!sel)return;
+ const n=input.value.toLowerCase().replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d));
+ const rules=[
+  ["Engine Oil",/(engine\s*oil|ইঞ্জিন\s*অয়েল|lubricant|লুব্রিকেন্ট|lubtech|nitssoil|mobil|castrol|shell\s*helix|10w[- ]?40|20w[- ]?50|5w[- ]?30|0w[- ]?20|15w[- ]?40|gear\s*oil|গিয়ার\s*অয়েল|brake\s*fluid|ব্রেক\s*ফ্লুইড|coolant|কুল্যান্ট|grease|গ্রিজ|atf)/],
+  ["Tyre",/(tyre|tire|টায়ার|টিউব|tube|battery|ব্যাটারি)/],
+  ["Bike Parts",/(bike|motorcycle|মোটরসাইকেল|বাইক|chain\s*sprocket|চেইন|clutch\s*plate|ক্লাচ|bike\s*brake|ব্রেক\s*প্যাড|spark\s*plug|স্পার্ক\s*প্লাগ|helmet|হেলমেট)/],
+  ["Car Parts",/(car\s*part|গাড়ির\s*পার্টস|গাড়ি|air\s*filter|এয়ার\s*ফিল্টার|oil\s*filter|অয়েল\s*ফিল্টার|cabin\s*filter|কেবিন\s*ফিল্টার|suspension|সাসপেনশন|wiper|ওয়াইপার|radiator|রেডিয়েটর)/],
+  ["Other",/(tool|টুলস|accessor|এক্সেসরিজ|cleaner|ক্লিনার|polish|পলিশ)/]
+ ];
+ const match=rules.find(([cat,re])=>re.test(n));
+ if(match){
+  if(sel.value!==match[0]){sel.value=match[0];updateSellerProductOptions();}
+  if(note)note.textContent="✓ পণ্যের নাম দেখে ক্যাটাগরি নির্বাচন হয়েছে: "+({ "Engine Oil":"ইঞ্জিন অয়েল ও লুব্রিকেন্ট","Bike Parts":"বাইক পার্টস","Car Parts":"গাড়ির পার্টস","Tyre":"টায়ার ও ব্যাটারি","Other":"টুলস ও অন্যান্য পণ্য"}[match[0]])+"। চাইলে নিজে পরিবর্তন করতে পারবেন।";
+ }else if(note)note.textContent="ক্যাটাগরি এখনো শনাক্ত হয়নি—পণ্যের নাম আরেকটু বিস্তারিত লিখুন অথবা নিচ থেকে ক্যাটাগরি বেছে নিন।";
+}
 function updateSellerProductOptions(){
  const cat=document.getElementById("sellerProductCategory").value;
- const brands={
-  "Engine Oil":["Mobil","Total","Shell","Caltex","Amsoil","Lubtech","Nitssoil","Castrol","অন্যান্য"],
-  "Bike Parts":["Honda","Yamaha","Suzuki","TVS","Bajaj","Hero","অন্যান্য"],
-  "Car Parts":["Toyota","Honda","Nissan","Mitsubishi","Hyundai","অন্যান্য"],
-  "Tyre":["MRF","CEAT","Bridgestone","Michelin","অন্যান্য"],
-  "Garage":["General Service","Engine Service","AC Service","অন্যান্য"],
-  "Other":["অন্যান্য"]
- };
- const sel=document.getElementById("sellerProductBrand");
- sel.replaceChildren(new Option("ব্র্যান্ড নির্বাচন করুন",""));
- (brands[cat]||[]).forEach(x=>sel.add(new Option(x,x)));
- document.getElementById("sellerOilFields").style.display=cat==="Engine Oil"?"block":"none";
- document.getElementById("sellerVehicleFields").style.display=["Bike Parts","Car Parts"].includes(cat)?"block":"none";
+ const brands={"Engine Oil":["Mobil","Total","Shell","Caltex","Amsoil","Lubtech","Nitssoil","Castrol","অন্যান্য"],"Bike Parts":["Honda","Yamaha","Suzuki","TVS","Bajaj","Hero","অন্যান্য"],"Car Parts":["Toyota","Honda","Nissan","Mitsubishi","Hyundai","অন্যান্য"],"Tyre":["MRF","CEAT","Bridgestone","Michelin","অন্যান্য"],"Other":["Bosch","NGK","অন্যান্য"]};
+ const subcategories={"Engine Oil":["মোটরসাইকেল ইঞ্জিন অয়েল","কার ইঞ্জিন অয়েল","গিয়ার অয়েল","এটিএফ / ট্রান্সমিশন অয়েল","ব্রেক ফ্লুইড","কুল্যান্ট","গ্রিজ","অয়েল ফিল্টার","এয়ার ফিল্টার"],"Bike Parts":["ব্রেক প্যাড / শু","চেইন স্প্রকেট","ক্লাচ প্লেট","স্পার্ক প্লাগ","এয়ার ফিল্টার","অয়েল ফিল্টার","ব্যাটারি","টায়ার / টিউব","লাইট / ইলেকট্রিক","বডি পার্টস","হেলমেট ও সেফটি"],"Car Parts":["ব্রেক প্যাড","অয়েল ফিল্টার","এয়ার ফিল্টার","কেবিন ফিল্টার","স্পার্ক প্লাগ","ব্যাটারি","সাসপেনশন","ক্লাচ পার্টস","লাইট / ইলেকট্রিক","বডি পার্টস"],"Tyre":["মোটরসাইকেল টায়ার","কার টায়ার","টিউব","টিউবলেস টায়ার","ব্যাটারি"],"Other":["টুলস","হেলমেট ও সেফটি","গাড়ির এক্সেসরিজ","বাইকের এক্সেসরিজ","ক্লিনিং / কেয়ার","অন্যান্য"]};
+ const sel=document.getElementById("sellerProductBrand");if(sel){let brandList=document.getElementById("acbSellerBrands");if(!brandList){brandList=document.createElement("datalist");brandList.id="acbSellerBrands";sel.insertAdjacentElement("afterend",brandList);sel.setAttribute("list","acbSellerBrands");}const existing=[...brandList.options].map(o=>o.value);brandList.replaceChildren(...[...new Set([...(brands[cat]||[]),...existing])].map(x=>{const o=document.createElement("option");o.value=x;return o;}));}
+ const sub=document.getElementById("sellerProductSubcategory");let list=document.getElementById("acbSellerSubcategories");if(!list){list=document.createElement("datalist");list.id="acbSellerSubcategories";sub.insertAdjacentElement("afterend",list);}list.replaceChildren(...(subcategories[cat]||[]).map(x=>{const o=document.createElement("option");o.value=x;return o;}));
+ const hint=document.getElementById("sellerSubcategoryHint");if(hint)hint.textContent="উদাহরণ: "+(subcategories[cat]||["অন্যান্য"]).slice(0,5).join(" • ")+"। তালিকা থেকে বেছে নিন অথবা নিজের মতো লিখুন।";
+ document.getElementById("sellerOilFields").style.display=cat==="Engine Oil"?"block":"none";document.getElementById("sellerVehicleFields").style.display=["Bike Parts","Car Parts"].includes(cat)?"block":"none";
 }
 function openSellerProductForm(){
  document.getElementById("sellerProductModal").style.display="flex";
@@ -1207,27 +1224,72 @@ function sellerMenuGo(section){
  else {loadSellerWorkspace();setTimeout(()=>document.getElementById(ids[section])?.scrollIntoView({behavior:"smooth",block:"start"}),500);}
 }
 
+let acbSellerOrderPollTimer=null;
+async function acbEnableSellerNotifications(){
+ const status=document.getElementById("sellerNotificationStatus");
+ if(!("Notification" in window)){if(status)status.textContent="এই Browser-এ Notification সমর্থিত নয়।";return;}
+ try{
+  const permission=await Notification.requestPermission();
+  if(status)status.textContent=permission==="granted"?"নোটিফিকেশন অনুমতি চালু হয়েছে। ওয়েবসাইট খোলা থাকলে নতুন অর্ডারের সতর্কতা পাবেন।": "নোটিফিকেশন অনুমতি দেওয়া হয়নি। Browser Settings থেকে অনুমতি দিন।";
+ }catch(e){if(status)status.textContent="নোটিফিকেশন চালু করা যায়নি: "+e.message;}
+}
+function acbStartSellerOrderPolling(userId){
+ if(acbSellerOrderPollTimer)clearInterval(acbSellerOrderPollTimer);
+ acbSellerOrderPollTimer=setInterval(async()=>{
+  if(document.visibilityState==="hidden"||!db)return;
+  try{
+   const {data,error}=await db.rpc("seller_list_my_order_items_v2");
+   const hasNewOrder=acbUpdateSellerOrderAlert(userId,data||[],error);
+   if(hasNewOrder) await loadSellerWorkspace();
+  }catch(e){console.warn("Seller order refresh failed:",e);}
+ },30000);
+}
 function acbUpdateSellerOrderAlert(userId,rows,hasError){
  const badge=document.getElementById("sellerOrderBadge"),alertBox=document.getElementById("sellerOrderAlert");
- if(!badge||!alertBox)return;
- if(hasError){badge.textContent="অর্ডার আপডেট পাওয়া যাচ্ছে না";return;}
+ if(!badge||!alertBox)return false;
+ if(hasError){badge.textContent="অর্ডার আপডেট পাওয়া যাচ্ছে না";return false;}
  const pending=(rows||[]).filter(x=>(x.seller_status||"pending")==="pending"&&x.order_status!=="cancelled"&&x.order_status!=="delivered");
  badge.textContent="নতুন অর্ডার: "+pending.length.toLocaleString("bn-BD");
  const key="acb_seller_seen_order_items_"+userId;
  const ids=(rows||[]).map(x=>String(x.order_item_id||"")).filter(Boolean);
  let previous=null;try{previous=JSON.parse(sessionStorage.getItem(key)||"null");}catch(_){}
+ let hasNewOrder=false;
  if(Array.isArray(previous)){
   const fresh=ids.filter(id=>!previous.includes(id));
   if(fresh.length){
-   alertBox.textContent="🔔 আপনার দোকানে "+fresh.length.toLocaleString("bn-BD")+"টি নতুন অর্ডার এসেছে। নিচে অর্ডার তালিকা দেখুন।";
+   hasNewOrder=true;
+   alertBox.textContent="🔔 আপনার দোকানে "+fresh.length.toLocaleString("bn-BD")+"টি নতুন অর্ডার এসেছে। অর্ডারের তালিকা আপডেট করা হয়েছে।";
    alertBox.style.display="block";
+   if("Notification" in window && Notification.permission==="granted"){
+    try{const notice=new Notification("AutoCare Bangladesh — নতুন অর্ডার",{body:"আপনার দোকানে "+fresh.length+"টি নতুন অর্ডার এসেছে। Seller Dashboard খুলে দেখুন।",icon:"/icon.svg",tag:"acb-seller-orders"});notice.onclick=()=>{window.focus();document.getElementById("sellerOrdersSection")?.scrollIntoView({behavior:"smooth",block:"start"});notice.close();};}catch(e){console.warn("Seller notification could not be shown:",e);}
+   }
   }
  }else{
   alertBox.style.display="none";
  }
  try{sessionStorage.setItem(key,JSON.stringify(ids));}catch(_){}
+ return hasNewOrder;
 }
 
+function acbPrintSellerInvoice(order,shop){
+ const safe=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+ const invoiceNo="ACB-"+String(order.order_id||"").replace(/-/g,"").slice(0,10).toUpperCase()+"-"+String(order.order_item_id||"").replace(/-/g,"").slice(0,4).toUpperCase();
+ const date=order.order_created_at?new Date(order.order_created_at):new Date();
+ const amount=Number(order.line_total||0);
+ const page=window.open("","_blank","width=850,height=900");
+ if(!page){alert("Invoice খুলতে Browser Popup অনুমতি দিন।");return;}
+ page.document.open();
+ page.document.write(`<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Invoice ${safe(invoiceNo)}</title>
+ <style>body{font-family:Arial,'Noto Sans Bengali',sans-serif;color:#172b40;margin:0;padding:28px;background:#f4f6f8}.sheet{max-width:760px;margin:auto;background:#fff;padding:34px;border:1px solid #e1e7ed;border-radius:12px}.top{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #234d5b;padding-bottom:18px}.brand{font-size:23px;font-weight:800;color:#234d5b}.muted{color:#667085;font-size:13px;line-height:1.7}.meta{margin:22px 0;display:grid;grid-template-columns:1fr 1fr;gap:16px}.label{font-size:12px;color:#667085}.value{font-weight:700;margin-top:4px;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #e5eaf0}th{background:#edf5f2}.total{margin:18px 0 0 auto;max-width:280px;display:flex;justify-content:space-between;font-weight:800;font-size:18px}.note{margin-top:24px;background:#f5f8fa;padding:12px;border-radius:8px;font-size:12px;line-height:1.7}.actions{max-width:760px;margin:12px auto;display:flex;gap:10px}.actions button{border:0;background:#245b91;color:white;padding:11px 16px;border-radius:8px;font-size:14px}@media print{body{padding:0;background:white}.sheet{border:0;border-radius:0;padding:8px}.actions{display:none}}</style></head><body>
+ <div class="sheet"><div class="top"><div><div class="brand">AutoCare Bangladesh</div><div class="muted">Seller Sales Invoice</div></div><div style="text-align:right"><b>INVOICE</b><div class="muted">নম্বর: ${safe(invoiceNo)}<br>তারিখ: ${safe(date.toLocaleDateString("bn-BD"))}</div></div></div>
+ <div class="meta"><div><div class="label">বিক্রেতা / দোকান</div><div class="value">${safe(shop?.shop_name||"Seller Shop")}</div><div class="muted">${safe(shop?.owner_name||"")}<br>${safe(shop?.phone||"")}<br>${safe(shop?.address||"")} ${safe(shop?.district||"")}</div></div>
+ <div><div class="label">Customer</div><div class="value">${safe(order.customer_name||"")}</div><div class="muted">মোবাইল: ${safe(order.customer_phone||"")}<br>ডেলিভারি ঠিকানা: ${safe(order.delivery_address||"")}</div></div></div>
+ <table><thead><tr><th>পণ্যের বিবরণ</th><th>পরিমাণ</th><th>একক মূল্য</th><th>মোট</th></tr></thead><tbody><tr><td>${safe(order.product_name)}</td><td>${safe(order.quantity)}</td><td>৳${(order.quantity?amount/Number(order.quantity):amount).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2})}</td><td>৳${amount.toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2})}</td></tr></tbody></table>
+ <div class="total"><span>পণ্যের মোট</span><span>৳${amount.toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2})}</span></div>
+ <div class="note"><b>Order ID:</b> ${safe(order.order_id)}<br><b>Order Status:</b> ${safe(order.order_status||"—")}<br><b>Payment:</b> পেমেন্টের অবস্থা এই Invoice-এ যাচাই করা হয়নি।<br><b>Delivery Charge:</b> এই item-wise Invoice-এ অন্তর্ভুক্ত নয়; প্রয়োজন হলে আলাদাভাবে যোগ করুন।<br>এটি Seller Dashboard থেকে তৈরি item-wise invoice। Print করে PDF হিসেবে Save করা যাবে।</div></div>
+ <div class="actions"><button onclick="window.print()">Print / PDF Save</button><button onclick="window.close()">Close</button></div></body></html>`);
+ page.document.close();
+}
 async function loadSellerWorkspace(){
  const host=document.getElementById("sellerWorkspace");
  host.textContent="Seller তথ্য লোড হচ্ছে...";
@@ -1235,13 +1297,14 @@ async function loadSellerWorkspace(){
  if(userError||!user){host.textContent="আগে Seller Login করুন।";return;}
  const {data:profile,error:profileError}=await db.from("profiles").select("role,archived_at").eq("id",user.id).maybeSingle();
  if(profileError||!profile||profile.role!=="seller"||profile.archived_at){host.textContent="এই অংশটি শুধু সক্রিয় Seller account-এর জন্য।";return;}
- const [shopResult,productsResult,ordersResult,deliveryResult,salesSummaryResult]=await Promise.all([
+ acbStartSellerOrderPolling(user.id);
+ const [shopResult,productsResult,ordersResult,salesSummaryResult]=await Promise.all([
   db.rpc("seller_get_my_shop"),
   db.rpc("seller_list_my_products"),
   db.rpc("seller_list_my_order_items_v2"),
-  db.rpc("seller_list_my_delivery_jobs"),
   db.rpc("seller_get_my_sales_summary")
  ]);
+ acbUpdateSellerOrderAlert(user.id,ordersResult.data||[],ordersResult.error);
  if(productsResult.error){host.textContent="পণ্য আনা যায়নি: "+productsResult.error.message;return;}
  host.replaceChildren();
  const shopBox=document.createElement("div");
@@ -1266,6 +1329,59 @@ async function loadSellerWorkspace(){
   detail.textContent="মোট অর্ডার: "+s.order_count+" | মোট বিক্রি: ৳"+Number(s.total_sales).toLocaleString("en-BD")+" | Delivered: ৳"+Number(s.delivered_sales).toLocaleString("en-BD")+" | চলমান: ৳"+Number(s.pending_sales).toLocaleString("en-BD")+" | বকেয়া কমিশন: ৳"+Number(s.pending_commission).toLocaleString("en-BD")+" | পরিশোধিত কমিশন: ৳"+Number(s.paid_commission).toLocaleString("en-BD");
   box.appendChild(detail);host.appendChild(box);
  }
+ // Seller commission payment request: only bKash and Nagad.
+ const commissionPanel=document.createElement("section");
+ commissionPanel.style.cssText="background:#fff;border:1px solid #ded3ef;border-radius:12px;padding:14px;margin:12px 0 18px";
+ const commissionHeading=document.createElement("h3");commissionHeading.textContent="💰 কমিশন পরিশোধ";
+ const commissionHelp=document.createElement("p");commissionHelp.textContent="Delivered অর্ডারের বকেয়া কমিশন নির্বাচন করে বিকাশ বা নগদে পাঠান। পেমেন্টের পর নিজের নম্বর ও Transaction ID জমা দিন। Admin যাচাই না করা পর্যন্ত বকেয়া Paid হবে না।";
+ commissionPanel.append(commissionHeading,commissionHelp);
+ const commissionResult=await db.rpc("seller_list_my_commissions");
+ if(commissionResult.error){
+  const err=document.createElement("p");err.textContent="কমিশনের তালিকা আনা যায়নি: "+commissionResult.error.message;commissionPanel.appendChild(err);
+ }else{
+  const pendingCommissions=(commissionResult.data||[]).filter(c=>c.status==="pending");
+  const commissionChoices=document.createElement("div");commissionChoices.style.cssText="display:grid;gap:8px;margin:10px 0";
+  let selectedTotal=0;
+  const totalLabel=document.createElement("b");totalLabel.textContent="নির্বাচিত কমিশন: ৳0.00";
+  pendingCommissions.forEach(c=>{
+   const label=document.createElement("label");label.style.cssText="display:flex;gap:9px;align-items:center;padding:9px;border:1px solid #e5def0;border-radius:8px";
+   const check=document.createElement("input");check.type="checkbox";check.value=c.id;check.style.cssText="width:18px;height:18px;margin:0";check.dataset.amount=String(c.commission_amount);
+   const text=document.createElement("span");text.textContent="অর্ডার "+String(c.order_id).slice(0,8)+" — ৳"+Number(c.commission_amount||0).toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2})+" (Due: "+(c.due_at?new Date(c.due_at).toLocaleDateString("bn-BD"):"—")+")";
+   check.addEventListener("change",()=>{selectedTotal=[...commissionChoices.querySelectorAll('input[type="checkbox"]:checked')].reduce((sum,x)=>sum+Number(x.dataset.amount||0),0);totalLabel.textContent="নির্বাচিত কমিশন: ৳"+selectedTotal.toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2});});
+   label.append(check,text);commissionChoices.appendChild(label);
+  });
+  if(!pendingCommissions.length){const empty=document.createElement("p");empty.textContent="এখন কোনো বকেয়া কমিশন নেই।";commissionPanel.appendChild(empty);}
+  else{
+   const methodLabel=document.createElement("label");methodLabel.textContent="পেমেন্ট মাধ্যম";
+   const method=document.createElement("select");method.style.cssText="display:block;width:100%;padding:12px;border:1px solid #cbd5df;border-radius:8px;margin:6px 0 10px";method.innerHTML='<option value="bKash">বিকাশ</option><option value="Nagad">নগদ</option>';
+
+   const recipientBox=document.createElement("div");recipientBox.style.cssText="background:#f4f0fb;border:1px solid #ded3ef;border-radius:9px;padding:11px;margin:8px 0";
+   const recipientTitle=document.createElement("b");recipientTitle.textContent="টাকা পাঠানোর নম্বর";recipientBox.appendChild(recipientTitle);
+   const recipientValue=document.createElement("p");recipientValue.style.cssText="font-size:20px;font-weight:800;margin:7px 0";recipientValue.textContent="নম্বর লোড হচ্ছে...";recipientBox.appendChild(recipientValue);
+   const copyRecipient=document.createElement("button");copyRecipient.type="button";copyRecipient.textContent="নম্বর কপি করুন";copyRecipient.onclick=async()=>{try{await navigator.clipboard.writeText(recipientValue.dataset.number||"");alert("নম্বর কপি হয়েছে।");}catch(_){alert("নম্বর: "+(recipientValue.dataset.number||""));}};recipientBox.appendChild(copyRecipient);
+   const loadRecipient=async()=>{const r=await db.rpc("seller_get_commission_payment_numbers");if(r.error){recipientValue.textContent="নম্বর পাওয়া যায়নি";recipientValue.dataset.number="";copyRecipient.disabled=true;return;}const n=(r.data||{})[method.value]||"";recipientValue.textContent=n||"Admin নম্বর সেট করেননি";recipientValue.dataset.number=n;copyRecipient.disabled=!n;};
+   await loadRecipient();method.addEventListener("change",loadRecipient);
+   const phone=document.createElement("input");phone.type="tel";phone.inputMode="numeric";phone.placeholder="যে নম্বর থেকে টাকা পাঠিয়েছেন";phone.style.width="100%";
+   const txn=document.createElement("input");txn.type="text";txn.placeholder="Transaction ID (TrxID)";txn.style.width="100%";
+   const submit=document.createElement("button");submit.type="button";submit.textContent="কমিশন পেমেন্ট জমা দিন";submit.style.cssText="width:100%;margin-top:8px;background:#6d35c8";
+   submit.onclick=async()=>{
+    const ids=[...commissionChoices.querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);
+    const sender=phone.value.trim(),reference=txn.value.trim();
+    if(!ids.length){alert("কমিশনের বকেয়া নির্বাচন করুন।");return;}
+    if(!/^01[3-9]\d{8}$/.test(sender)){alert("সঠিক ১১ সংখ্যার বাংলাদেশি মোবাইল নম্বর লিখুন।");return;}
+    if(reference.length<6||reference.length>100){alert("সঠিক Transaction ID লিখুন।");return;}
+    if(!confirm("৳"+selectedTotal.toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2})+" কমিশন "+(method.value==="bKash"?"বিকাশ":"নগদ")+" দিয়ে পাঠিয়েছেন এবং তথ্য জমা দেবেন?"))return;
+    submit.disabled=true;submit.textContent="জমা হচ্ছে...";
+    const saved=await db.rpc("seller_request_commission_payment",{p_commission_ids:ids,p_method:method.value,p_reference:"Sender: "+sender+" | TrxID: "+reference});
+    if(saved.error){alert("পেমেন্ট অনুরোধ জমা হয়নি: "+saved.error.message);submit.disabled=false;submit.textContent="কমিশন পেমেন্ট জমা দিন";return;}
+    alert("পেমেন্ট অনুরোধ জমা হয়েছে। Admin যাচাই না করা পর্যন্ত কমিশন বকেয়া থাকবে।");
+    loadSellerWorkspace();
+   };
+   commissionPanel.append(commissionChoices,totalLabel,methodLabel,method,recipientBox,phone,txn,submit);
+  }
+  const requestHistory=document.createElement("p");requestHistory.style.cssText="font-size:12px;color:#756d86;margin:10px 0 0";requestHistory.textContent="পেমেন্ট অনুরোধ Admin যাচাই করার পরই কমিশন Paid হবে। একই বকেয়া কমিশনের জন্য একাধিক অনুরোধ গ্রহণ করা হবে না.";commissionPanel.appendChild(requestHistory);
+ }
+ host.appendChild(commissionPanel);
  const productTitle=document.createElement("h3");productTitle.id="sellerProductsSection";productTitle.textContent="আমার পণ্য";
  host.appendChild(productTitle);
  if(!productsResult.data||!productsResult.data.length){
@@ -1289,35 +1405,67 @@ async function loadSellerWorkspace(){
  else ordersResult.data.forEach(o=>{
   const card=document.createElement("article");card.style.cssText="background:white;border:1px solid #dce4ed;border-radius:8px;padding:10px;margin:8px 0";
   const title=document.createElement("b");title.textContent=o.product_name+" × "+o.quantity;
-  const amount=document.createElement("p");amount.textContent="মোট: ৳"+Number(o.line_total).toLocaleString("en-BD")+" | অর্ডার Status: "+o.order_status;
+  const amount=document.createElement("p");amount.textContent="পণ্যের মোট: ৳"+Number(o.line_total).toLocaleString("en-BD");
+  const orderStatusLabels={pending:"অপেক্ষমাণ",confirmed:"নিশ্চিত",processing:"প্রক্রিয়াধীন",shipped:"কুরিয়ারে পাঠানো হয়েছে",delivered:"ক্রেতার কাছে পৌঁছেছে",cancelled:"বাতিল"};
+  const orderStatus=document.createElement("p");orderStatus.textContent="মূল অর্ডারের Status: "+(orderStatusLabels[o.order_status]||o.order_status||"অজানা");
   const customer=document.createElement("p");customer.textContent="Customer: "+(o.customer_name||"")+" | ফোন: "+(o.customer_phone||"");
   const address=document.createElement("p");address.textContent="ঠিকানা: "+(o.delivery_address||"");
-  const fulfil=document.createElement("p");fulfil.textContent="আপনার পণ্যের প্রস্তুতি: "+(o.seller_status||"pending")+(o.seller_note?" | Note: "+o.seller_note:"");
-  card.append(title,amount,customer,address,fulfil);
-  const next=o.seller_status==="pending"?["accepted","rejected"]:o.seller_status==="accepted"?["preparing"]:o.seller_status==="preparing"?["ready_for_dispatch"]:[];
-  if(next.length&&o.order_status!=="cancelled"&&o.order_status!=="delivered"){
-   const select=document.createElement("select");select.style.cssText="width:100%;padding:10px;margin:6px 0";next.forEach(v=>select.add(new Option(v,v)));
-   const note=document.createElement("input");note.placeholder="Order Note (ঐচ্ছিক)";
-   const update=document.createElement("button");update.className="full";update.textContent="অর্ডার Status আপডেট";
-   update.onclick=async()=>{update.disabled=true;const x=await db.rpc("seller_update_my_order_item_status",{p_item_id:o.order_item_id,p_status:select.value,p_note:note.value.trim()});if(x.error){alert("আপডেট হয়নি: "+x.error.message);update.disabled=false;}else{alert("আপনার পণ্যের অর্ডার আপডেট হয়েছে।");loadSellerWorkspace();}};
-   card.append(select,note,update);
+  const fulfil=document.createElement("p");
+  card.append(title,amount,orderStatus,customer,address,fulfil);
+  const statusLabels={pending:"নতুন অর্ডার — আপনার সিদ্ধান্তের অপেক্ষায়",accepted:"আপনি অর্ডার গ্রহণ করেছেন",preparing:"পণ্য প্রস্তুত করা হচ্ছে",ready_for_dispatch:"কুরিয়ারে দেওয়ার জন্য প্রস্তুত",shipped:"কুরিয়ারে পাঠানো হয়েছে",rejected:"অর্ডারটি আপনি গ্রহণ করেননি"};
+  const currentStatus=o.seller_status||"pending";
+  fulfil.textContent="বিক্রেতার প্রস্তুতির অবস্থা: "+(statusLabels[currentStatus]||currentStatus)+(o.seller_note?" | Note: "+o.seller_note:"");
+  if(o.order_status==="delivered"&&!["shipped","rejected"].includes(currentStatus)){
+   const mismatch=document.createElement("p");
+   mismatch.setAttribute("role","alert");
+   mismatch.style.cssText="background:#fff1f0;border:1px solid #f1aaa5;color:#9b1c1c;border-radius:8px;padding:10px;font-weight:700";
+   mismatch.textContent="Status-এ অসামঞ্জস্য: মূল অর্ডার Delivered দেখাচ্ছে, কিন্তু বিক্রেতার অবস্থা ‘কুরিয়ারে দেওয়ার জন্য প্রস্তুত’। Admin-কে যাচাই করে মূল অর্ডারের Status ঠিক করতে হবে।";
+   card.appendChild(mismatch);
   }
-  const date=document.createElement("small");date.textContent="তারিখ: "+new Date(o.order_created_at).toLocaleString("bn-BD");card.appendChild(date);host.appendChild(card);
- });
- const deliveryTitle=document.createElement("h3");deliveryTitle.id="sellerDeliverySection";deliveryTitle.textContent="আমার Seller Delivery";host.appendChild(deliveryTitle);
- if(deliveryResult.error){const err=document.createElement("p");err.textContent="ডেলিভারি আনা যায়নি: "+deliveryResult.error.message;host.appendChild(err);return;}
- if(!deliveryResult.data||!deliveryResult.data.length){const empty=document.createElement("p");empty.textContent="আপনার জন্য Seller Delivery নির্ধারিত হয়নি।";host.appendChild(empty);return;}
- deliveryResult.data.forEach(d=>{
-  const card=document.createElement("article");card.style.cssText="background:white;border:1px solid #dce4ed;border-radius:8px;padding:10px;margin:8px 0";
-  const title=document.createElement("b");title.textContent="Order: "+d.order_id;
-  const customer=document.createElement("p");customer.textContent="Customer: "+(d.customer_name||"")+" | ফোন: "+(d.customer_phone||"");
-  const address=document.createElement("p");address.textContent="ঠিকানা: "+(d.delivery_address||"");
-  const status=document.createElement("p");status.textContent="Delivery Status: "+d.delivery_status+" | Note: "+(d.tracking_note||"নেই");
-  card.append(title,customer,address,status);
-  const choices=d.delivery_status==="pending"?["assigned"]:d.delivery_status==="assigned"?["picked_up","failed"]:d.delivery_status==="picked_up"?["in_transit","failed"]:d.delivery_status==="in_transit"?["delivered","failed"]:[];
-  if(choices.length){const select=document.createElement("select");select.style.cssText="width:100%;padding:10px;margin:6px 0";choices.forEach(v=>select.add(new Option(v,v)));const note=document.createElement("input");note.placeholder="Tracking note / ডেলিভারি তথ্য";note.style.cssText="width:100%;padding:10px;margin:6px 0";const btn=document.createElement("button");btn.textContent="Delivery Status আপডেট";btn.onclick=async()=>{btn.disabled=true;const x=await db.rpc("seller_update_my_delivery",{p_delivery_id:d.delivery_id,p_status:select.value,p_note:note.value.trim()});if(x.error){alert("আপডেট হয়নি: "+x.error.message);btn.disabled=false;}else loadSellerWorkspace();};card.append(select,note,btn);}
+  if(o.order_status!=="cancelled"&&o.order_status!=="delivered"){
+   const note=document.createElement("input");note.placeholder="বিক্রেতার নোট (ঐচ্ছিক)";
+   const runStatus=async(status,button)=>{
+    button.disabled=true;
+    const x=await db.rpc("seller_update_my_order_item_status",{p_item_id:o.order_item_id,p_status:status,p_note:note.value.trim()});
+    if(x.error){alert("অর্ডার আপডেট হয়নি: "+x.error.message);button.disabled=false;}
+    else{alert(status==="accepted"?"অর্ডারটি গ্রহণ করা হয়েছে।":status==="rejected"?"অর্ডারটি বাতিল/প্রত্যাখ্যান করা হয়েছে।":"অর্ডারের অবস্থা আপডেট হয়েছে।");loadSellerWorkspace();}
+   };
+   if(currentStatus==="pending"){
+    const actions=document.createElement("div");actions.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px";
+    const accept=document.createElement("button");accept.textContent="✓ অর্ডার গ্রহণ করুন";accept.style.background="#16834a";accept.onclick=()=>runStatus("accepted",accept);
+    const reject=document.createElement("button");reject.textContent="অর্ডার গ্রহণ করবেন না";reject.style.background="#b42318";reject.onclick=()=>{if(confirm("আপনি কি নিশ্চিতভাবে এই অর্ডারটি গ্রহণ করবেন না?"))runStatus("rejected",reject);};
+    actions.append(accept,reject);card.append(note,actions);
+   }else if(currentStatus==="accepted"||currentStatus==="preparing"){
+    const update=document.createElement("button");update.className="full";update.style.background="#6d35c8";update.textContent="✓ ডেলিভারির জন্য প্রস্তুত করুন";
+    update.onclick=async()=>{
+     update.disabled=true;
+     if(currentStatus==="accepted"){
+      const first=await db.rpc("seller_update_my_order_item_status",{p_item_id:o.order_item_id,p_status:"preparing",p_note:note.value.trim()});
+      if(first.error){alert("অর্ডার আপডেট হয়নি: "+first.error.message);update.disabled=false;return;}
+     }
+     const second=await db.rpc("seller_update_my_order_item_status",{p_item_id:o.order_item_id,p_status:"ready_for_dispatch",p_note:note.value.trim()});
+     if(second.error){alert("পণ্য প্রস্তুতির ধাপ সংরক্ষিত হয়েছে, কিন্তু ডেলিভারির জন্য প্রস্তুত হিসেবে আপডেট হয়নি। আবার চেষ্টা করুন।");loadSellerWorkspace();}
+     else{alert("পণ্য ডেলিভারির জন্য প্রস্তুত। এরপর Admin বা Delivery দায়িত্বপ্রাপ্ত ব্যক্তি বাকি কাজ করবেন।");loadSellerWorkspace();}
+    };
+    card.append(note,update);
+   }else if(currentStatus==="ready_for_dispatch"){
+    const handover=document.createElement("button");handover.className="full";handover.style.cssText="background:#0875c9;margin-top:8px";handover.textContent="🚚 কুরিয়ারে হস্তান্তর করেছি";
+    handover.onclick=()=>{if(confirm("পণ্যটি কি সত্যিই কুরিয়ারের কাছে হস্তান্তর করেছেন?"))runStatus("shipped",handover);};
+    card.append(note,handover);
+   }
+  }
+  if(currentStatus==="shipped"){
+   const shippedNote=document.createElement("p");shippedNote.style.cssText="background:#eaf4ff;border:1px solid #b9d6f2;border-radius:8px;padding:9px";shippedNote.textContent="কুরিয়ারে পাঠানো হয়েছে। ক্রেতা পণ্য হাতে পাওয়ার পর Admin Delivered নিশ্চিত করবেন।";card.appendChild(shippedNote);
+  }
+  const date=document.createElement("small");date.textContent="তারিখ: "+new Date(o.order_created_at).toLocaleString("bn-BD");card.appendChild(date);
+  if(currentStatus!=="rejected"){
+   const invoice=document.createElement("button");invoice.type="button";invoice.className="full";invoice.style.cssText="background:#245b91;margin-top:9px";invoice.textContent="🧾 Customer Invoice তৈরি / Print / PDF";
+   invoice.onclick=()=>acbPrintSellerInvoice(o,shopResult.data&&shopResult.data[0]?shopResult.data[0]:null);
+   card.appendChild(invoice);
+  }
   host.appendChild(card);
  });
+
 }
 async function loadGarageOwnerBookings(){
  const host=document.getElementById("garageOwnerBookings");
@@ -1452,13 +1600,22 @@ async function trackGuestOrder(){
   const labels={pending:"অপেক্ষমাণ",confirmed:"নিশ্চিত",processing:"প্রস্তুত করা হচ্ছে",shipped:"পাঠানো হয়েছে",delivered:"ডেলিভারি সম্পন্ন",cancelled:"বাতিল"};
   const paymentLabels={pending:"যাচাইয়ের অপেক্ষায়",verified:"যাচাই সম্পন্ন",paid:"পরিশোধিত",failed:"ব্যর্থ",rejected:"বাতিল"};
   const deliveryLabels={pending:"ডেলিভারি অপেক্ষমাণ",assigned:"ডেলিভারি বরাদ্দ হয়েছে",picked_up:"পণ্য সংগ্রহ করা হয়েছে",in_transit:"পথে আছে",delivered:"পৌঁছে দেওয়া হয়েছে",failed:"ডেলিভারি ব্যর্থ"};
+  const sellerLabels={pending:"বিক্রেতার সিদ্ধান্তের অপেক্ষায়",accepted:"বিক্রেতা অর্ডার গ্রহণ করেছেন",rejected:"বিক্রেতা অর্ডার গ্রহণ করেননি",preparing:"বিক্রেতা পণ্য প্রস্তুত করছেন",ready_for_dispatch:"কুরিয়ারে দেওয়ার জন্য প্রস্তুত"};
   const title=document.createElement("b");title.textContent="অর্ডার #"+String(order.order_id).toUpperCase();
   const amount=document.createElement("p");amount.textContent="মোট: ৳ "+Number(order.total_amount||0).toLocaleString("en-BD");
   const status=document.createElement("p");status.textContent="অর্ডার: "+(labels[order.order_status]||order.order_status);
   const payment=document.createElement("p");payment.textContent="পেমেন্ট: "+(paymentLabels[order.payment_status]||order.payment_status||"তথ্য জমা হয়নি");
   const delivery=document.createElement("p");delivery.textContent="ডেলিভারি: "+(deliveryLabels[order.delivery_status]||order.delivery_status||"আপডেট অপেক্ষমাণ");
   host.append(title,amount,status,payment,delivery);
-  (order.items||[]).forEach(item=>{const row=document.createElement("p");row.textContent=item.product_name+" × "+item.quantity+" — ৳ "+Number(item.line_total||0).toLocaleString("en-BD");host.appendChild(row);});
+  (order.items||[]).forEach(item=>{
+   const card=document.createElement("article");card.style.cssText="border:1px solid #dce5ed;border-radius:9px;padding:10px;margin:8px 0;background:#fff";
+   const name=document.createElement("b");name.textContent=item.product_name+" × "+item.quantity+" — ৳ "+Number(item.line_total||0).toLocaleString("en-BD");
+   const sellerStatus=document.createElement("p");sellerStatus.style.margin="7px 0 0";sellerStatus.textContent="বিক্রেতার অবস্থা: "+(sellerLabels[item.seller_status||"pending"]||item.seller_status||sellerLabels.pending);
+   card.append(name,sellerStatus);
+   if(item.seller_note){const note=document.createElement("p");note.style.margin="5px 0 0";note.textContent="বিক্রেতার নোট: "+item.seller_note;card.appendChild(note);}
+   if(item.seller_updated_at){const updated=document.createElement("small");updated.textContent="সর্বশেষ আপডেট: "+new Date(item.seller_updated_at).toLocaleString("bn-BD");card.appendChild(updated);}
+   host.appendChild(card);
+  });
  }catch(error){host.textContent=error.message;}
 }
 function openOrderForm(){if(!customerCart.length){alert("আগে কার্টে পণ্য যোগ করুন।");return;}document.getElementById("orderModal").style.display="flex";document.getElementById("orderMessage").textContent="";}
@@ -2095,9 +2252,9 @@ function acbOpenPanel(id,action){
  let rows=[],ready=false;
  async function load(){if(ready)return;const {data,error}=await db.from("acb_product_suggestions").select("category,field_key,value,parent_value").eq("active",true);if(!error){rows=data||[];ready=true;}}
  function options(cat,key,parent){return [...new Set(rows.filter(x=>x.category===cat&&x.field_key===key&&(!x.parent_value||!parent||x.parent_value.toLowerCase()===parent.toLowerCase())).map(x=>x.value))];}
- function dl(input,id,values){if(!input)return;let list=document.getElementById(id);if(!list){list=document.createElement("datalist");list.id=id;input.insertAdjacentElement("afterend",list);input.setAttribute("list",id);}list.replaceChildren(...values.map(v=>{const o=document.createElement("option");o.value=v;return o;}));}
+ function dl(input,id,values){if(!input)return;let list=document.getElementById(id);if(!list){list=document.createElement("datalist");list.id=id;input.insertAdjacentElement("afterend",list);input.setAttribute("list",id);}const existing=[...list.options].map(o=>o.value);const merged=[...new Set([...existing,...values])];list.replaceChildren(...merged.map(v=>{const o=document.createElement("option");o.value=v;return o;}));}
  async function seller(){const cat=document.getElementById("sellerProductCategory"),brand=document.getElementById("sellerProductBrand");if(!cat||!brand)return;await load();const c=cat.value,b=brand.value;
-  const brands=options(c,"brand");brand.replaceChildren(new Option("ব্র্যান্ড নির্বাচন করুন",""),...brands.map(v=>new Option(v,v)));
+  const brands=options(c,"brand");dl(brand,"acbSellerBrands",[...brands]);
   const name=document.getElementById("sellerProductName"),sub=document.getElementById("sellerProductSubcategory");
   dl(name,"acbSellerProductNames",options(c,"product",b));dl(sub,"acbSellerSubcategories",options(c,"subcategory",b));
   dl(document.getElementById("sellerProductVehicleBrand"),"acbSellerVehicleBrands",options(c,"vehicle_brand"));
@@ -2108,6 +2265,73 @@ function acbOpenPanel(id,action){
  document.addEventListener("change",e=>{if(["sellerProductCategory","sellerProductBrand","sellerProductVehicleBrand"].includes(e.target.id))seller();});
  document.addEventListener("focusin",e=>{if(e.target.id==="sellerProductCategory")seller();});
  document.addEventListener("DOMContentLoaded",()=>{seller();});
+})();
+</script>
+<script>
+(function(){
+ const selector='[id$="Panel"],#accountMenu,#sellerDashboardSection,#garageDashboardSection';
+ const stack=[];
+ let restoring=false;
+ const panels=()=>[...document.querySelectorAll(selector)];
+ function isVisible(el){
+  if(el.tagName==="DETAILS")return !el.hidden&&el.open;
+  return !el.hidden&&getComputedStyle(el).display!=="none";
+ }
+ function snapshot(){
+  return {items:panels().map(el=>({id:el.id,hidden:el.hidden,display:el.style.display,open:el.tagName==="DETAILS"?el.open:null})),scrollY:window.scrollY};
+ }
+ function signature(state){return JSON.stringify(state.items.map(x=>[x.id,x.hidden,x.display,x.open]));}
+ function restore(state){
+  if(!state)return;
+  restoring=true;
+  const saved=new Map(state.items.map(x=>[x.id,x]));
+  panels().forEach(el=>{
+   const x=saved.get(el.id);
+   if(!x){el.hidden=true;if(el.tagName==="DETAILS")el.open=false;return;}
+   el.hidden=x.hidden;el.style.display=x.display;
+   if(el.tagName==="DETAILS")el.open=x.open;
+  });
+  window.scrollTo({top:state.scrollY||0,behavior:"smooth"});
+  restoring=false;
+  syncBackButtons();
+ }
+ function goBack(){
+  const previous=stack.pop();
+  if(previous){restore(previous);return;}
+  // If this screen was opened from another page, use the browser's own history.
+  if(window.history.length>1){window.history.back();return;}
+  panels().forEach(el=>{el.hidden=true;if(el.tagName==="DETAILS")el.open=false;});
+  ["sellerDashboardSection","garageDashboardSection"].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display="none";});
+  window.scrollTo({top:0,behavior:"smooth"});
+ }
+ function ensureButton(section){
+  if(!section||section.querySelector(":scope > .acb-inline-back"))return;
+  const button=document.createElement("button");
+  button.type="button";button.className="acb-inline-back";button.textContent="← Back";
+  button.setAttribute("aria-label","আগের স্ক্রিনে ফিরে যান");
+  button.addEventListener("click",goBack);
+  section.insertBefore(button,section.firstChild);
+ }
+ function syncBackButtons(){panels().forEach(el=>{if(isVisible(el))ensureButton(el);});}
+ document.addEventListener("click",event=>{
+  const trigger=event.target.closest("button,[role='button'],a");
+  if(!trigger||trigger.classList.contains("acb-inline-back")||restoring)return;
+  const before=snapshot();
+  setTimeout(()=>{
+   if(restoring)return;
+   const after=snapshot();
+   if(signature(before)!==signature(after))stack.push(before);
+   syncBackButtons();
+  },120);
+ },true);
+ const observer=new MutationObserver(()=>{if(!restoring)syncBackButtons();});
+ function init(){
+  observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["style","hidden","open"]});
+  syncBackButtons();
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+ window.acbGoBack=goBack;
+ window.acbSyncInlineBackButtons=syncBackButtons;
 })();
 </script>
 </body>
