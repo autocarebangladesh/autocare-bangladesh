@@ -1132,9 +1132,49 @@ function updateSellerProductOptions(){
  const hint=document.getElementById("sellerSubcategoryHint");if(hint)hint.textContent="উদাহরণ: "+(subcategories[cat]||["অন্যান্য"]).slice(0,5).join(" • ")+"। তালিকা থেকে বেছে নিন অথবা নিজের মতো লিখুন।";
  document.getElementById("sellerOilFields").style.display=cat==="Engine Oil"?"block":"none";document.getElementById("sellerVehicleFields").style.display=["Bike Parts","Car Parts"].includes(cat)?"block":"none";
 }
+let acbEditingSellerProductId=null;
+let acbEditingSellerProductImageUrl="";
 function openSellerProductForm(){
- document.getElementById("sellerProductModal").style.display="flex";
+ acbEditingSellerProductId=null;acbEditingSellerProductImageUrl="";
+ const modal=document.getElementById("sellerProductModal");
+ modal.querySelector("h2").textContent="নতুন পণ্য জমা দিন";
+ const submit=modal.querySelector('button[onclick="submitSellerProduct()"]');
+ if(submit)submit.textContent="পণ্য জমা দিন";
+ ["sellerProductName","sellerProductBrand","sellerProductSubcategory","sellerProductVehicleBrand","sellerProductVehicleModel","sellerProductOilGrade","sellerProductPackSize","sellerProductPrice","sellerProductStock","sellerProductDistrict","sellerProductPhone","sellerProductDescription"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
+ document.getElementById("sellerProductCategory").value="";
+ document.getElementById("sellerProductImage").value="";
  document.getElementById("sellerProductMessage").textContent="";
+ modal.style.display="flex";
+}
+async function openSellerProductEdit(productId){
+ const msg=document.getElementById("sellerProductMessage");
+ msg.textContent="পণ্যের তথ্য আনা হচ্ছে...";
+ const {data,error}=await db.rpc("seller_list_my_products_v2");
+ if(error){alert("পণ্যের তথ্য আনা যায়নি: "+error.message);return;}
+ const p=(data||[]).find(x=>x.product_id===productId);
+ if(!p){alert("পণ্যটি পাওয়া যায়নি অথবা এটি আপনার পণ্য নয়।");return;}
+ acbEditingSellerProductId=p.product_id;acbEditingSellerProductImageUrl=p.image_url||"";
+ document.getElementById("sellerProductName").value=p.product_name||"";
+ document.getElementById("sellerProductCategory").value=p.category||"";
+ updateSellerProductOptions();
+ document.getElementById("sellerProductBrand").value=p.brand||"";
+ document.getElementById("sellerProductSubcategory").value=p.subcategory||"";
+ document.getElementById("sellerProductVehicleBrand").value=p.vehicle_brand||"";
+ document.getElementById("sellerProductVehicleModel").value=p.vehicle_model||"";
+ document.getElementById("sellerProductOilGrade").value=p.oil_grade||"";
+ document.getElementById("sellerProductPackSize").value=p.pack_size||"";
+ document.getElementById("sellerProductPrice").value=p.price??"";
+ document.getElementById("sellerProductStock").value=p.stock??"";
+ document.getElementById("sellerProductDistrict").value=p.district||"";
+ document.getElementById("sellerProductPhone").value=p.contact_phone||"";
+ document.getElementById("sellerProductDescription").value=p.description||"";
+ document.getElementById("sellerProductImage").value="";
+ const modal=document.getElementById("sellerProductModal");
+ modal.querySelector("h2").textContent="পণ্যের তথ্য Edit করুন";
+ const submit=modal.querySelector('button[onclick="submitSellerProduct()"]');
+ if(submit)submit.textContent="পরিবর্তন সংরক্ষণ করুন";
+ msg.textContent="নতুন ছবি না দিলে আগের ছবিটি থাকবে।";
+ modal.style.display="flex";
 }
 async function submitSellerProduct(){
  const msg=document.getElementById("sellerProductMessage");
@@ -1169,13 +1209,27 @@ async function submitSellerProduct(){
  const vehicleModel=document.getElementById("sellerProductVehicleModel").value.trim();
  const oilGrade=document.getElementById("sellerProductOilGrade").value.trim();
  const packSize=document.getElementById("sellerProductPackSize").value.trim();
- const {error}=await db.rpc("seller_submit_product_v2",{
-  p_name:name,p_category:category,p_price:price,p_stock:stock,p_description:description,
-  p_district:district,p_phone:phone,p_image_url:imageUrl,p_brand:brand,p_subcategory:subcategory,
-  p_vehicle_brand:vehicleBrand,p_vehicle_model:vehicleModel,p_oil_grade:oilGrade,p_pack_size:packSize
- });
- if(error){msg.textContent="পণ্য জমা হয়নি: "+error.message;return;}
- msg.textContent="পণ্য জমা হয়েছে। Super Admin অনুমোদনের পর মার্কেটপ্লেসে প্রকাশ হবে।";
+ let error=null;
+ if(acbEditingSellerProductId){
+  imageUrl=imageUrl||acbEditingSellerProductImageUrl;
+  const result=await db.rpc("seller_update_my_product_details",{
+   p_product_id:acbEditingSellerProductId,p_name:name,p_category:category,p_price:price,p_stock:stock,
+   p_description:description,p_district:district,p_phone:phone,p_image_url:imageUrl,p_brand:brand,
+   p_subcategory:subcategory,p_vehicle_brand:vehicleBrand,p_vehicle_model:vehicleModel,p_oil_grade:oilGrade,p_pack_size:packSize
+  });
+  error=result.error;
+ }else{
+  const result=await db.rpc("seller_submit_product_v2",{
+   p_name:name,p_category:category,p_price:price,p_stock:stock,p_description:description,
+   p_district:district,p_phone:phone,p_image_url:imageUrl,p_brand:brand,p_subcategory:subcategory,
+   p_vehicle_brand:vehicleBrand,p_vehicle_model:vehicleModel,p_oil_grade:oilGrade,p_pack_size:packSize
+  });
+  error=result.error;
+ }
+ if(error){msg.textContent=(acbEditingSellerProductId?"পণ্য আপডেট হয়নি: ":"পণ্য জমা হয়নি: ")+error.message;return;}
+ const wasEditing=Boolean(acbEditingSellerProductId);
+ msg.textContent=wasEditing?"পণ্যের সব পরিবর্তন সংরক্ষণ হয়েছে।":"পণ্য জমা হয়েছে। Super Admin অনুমোদনের পর মার্কেটপ্লেসে প্রকাশ হবে।";
+ if(wasEditing){document.getElementById("sellerProductModal").style.display="none";acbEditingSellerProductId=null;acbEditingSellerProductImageUrl="";}
  document.getElementById("sellerProductName").value="";
  document.getElementById("sellerProductCategory").value="";
  document.getElementById("sellerProductPrice").value="";
@@ -1300,7 +1354,7 @@ async function loadSellerWorkspace(){
  acbStartSellerOrderPolling(user.id);
  const [shopResult,productsResult,ordersResult,salesSummaryResult]=await Promise.all([
   db.rpc("seller_get_my_shop"),
-  db.rpc("seller_list_my_products"),
+  db.rpc("seller_list_my_products_v2"),
   db.rpc("seller_list_my_order_items_v2"),
   db.rpc("seller_get_my_sales_summary")
  ]);
@@ -1392,11 +1446,9 @@ async function loadSellerWorkspace(){
    const title=document.createElement("b");title.textContent=p.product_name;
    const detail=document.createElement("p");detail.textContent="ক্যাটাগরি: "+p.category+" | মূল্য: ৳"+Number(p.price).toLocaleString("en-BD")+" | Stock: "+p.stock;
    const status=document.createElement("p");status.textContent=(p.is_active?"প্রকাশিত":"অনুমোদনের অপেক্ষায়")+" | "+(p.listing_type||"পণ্য")+" | "+(p.district||"");
-   const priceInput=document.createElement("input");priceInput.type="number";priceInput.min="0.01";priceInput.step="0.01";priceInput.value=Number(p.price||0);priceInput.placeholder="নতুন মূল্য";
-   const stockInput=document.createElement("input");stockInput.type="number";stockInput.min="0";stockInput.step="1";stockInput.value=Number(p.stock||0);stockInput.placeholder="নতুন Stock";
-   const save=document.createElement("button");save.className="full";save.textContent="মূল্য ও Stock আপডেট";
-   save.onclick=async()=>{const price=Number(priceInput.value),stock=Number(stockInput.value);if(!Number.isFinite(price)||price<=0||!Number.isInteger(stock)||stock<0){alert("সঠিক মূল্য ও Stock লিখুন।");return;}save.disabled=true;const x=await db.rpc("seller_update_my_product",{p_product_id:p.product_id,p_price:price,p_stock:stock});if(x.error){alert("আপডেট হয়নি: "+x.error.message);save.disabled=false;}else{alert("পণ্যের মূল্য ও Stock আপডেট হয়েছে।");loadSellerWorkspace();}};
-   card.append(title,detail,status,priceInput,stockInput,save);host.appendChild(card);
+   const edit=document.createElement("button");edit.className="full";edit.style.cssText="background:#6d35c8;margin-top:8px";edit.textContent="✏️ সম্পূর্ণ পণ্য Edit করুন";
+   edit.onclick=()=>openSellerProductEdit(p.product_id);
+   card.append(title,detail,status,edit);host.appendChild(card);
   });
  }
  const orderTitle=document.createElement("h3");orderTitle.id="sellerOrdersSection";orderTitle.textContent="আমার পণ্যের অর্ডার";host.appendChild(orderTitle);
